@@ -327,7 +327,7 @@
   }
   (function(){
     let lang = 'no';
-    try { lang = localStorage.getItem('lang') || (navigator.language||'').startsWith('en') ? 'en' : 'no'; } catch(e){}
+    try { lang = localStorage.getItem('lang') || ((navigator.language||'').startsWith('en') ? 'en' : 'no'); } catch(e){}
     if (lang === 'en') { document.body.classList.add('en'); document.documentElement.lang='en'; document.getElementById('langBtn').textContent='EN / NO'; }
   })();
 </script>
