@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kristian Hilberg — Builder across disciplines</title>
+<meta name="description" content="Kristian Hilberg builds things with AI across fragrance, trades, property, and music. A working index of what that looks like.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ede7db;
+    --paper-2: #e4ddce;
+    --ink: #1c1a17;
+    --ink-soft: #4a453d;
+    --faint: #8a8375;
+    --blueprint: #2c4a6e;
+    --blueprint-line: rgba(44,74,110,0.18);
+    --rust: #a6532f;
+    --rule: #cbc3b2;
+    --card: #f3eee4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      linear-gradient(var(--blueprint-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--blueprint-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: -1px -1px;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  a { color: inherit; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  /* top bar */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 22px 0 18px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .brand .dot { color: var(--rust); }
+  .topbar .meta { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--faint); letter-spacing: 0.04em; }
+  .lang {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.08em; cursor: pointer; background: none; border: none;
+    color: var(--ink); padding: 4px 0; border-bottom: 1.5px solid var(--rust);
+  }
+  .lang:hover { color: var(--rust); }
+
+  /* hero */
+  .hero { padding: 68px 0 54px; border-bottom: 1.5px solid var(--ink); position: relative; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--rust);
+    margin-bottom: 26px;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+    font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.02;
+    letter-spacing: -0.03em; max-width: 15ch;
+  }
+  h1 em { font-family: 'Newsreader', serif; font-style: italic; font-weight: 400; color: var(--blueprint); }
+  .lede {
+    margin-top: 28px; max-width: 54ch; font-size: 1.12rem; color: var(--ink-soft);
+  }
+  .hero-actions { margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; letter-spacing: 0.03em;
+    text-decoration: none; padding: 11px 18px; border: 1.5px solid var(--ink);
+    background: var(--ink); color: var(--paper); transition: all 0.15s;
+  }
+  .btn:hover { background: var(--rust); border-color: var(--rust); }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: var(--ink); color: var(--paper); }
+
+  /* disciplines strip */
+  .disciplines {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .disc {
+    padding: 20px 18px 22px; border-right: 1px solid var(--rule);
+  }
+  .disc:last-child { border-right: none; }
+  .disc .n { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--faint); }
+  .disc .t { font-weight: 600; margin-top: 8px; font-size: 0.98rem; }
+  .disc .d { font-size: 0.82rem; color: var(--ink-soft); margin-top: 4px; }
+
+  /* section heads */
+  .sec-head {
+    display: flex; align-items: baseline; gap: 16px; padding: 52px 0 8px;
+  }
+  .sec-head .idx { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--rust); }
+  .sec-head h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+  .sec-sub { color: var(--ink-soft); max-width: 60ch; padding-bottom: 26px; }
+
+  /* artifact catalogue */
+  .catalogue { display: grid; gap: 0; border-top: 1.5px solid var(--ink); }
+  .entry {
+    display: grid; grid-template-columns: 90px 1fr auto;
+    gap: 22px; align-items: center; padding: 22px 6px;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none; transition: background 0.15s, padding-left 0.15s;
+    position: relative;
+  }
+  .entry:hover { background: var(--card); padding-left: 14px; }
+  .entry .code { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--faint); }
+  .entry .body .name { font-weight: 600; font-size: 1.14rem; letter-spacing: -0.01em; }
+  .entry .body .desc { color: var(--ink-soft); font-size: 0.9rem; margin-top: 3px; max-width: 62ch; }
+  .entry .tags { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.03em;
+    color: var(--blueprint); border: 1px solid var(--blueprint-line);
+    padding: 2px 7px; border-radius: 2px; background: rgba(44,74,110,0.05);
+  }
+  .entry .arrow { font-family: 'JetBrains Mono', monospace; color: var(--rust); font-size: 1rem; }
+  .entry.soon { pointer-events: none; opacity: 0.55; }
+  .entry.soon .arrow { color: var(--faint); }
+  .badge-soon { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--faint); border: 1px solid var(--rule); padding: 2px 6px; }
+
+  /* services */
+  .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-top: 6px; }
+  .svc { background: var(--paper); padding: 24px 22px; }
+  .svc .k { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--rust); letter-spacing: 0.06em; }
+  .svc h3 { font-size: 1.08rem; font-weight: 600; margin: 10px 0 8px; }
+  .svc p { font-size: 0.9rem; color: var(--ink-soft); }
+
+  /* contact */
+  .contact { padding: 56px 0 20px; border-top: 1.5px solid var(--ink); margin-top: 56px; }
+  .contact h2 { font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 600; letter-spacing: -0.02em; max-width: 18ch; }
+  .contact h2 em { font-family: 'Newsreader', serif; font-style: italic; font-weight: 400; color: var(--blueprint); }
+  .contact-row { margin-top: 28px; display: flex; gap: 34px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: 0.86rem; }
+  .contact-row a { text-decoration: none; border-bottom: 1.5px solid var(--rust); padding-bottom: 2px; }
+  .contact-row a:hover { color: var(--rust); }
+
+  footer { padding: 40px 0; color: var(--faint); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  [data-en] { display: none; }
+  body.en [data-en] { display: revert; }
+  body.en [data-no] { display: none; }
+
+  @media (max-width: 640px) {
+    .entry { grid-template-columns: 60px 1fr; }
+    .entry .arrow { display: none; }
+    .disc { border-right: none; border-bottom: 1px solid var(--rule); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="brand">Kristian Hilberg<span class="dot">.</span></span>
+    <span class="meta" data-no>Oslo · bygger med AI</span>
+    <span class="meta" data-en>Oslo · building with AI</span>
+    <button class="lang" onclick="toggleLang()" id="langBtn">NO / EN</button>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow" data-no>Portefølje · levende register</div>
+    <div class="eyebrow" data-en>Portfolio · a working index</div>
+
+    <h1 data-no>Én person, mange <em>verksteder</em>. AI binder dem sammen.</h1>
+    <h1 data-en>One person, many <em>workshops</em>. AI is the thread.</h1>
+
+    <p class="lede" data-no>Jeg driver et nisje-parfymemerke, utvikler eiendom, produserer musikk og bygger systemer — og bruker AI til å gjøre alt raskere, skarpere og mer automatisert. Dette er ikke en CV. Det er en samling ting jeg faktisk har bygget. Klikk og se.</p>
+    <p class="lede" data-en>I run a niche fragrance house, develop property, produce music, and build systems — and I use AI to make all of it faster, sharper, and more automated. This isn't a résumé. It's a set of things I've actually built. Click and see.</p>
+
+    <div class="hero-actions">
+      <a href="#work" class="btn" data-no>Se arbeidet ↓</a>
+      <a href="#work" class="btn" data-en>See the work ↓</a>
+      <a href="#contact" class="btn ghost" data-no>Ta kontakt</a>
+      <a href="#contact" class="btn ghost" data-en>Get in touch</a>
+    </div>
+  </section>
+
+  <section class="disciplines">
+    <div class="disc">
+      <div class="n">01</div>
+      <div class="t" data-no>Parfyme</div><div class="t" data-en>Fragrance</div>
+      <div class="d" data-no>Malbrum — merkevare, sourcing, distribusjon</div>
+      <div class="d" data-en>Malbrum — brand, sourcing, distribution</div>
+    </div>
+    <div class="disc">
+      <div class="n">02</div>
+      <div class="t" data-no>Eiendom</div><div class="t" data-en>Property</div>
+      <div class="d" data-no>Kjøp, regulering, utvikling, håndverk</div>
+      <div class="d" data-en>Acquisition, zoning, development, trades</div>
+    </div>
+    <div class="disc">
+      <div class="n">03</div>
+      <div class="t" data-no>Musikk</div><div class="t" data-en>Music</div>
+      <div class="d" data-no>Produksjon i Ableton, artist-styring</div>
+      <div class="d" data-en>Ableton production, artist management</div>
+    </div>
+    <div class="disc">
+      <div class="n">04</div>
+      <div class="t" data-no>Systemer</div><div class="t" data-en>Systems</div>
+      <div class="d" data-no>Automatisering, trading-verktøy, AI</div>
+      <div class="d" data-en>Automation, trading tools, AI</div>
+    </div>
+  </section>
+
+  <div id="work">
+    <div class="sec-head">
+      <span class="idx">§ A</span>
+      <h2 data-no>Register over arbeider</h2>
+      <h2 data-en>Index of works</h2>
+    </div>
+    <p class="sec-sub" data-no>Hver oppføring er en fungerende ting bygget med AI — ikke et skjermbilde, men noe du kan åpne og bruke. Registeret vokser.</p>
+    <p class="sec-sub" data-en>Each entry is a working thing built with AI — not a screenshot, but something you can open and use. The index keeps growing.</p>
+
+    <div class="catalogue">
+
+      <a class="entry" href="artifacts/maltrostveien-timeline.html">
+        <span class="code">A-01<br>2026</span>
+        <span class="body">
+          <span class="name" data-no>Eiendomskjede — interaktiv tidslinje</span>
+          <span class="name" data-en>Property chain — interactive timeline</span>
+          <span class="desc" data-no>En reell boligkjøpsprosess på 18,3 MNOK, kartlagt fra bud til overtakelse: kapitalflyt, skattefrister, kritiske datoer. Bygget for å ta en beslutning, ikke for å imponere.</span>
+          <span class="desc" data-en>A real NOK 18.3M home purchase mapped from bid to takeover: capital flow, tax deadlines, critical dates. Built to make a decision, not to impress.</span>
+          <span class="tags"><span class="tag">data-viz</span><span class="tag">real-estate</span><span class="tag">HTML/CSS</span></span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+
+      <div class="entry soon">
+        <span class="code">A-02<br>—</span>
+        <span class="body">
+          <span class="name" data-no>Malbrum — distributør-CRM</span>
+          <span class="name" data-en>Malbrum — distributor CRM</span>
+          <span class="desc" data-no>Pipeline for internasjonale parfyme-distributører: leads, oppfølging, status. Kommer.</span>
+          <span class="desc" data-en>Pipeline for international fragrance distributors: leads, follow-up, status. Coming soon.</span>
+          <span class="tags"><span class="tag">CRM</span><span class="tag">automation</span></span>
+        </span>
+        <span class="badge-soon" data-no>kommer</span>
+        <span class="badge-soon" data-en>soon</span>
+      </div>
+
+      <div class="entry soon">
+        <span class="code">A-03<br>—</span>
+        <span class="body">
+          <span class="name" data-no>Trading-dashboard — Solana</span>
+          <span class="name" data-en>Trading dashboard — Solana</span>
+          <span class="desc" data-no>Sanntids overvåking og risikogrenser for en handelsbot. Kommer.</span>
+          <span class="desc" data-en>Real-time monitoring and risk guardrails for a trading bot. Coming soon.</span>
+          <span class="tags"><span class="tag">fintech</span><span class="tag">dashboard</span></span>
+        </span>
+        <span class="badge-soon" data-no>kommer</span>
+        <span class="badge-soon" data-en>soon</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div>
+    <div class="sec-head">
+      <span class="idx">§ B</span>
+      <h2 data-no>Hva jeg kan gjøre for deg</h2>
+      <h2 data-en>What I can do for you</h2>
+    </div>
+    <p class="sec-sub" data-no>Jeg tar problemet ditt og bygger noe konkret rundt det — vanligvis raskere enn du tror er mulig, fordi AI gjør de tunge løftene.</p>
+    <p class="sec-sub" data-en>I take your problem and build something concrete around it — usually faster than you'd expect, because AI does the heavy lifting.</p>
+
+    <div class="services">
+      <div class="svc">
+        <div class="k">B-01</div>
+        <h3 data-no>Automatisering</h3><h3 data-en>Automation</h3>
+        <p data-no>Repeterende arbeid gjort om til systemer: CRM, rapporter, dataflyt, oppfølging. Mindre manuelt, mer som går av seg selv.</p>
+        <p data-en>Repetitive work turned into systems: CRM, reports, data flow, follow-ups. Less by hand, more that runs itself.</p>
+      </div>
+      <div class="svc">
+        <div class="k">B-02</div>
+        <h3 data-no>Verktøy & dashboards</h3><h3 data-en>Tools & dashboards</h3>
+        <p data-no>Skreddersydde interne verktøy og visualiseringer som gjør en beslutning tydelig — bygget rundt akkurat dine tall.</p>
+        <p data-en>Custom internal tools and visualisations that make a decision obvious — built around your actual numbers.</p>
+      </div>
+      <div class="svc">
+        <div class="k">B-03</div>
+        <h3 data-no>Produkt fra idé til ferdig</h3><h3 data-en>Product, idea to shipped</h3>
+        <p data-no>Erfaring med hele løpet: merkevare, Asia-sourcing, håndverk, produksjon. Jeg vet hvordan ting faktisk blir laget.</p>
+        <p data-en>Experience across the whole run: brand, Asia sourcing, trades, production. I know how things actually get made.</p>
+      </div>
+      <div class="svc">
+        <div class="k">B-04</div>
+        <h3 data-no>AI-rådgivning</h3><h3 data-en>AI advisory</h3>
+        <p data-no>Hvor gir AI deg reell verdi, og hvor er det støy? Praktisk hjelp til å komme i gang uten å kaste bort tid.</p>
+        <p data-en>Where does AI give you real value, and where is it noise? Practical help getting started without wasting time.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="contact" id="contact">
+    <h2 data-no>Har du noe som burde <em>bygges</em>?</h2>
+    <h2 data-en>Got something that should be <em>built</em>?</h2>
+    <div class="contact-row">
+      <a href="mailto:kristian@kristianhilberg.tech">kristian@kristianhilberg.tech</a>
+      <a href="https://www.linkedin.com/in/kristian-hilberg-75a5b527/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <span data-no>Oslo, Norge</span>
+      <span data-en>Oslo, Norway</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Kristian Hilberg</span>
+    <span class="mono">kristianhilberg.tech</span>
+  </footer>
+
+</div>
+
+<script>
+  function toggleLang() {
+    const isEn = document.body.classList.toggle('en');
+    document.documentElement.lang = isEn ? 'en' : 'no';
+    document.getElementById('langBtn').textContent = isEn ? 'EN / NO' : 'NO / EN';
+    try { localStorage.setItem('lang', isEn ? 'en' : 'no'); } catch(e){}
+  }
+  (function(){
+    let lang = 'no';
+    try { lang = localStorage.getItem('lang') || (navigator.language||'').startsWith('en') ? 'en' : 'no'; } catch(e){}
+    if (lang === 'en') { document.body.classList.add('en'); document.documentElement.lang='en'; document.getElementById('langBtn').textContent='EN / NO'; }
+  })();
+</script>
+</body>
+</html>
