@@ -39,8 +39,32 @@ Two rules if you touch it:
 
 ## Design system
 
-Deliberate "workshop index / blueprint" aesthetic: warm paper `#ede7db` with a faint blueprint grid, Space Grotesk display, JetBrains Mono for data labels, Newsreader italic for accents, rust `#a6532f` and blueprint-blue `#2c4a6e` accents. Don't change palette, fonts, or layout without asking.
+Colour-blocked editorial: saturated fields, oversized tight type, hard offset shadows instead of soft ones.
 
-Every translatable element is duplicated with `data-no`/`data-en` attributes; CSS shows one based on a `.en` class on `<body>`. The toggle persists via `localStorage`. Always add both language versions when adding content.
+| Token | Value | Used for |
+|---|---|---|
+| `--ink` | `#0F0F14` | text, borders, dark bands |
+| `--cream` | `#F7F0E3` | page background |
+| `--cream-2` | `#EDE3D2` | secondary blocks |
+| `--cobalt` | `#1B3BFF` | hero, code chips, links |
+| `--amber` | `#FFB020` | primary accent, contact band |
+| `--coral` | `#FF4F3D` | tertiary accent, critical states |
 
-Artifacts are self-contained single HTML files with inline CSS/JS — no shared dependencies, no build step.
+Type: **Bricolage Grotesque** (display, 800, `letter-spacing: -0.035em`), **Instrument Sans** (body), **JetBrains Mono** (labels and data).
+
+The same token block and font trio is **duplicated verbatim** in every artifact. That's deliberate: artifacts stay self-contained single HTML files with no shared dependencies and no build step, so they remain portable. When you change a token, change it in all three files.
+
+Contrast is WCAG AA verified for every foreground/background pair in use. The timeline's semantic `--green` is `#137244` specifically because brighter greens failed as small text on cream — don't lighten it without re-checking.
+
+### Bilingual
+
+Every translatable element is duplicated with `data-no`/`data-en`; a `.en` class on `<body>` selects one. The toggle persists via `localStorage`. Always add both languages.
+
+The CSS only ever sets `display: none` on the **hidden** side:
+
+```css
+body:not(.en) [data-en],
+body.en      [data-no] { display: none !important; }
+```
+
+Do **not** revert to the old `body.en [data-en] { display: revert }` pattern. `revert` resets a `<span>` to the UA default (`inline`), which silently overrode layout rules and made every catalogue title and description run together as one sentence.

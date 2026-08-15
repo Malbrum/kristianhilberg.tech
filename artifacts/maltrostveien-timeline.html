@@ -4,168 +4,230 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tidslinje — Måltrostveien 56</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Shared design system — duplicated verbatim so this file stays
+     self-contained and portable. See README. */
   :root {
-    --bg: #0f1115;
-    --card: #181b22;
-    --card2: #1e222b;
-    --line: #2a2f3a;
-    --text: #e8eaed;
-    --muted: #9aa3b2;
-    --gold: #d4a24e;
-    --green: #4caf7d;
-    --blue: #5b8fd4;
-    --red: #d46a5b;
+    --ink:     #0F0F14;
+    --ink-2:   #1B1B24;
+    --cream:   #F7F0E3;
+    --cream-2: #EDE3D2;
+    --cobalt:  #1B3BFF;
+    --amber:   #FFB020;
+    --coral:   #FF4F3D;
+    --white:   #FFFFFF;
+    /* semantic extension for timeline states.
+       #137244 chosen over a brighter green so it clears WCAG AA both as a
+       background under white tag text (5.97:1) and as .money.plus text on
+       cream (5.27:1). A lighter green failed the second case. */
+    --green:   #137244;
+    --display: 'Bricolage Grotesque', sans-serif;
+    --body:    'Instrument Sans', system-ui, sans-serif;
+    --mono:    'JetBrains Mono', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    padding: 28px 18px 60px;
-    line-height: 1.5;
+    background: var(--cream); color: var(--ink);
+    font-family: var(--body); font-size: 17px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 780px; margin: 0 auto; }
-  h1 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.02em; margin-bottom: 4px; }
-  .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
-  .keyfacts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px; }
-  .kf { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; flex: 1 1 150px; }
-  .kf .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .kf .val { font-size: 1.05rem; font-weight: 600; margin-top: 3px; }
-  .timeline { position: relative; padding-left: 34px; }
-  .timeline::before { content: ''; position: absolute; left: 11px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(to bottom, var(--green), var(--blue), var(--gold), var(--red)); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  h1 { font-family: var(--display); font-weight: 800; letter-spacing: -0.035em; line-height: 0.98; }
+
+  .backlink {
+    display: inline-block; font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+    letter-spacing: 0.06em; color: var(--cream); text-decoration: none;
+    border-bottom: 3px solid var(--amber); padding-bottom: 3px;
+  }
+  .backlink:hover { color: var(--amber); }
+
+  /* header band */
+  .head { background: var(--cobalt); color: var(--cream); padding: 34px 0 44px; }
+  .head h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin-top: 30px; }
+  .head .sub { font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.06em; margin-top: 14px; opacity: 0.85; }
+
+  /* key facts as colour blocks */
+  .keyfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .kf { padding: 22px 20px 26px; }
+  .kf:nth-child(1) { background: var(--amber);   color: var(--ink); }
+  .kf:nth-child(2) { background: var(--cream-2); color: var(--ink); }
+  .kf:nth-child(3) { background: var(--coral);   color: var(--ink); }
+  .kf:nth-child(4) { background: var(--ink);     color: var(--cream); }
+  .kf .label { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.7; }
+  .kf .val { font-family: var(--display); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; margin-top: 8px; }
+
+  /* timeline */
+  main { padding: 60px 0 80px; }
+  .timeline { position: relative; padding-left: 40px; }
+  .timeline::before { content: ''; position: absolute; left: 13px; top: 8px; bottom: 8px; width: 3px; background: var(--ink); opacity: 0.15; }
   .node { position: relative; margin-bottom: 26px; }
-  .node::before { content: ''; position: absolute; left: -28px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 3px solid var(--dot, var(--muted)); box-shadow: 0 0 0 4px var(--bg); }
-  .node.done::before { --dot: var(--green); background: var(--green); }
-  .node.crit::before { --dot: var(--red); }
-  .node.action::before { --dot: var(--gold); }
-  .node.info::before { --dot: var(--blue); }
-  .date { font-size: 0.78rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; margin-bottom: 4px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-  .card.crit { border-color: rgba(212,106,91,0.4); background: linear-gradient(var(--card2), var(--card)); }
-  .card.action { border-color: rgba(212,162,78,0.35); }
-  .title { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
-  .desc { color: var(--muted); font-size: 0.87rem; }
-  .money { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .node::before {
+    content: ''; position: absolute; left: -34px; top: 6px;
+    width: 16px; height: 16px; border: 3px solid var(--ink);
+    background: var(--dot, var(--cream)); box-shadow: 0 0 0 5px var(--cream);
+  }
+  .node.done::before { --dot: var(--green); }
+  .node.crit::before { --dot: var(--coral); }
+  .node.action::before { --dot: var(--amber); }
+  .node.info::before { --dot: var(--cobalt); }
+
+  .date { font-family: var(--mono); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.06em; opacity: 0.6; margin-bottom: 7px; }
+  .card {
+    background: var(--white); border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink); padding: 20px 20px 22px;
+  }
+  .card.crit { box-shadow: 6px 6px 0 var(--coral); }
+  .card.action { box-shadow: 6px 6px 0 var(--amber); }
+  .title { font-family: var(--display); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.025em; margin-bottom: 7px; line-height: 1.1; }
+  .desc { font-size: 0.97rem; opacity: 0.85; }
+  .money { font-weight: 600; font-variant-numeric: tabular-nums; }
   .money.plus { color: var(--green); }
-  .money.minus { color: var(--red); }
-  .tag { display: inline-block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 20px; margin-bottom: 6px; font-weight: 600; }
-  .tag.done { background: rgba(76,175,125,0.15); color: var(--green); }
-  .tag.crit { background: rgba(212,106,91,0.15); color: var(--red); }
-  .tag.action { background: rgba(212,162,78,0.15); color: var(--gold); }
-  .tag.info { background: rgba(91,143,212,0.15); color: var(--blue); }
-  .capbar { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-  .capbar .track { flex: 1; height: 6px; background: var(--line); border-radius: 4px; overflow: hidden; }
-  .capbar .fill { height: 100%; border-radius: 4px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 30px 0 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
-  .legend span { display: flex; align-items: center; gap: 6px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .note { margin-top: 24px; background: var(--card2); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; padding: 14px 16px; font-size: 0.85rem; color: var(--muted); }
-  .note strong { color: var(--text); }
+  .money.minus { color: var(--coral); }
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: 0.64rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em; padding: 4px 9px;
+    margin-bottom: 10px; border: 1.5px solid var(--ink);
+  }
+  .tag.done { background: var(--green); color: var(--white); border-color: var(--green); }
+  .tag.crit { background: var(--coral); color: var(--ink); border-color: var(--ink); }
+  .tag.action { background: var(--amber); color: var(--ink); border-color: var(--ink); }
+  .tag.info { background: var(--cobalt); color: var(--white); border-color: var(--cobalt); }
+
+  .capbar { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  .capbar .track { flex: 1; height: 10px; background: var(--cream-2); border: 1.5px solid var(--ink); overflow: hidden; }
+  .capbar .fill { height: 100%; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 36px; padding-top: 22px; border-top: 2px solid var(--ink); font-family: var(--mono); font-size: 0.76rem; }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 12px; height: 12px; border: 2px solid var(--ink); display: inline-block; }
+
+  .note {
+    margin-top: 30px; background: var(--amber); color: var(--ink);
+    border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+    padding: 20px; font-size: 0.95rem;
+  }
+  .note strong { font-weight: 600; }
+
+  @media (max-width: 560px) {
+    .timeline { padding-left: 32px; }
+    .node::before { left: -30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <a href="../index.html" style="display:inline-block;margin-bottom:22px;font-family:monospace;font-size:0.78rem;color:#9aa3b2;text-decoration:none;border-bottom:1.5px solid #d4a24e;padding-bottom:2px;">← kristianhilberg.tech</a>
-  <h1>Måltrostveien 56 — kjøpskjede</h1>
-  <div class="sub">Fra kjøp til overtakelse · oppdatert 13.08.2026</div>
 
-  <div class="keyfacts">
-    <div class="kf"><div class="label">Kjøpesum</div><div class="val">18 300 000</div></div>
-    <div class="kf"><div class="label">Omkostninger</div><div class="val">~477 600</div></div>
-    <div class="kf"><div class="label">Overtakelse</div><div class="val">01.07.2027</div></div>
-    <div class="kf"><div class="label">Finansiering</div><div class="val">Gjeldfri</div></div>
+<div class="head">
+  <div class="wrap">
+    <a class="backlink" href="../index.html">← kristianhilberg.tech</a>
+    <h1>Måltrostveien 56 — kjøpskjede</h1>
+    <div class="sub">Fra kjøp til overtakelse · oppdatert 13.08.2026</div>
   </div>
-
-  <div class="timeline">
-
-    <div class="node done">
-      <div class="date">13.08.2026</div>
-      <div class="card">
-        <span class="tag done">Fullført</span>
-        <div class="title">Bud akseptert — huset er ditt</div>
-        <div class="desc">Selgers motbud på <span class="money">18 300 000</span> akseptert. Ingen forbehold. BG4-pakken holdt utenfor.</div>
-      </div>
-    </div>
-
-    <div class="node done">
-      <div class="date">15.09.2026</div>
-      <div class="card">
-        <span class="tag done">Sikret</span>
-        <div class="title">Tingstuveien 19D — oppgjør</div>
-        <div class="desc">Salg 12,75 M − lån 5,22 M = <span class="money plus">+7,53 M netto</span>, skattefritt (10 års botid).</div>
-        <div class="capbar"><span>Kapital</span><div class="track"><div class="fill" style="width:40%;background:var(--green)"></div></div><span class="money">7,53 M</span></div>
-      </div>
-    </div>
-
-    <div class="node action">
-      <div class="date">Høst 2026 → vår 2027</div>
-      <div class="card action">
-        <span class="tag action">Handling</span>
-        <div class="title">Parker Tingstuveien-kapitalen</div>
-        <div class="desc">7,53 M på høyrentekonto/pengemarked frem til Måltrostveien-oppgjør. ~4,5 % i ~9 mnd ≈ <span class="money plus">250K</span> renteinntekt. Ikke la den ligge på brukskonto.</div>
-      </div>
-    </div>
-
-    <div class="node action">
-      <div class="date">Vinter 2026/2027</div>
-      <div class="card action">
-        <span class="tag action">Handling</span>
-        <div class="title">Forhåndskonferanse med PBE</div>
-        <div class="desc">Utnyttelse U 0,3–0,5 + bruksendring for hybel i underetasjen. Notatet er klart. Avklar rømningsvei og gjenåpning av original inngang (hageside).</div>
-      </div>
-    </div>
-
-    <div class="node crit">
-      <div class="date">02.05.2027 — KRITISK DATO</div>
-      <div class="card crit">
-        <span class="tag crit">Skattegrense</span>
-        <div class="title">Behrens' gate botid oppfylt</div>
-        <div class="desc">Innflyttet 02.05.2026 → 12 mnd botid oppfylt 02.05.2027. <strong>Ikke inngå bindende salgsavtale før denne datoen</strong> — da er gevinsten skattefri.</div>
-      </div>
-    </div>
-
-    <div class="node crit">
-      <div class="date">Mai–juni 2027 — STRAMT VINDU</div>
-      <div class="card crit">
-        <span class="tag crit">Kritisk sekvens</span>
-        <div class="title">Selg Behrens' gate</div>
-        <div class="desc">Legg ut ~april 2027 (annonsering OK før botid), men aksepter bud <strong>etter 02.05</strong>. Overtakelse/oppgjør <strong>før 01.07</strong> så provenyet er på plass. Vindu: ~2 mnd — gjennomførbart, men planlegg tett.</div>
-        <div class="capbar"><span>Kapital</span><div class="track"><div class="fill" style="width:100%;background:linear-gradient(90deg,var(--green),var(--blue))"></div></div><span class="money plus">+13 M</span></div>
-      </div>
-    </div>
-
-    <div class="node crit">
-      <div class="date">01.07.2027</div>
-      <div class="card crit">
-        <span class="tag crit">Oppgjør</span>
-        <div class="title">Måltrostveien 56 — overtakelse</div>
-        <div class="desc">Kjøpesum + omkostninger <span class="money minus">−18,78 M</span>. Dekkes av Tingstuveien (7,53) + Behrens' (13) = 20,53 M. <strong>Margin ~1,75 M.</strong> Fallback: kort bridge hvis Behrens' trekker ut.</div>
-      </div>
-    </div>
-
-    <div class="node info">
-      <div class="date">Etter overtakelse</div>
-      <div class="card">
-        <span class="tag info">Prosjekt</span>
-        <div class="title">Oppgradering + hybel</div>
-        <div class="desc">Bergvarme (NIBE F1355-28) + rør-i-rør + 3× TG3-bad ≈ 2,5–3,5 M. Etabler skattefri hybel i underetasjen: gjenåpne inngang, ett bad, minikjøkken → <span class="money plus">145–215K/år skattefritt</span>.</div>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="legend">
-    <span><span class="dot" style="background:var(--green)"></span>Fullført / sikret</span>
-    <span><span class="dot" style="background:var(--gold)"></span>Handling kreves</span>
-    <span><span class="dot" style="background:var(--red)"></span>Kritisk dato</span>
-    <span><span class="dot" style="background:var(--blue)"></span>Prosjekt / info</span>
-  </div>
-
-  <div class="note">
-    <strong>Den ene tingen som må gå riktig:</strong> Behrens' gate må selges med bindende avtale <strong>etter 02.05.2027</strong> (for skattefrihet) og gjøres opp <strong>før 01.07.2027</strong> (for likviditet til Måltrostveien). Det er et 2-måneders vindu. Legg boligen ut i april, men ikke aksepter bud før mai. Klaffer det, er hele kjeden skattefri og gjeldfri — ingen dyr mellomfinansiering.
-  </div>
-
 </div>
+
+<div class="keyfacts">
+  <div class="kf"><div class="label">Kjøpesum</div><div class="val">18 300 000</div></div>
+  <div class="kf"><div class="label">Omkostninger</div><div class="val">~477 600</div></div>
+  <div class="kf"><div class="label">Overtakelse</div><div class="val">01.07.2027</div></div>
+  <div class="kf"><div class="label">Finansiering</div><div class="val">Gjeldfri</div></div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="timeline">
+
+      <div class="node done">
+        <div class="date">13.08.2026</div>
+        <div class="card">
+          <span class="tag done">Fullført</span>
+          <div class="title">Bud akseptert — huset er ditt</div>
+          <div class="desc">Selgers motbud på <span class="money">18 300 000</span> akseptert. Ingen forbehold. BG4-pakken holdt utenfor.</div>
+        </div>
+      </div>
+
+      <div class="node done">
+        <div class="date">15.09.2026</div>
+        <div class="card">
+          <span class="tag done">Sikret</span>
+          <div class="title">Tingstuveien 19D — oppgjør</div>
+          <div class="desc">Salg 12,75 M − lån 5,22 M = <span class="money plus">+7,53 M netto</span>, skattefritt (10 års botid).</div>
+          <div class="capbar"><span>Kapital</span><div class="track"><div class="fill" style="width:40%;background:var(--green)"></div></div><span class="money">7,53 M</span></div>
+        </div>
+      </div>
+
+      <div class="node action">
+        <div class="date">Høst 2026 → vår 2027</div>
+        <div class="card action">
+          <span class="tag action">Handling</span>
+          <div class="title">Parker Tingstuveien-kapitalen</div>
+          <div class="desc">7,53 M på høyrentekonto/pengemarked frem til Måltrostveien-oppgjør. ~4,5 % i ~9 mnd ≈ <span class="money plus">250K</span> renteinntekt. Ikke la den ligge på brukskonto.</div>
+        </div>
+      </div>
+
+      <div class="node action">
+        <div class="date">Vinter 2026/2027</div>
+        <div class="card action">
+          <span class="tag action">Handling</span>
+          <div class="title">Forhåndskonferanse med PBE</div>
+          <div class="desc">Utnyttelse U 0,3–0,5 + bruksendring for hybel i underetasjen. Notatet er klart. Avklar rømningsvei og gjenåpning av original inngang (hageside).</div>
+        </div>
+      </div>
+
+      <div class="node crit">
+        <div class="date">02.05.2027 — KRITISK DATO</div>
+        <div class="card crit">
+          <span class="tag crit">Skattegrense</span>
+          <div class="title">Behrens' gate botid oppfylt</div>
+          <div class="desc">Innflyttet 02.05.2026 → 12 mnd botid oppfylt 02.05.2027. <strong>Ikke inngå bindende salgsavtale før denne datoen</strong> — da er gevinsten skattefri.</div>
+        </div>
+      </div>
+
+      <div class="node crit">
+        <div class="date">Mai–juni 2027 — STRAMT VINDU</div>
+        <div class="card crit">
+          <span class="tag crit">Kritisk sekvens</span>
+          <div class="title">Selg Behrens' gate</div>
+          <div class="desc">Legg ut ~april 2027 (annonsering OK før botid), men aksepter bud <strong>etter 02.05</strong>. Overtakelse/oppgjør <strong>før 01.07</strong> så provenyet er på plass. Vindu: ~2 mnd — gjennomførbart, men planlegg tett.</div>
+          <div class="capbar"><span>Kapital</span><div class="track"><div class="fill" style="width:100%;background:linear-gradient(90deg,var(--green),var(--cobalt))"></div></div><span class="money plus">+13 M</span></div>
+        </div>
+      </div>
+
+      <div class="node crit">
+        <div class="date">01.07.2027</div>
+        <div class="card crit">
+          <span class="tag crit">Oppgjør</span>
+          <div class="title">Måltrostveien 56 — overtakelse</div>
+          <div class="desc">Kjøpesum + omkostninger <span class="money minus">−18,78 M</span>. Dekkes av Tingstuveien (7,53) + Behrens' (13) = 20,53 M. <strong>Margin ~1,75 M.</strong> Fallback: kort bridge hvis Behrens' trekker ut.</div>
+        </div>
+      </div>
+
+      <div class="node info">
+        <div class="date">Etter overtakelse</div>
+        <div class="card">
+          <span class="tag info">Prosjekt</span>
+          <div class="title">Oppgradering + hybel</div>
+          <div class="desc">Bergvarme (NIBE F1355-28) + rør-i-rør + 3× TG3-bad ≈ 2,5–3,5 M. Etabler skattefri hybel i underetasjen: gjenåpne inngang, ett bad, minikjøkken → <span class="money plus">145–215K/år skattefritt</span>.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:var(--green)"></span>Fullført / sikret</span>
+      <span><span class="dot" style="background:var(--amber)"></span>Handling kreves</span>
+      <span><span class="dot" style="background:var(--coral)"></span>Kritisk dato</span>
+      <span><span class="dot" style="background:var(--cobalt)"></span>Prosjekt / info</span>
+    </div>
+
+    <div class="note">
+      <strong>Den ene tingen som må gå riktig:</strong> Behrens' gate må selges med bindende avtale <strong>etter 02.05.2027</strong> (for skattefrihet) og gjøres opp <strong>før 01.07.2027</strong> (for likviditet til Måltrostveien). Det er et 2-måneders vindu. Legg boligen ut i april, men ikke aksepter bud før mai. Klaffer det, er hele kjeden skattefri og gjeldfri — ingen dyr mellomfinansiering.
+    </div>
+
+  </div>
+</main>
+
 </body>
 </html>
