@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Guessing Machine — How AI works & what it means for your future job</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F6F8;
+    --ink:#101D2E;
+    --ink-soft:#4A5A6B;
+    --machine:#1F5EFF;
+    --machine-soft:#E4ECFF;
+    --human:#E58E00;
+    --human-soft:#FDF0DA;
+    --line:#CBD6DE;
+    --card:#FFFFFF;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *,*::before,*::after{animation:none!important;transition:none!important;}
+  }
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Instrument Sans',system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:700px;margin:0 auto;padding:0 22px;}
+  h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.08;}
+  p{color:var(--ink-soft);}
+  strong{color:var(--ink);font-weight:600;}
+
+  /* back to the index */
+  .backlink{
+    display:inline-block;margin-bottom:26px;font-family:var(--mono);
+    font-size:13px;color:var(--ink-soft);text-decoration:none;
+    border-bottom:1.5px solid var(--machine);padding-bottom:2px;
+  }
+  .backlink:hover{color:var(--machine);}
+
+  /* ---------- hero ---------- */
+  header{padding:64px 0 48px;border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;font-weight:600;margin-bottom:18px;
+  }
+  .eyebrow.m{color:var(--machine);}
+  .eyebrow.h{color:var(--human);}
+  h1{font-size:clamp(38px,9vw,64px);font-weight:750;letter-spacing:-.02em;}
+  h1 .ghost{color:var(--machine);}
+  .hero-sub{margin-top:20px;font-size:18px;max-width:54ch;}
+  .hero-type{
+    margin-top:34px;font-family:var(--mono);font-size:15px;
+    background:var(--ink);color:#DCE8F5;border-radius:10px;
+    padding:16px 18px;min-height:56px;
+  }
+  .hero-type .cursor{display:inline-block;width:9px;height:18px;background:var(--machine);
+    vertical-align:-3px;animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  /* ---------- sections ---------- */
+  section{padding:56px 0;border-bottom:1px solid var(--line);}
+  h2{font-size:clamp(26px,6vw,36px);font-weight:700;letter-spacing:-.015em;margin-bottom:16px;}
+  h3{font-size:19px;font-weight:650;margin-bottom:8px;}
+  section p + p{margin-top:14px;}
+
+  /* ---------- pipeline ---------- */
+  .pipe{margin-top:28px;display:flex;flex-direction:column;gap:0;}
+  .pipe-step{display:flex;gap:16px;position:relative;padding-bottom:26px;}
+  .pipe-step:last-child{padding-bottom:0;}
+  .pipe-dot{
+    flex:none;width:34px;height:34px;border-radius:50%;
+    background:var(--machine-soft);color:var(--machine);
+    font-family:var(--mono);font-weight:600;font-size:13px;
+    display:flex;align-items:center;justify-content:center;z-index:1;
+  }
+  .pipe-step::before{
+    content:'';position:absolute;left:16px;top:34px;bottom:0;width:2px;background:var(--machine-soft);
+  }
+  .pipe-step:last-child::before{display:none;}
+  .pipe-body h3{margin-bottom:4px;}
+  .pipe-body p{font-size:15.5px;}
+  .tok{
+    display:inline-block;font-family:var(--mono);font-size:13px;
+    background:var(--machine-soft);color:var(--machine);
+    border-radius:5px;padding:1px 6px;margin:0 1px;
+  }
+
+  /* ---------- token demo (signature) ---------- */
+  .demo{
+    margin-top:30px;background:var(--ink);border-radius:14px;
+    padding:22px 20px;color:#DCE8F5;
+  }
+  .demo-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:#6E86A6;margin-bottom:14px;}
+  .demo-sentence{
+    font-family:var(--mono);font-size:16px;line-height:1.9;min-height:64px;
+  }
+  .demo-sentence .chosen{background:rgba(31,94,255,.28);border-radius:4px;padding:1px 3px;}
+  .demo-sentence .blank{color:var(--machine);}
+  .demo-opts{margin-top:18px;display:flex;flex-direction:column;gap:8px;}
+  .opt{
+    display:flex;align-items:center;gap:10px;width:100%;
+    background:transparent;border:1px solid #2A3B52;border-radius:9px;
+    padding:9px 12px;cursor:pointer;color:#DCE8F5;
+    font-family:var(--mono);font-size:14px;text-align:left;
+    transition:border-color .15s;
+  }
+  .opt:hover{border-color:var(--machine);}
+  .opt:focus-visible{outline:2px solid var(--machine);outline-offset:2px;}
+  .opt .word{flex:none;width:86px;overflow:hidden;text-overflow:ellipsis;}
+  .opt .bar-track{flex:1;height:8px;background:#1B2A3E;border-radius:4px;overflow:hidden;}
+  .opt .bar{height:100%;background:var(--machine);border-radius:4px;width:0;
+    transition:width .5s cubic-bezier(.2,.7,.3,1);}
+  .opt .pct{flex:none;width:44px;text-align:right;font-size:12px;color:#8FA6C4;}
+  .demo-note{margin-top:16px;font-size:13.5px;color:#8FA6C4;line-height:1.55;}
+  .demo-reset{
+    margin-top:14px;background:var(--machine);border:none;color:#fff;
+    font-family:var(--mono);font-size:13px;font-weight:600;
+    padding:9px 16px;border-radius:8px;cursor:pointer;display:none;
+  }
+  .demo-reset:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+
+  /* ---------- black box ---------- */
+  .split{margin-top:26px;display:grid;grid-template-columns:1fr;gap:14px;}
+  @media(min-width:560px){.split{grid-template-columns:1fr 1fr;}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;}
+  .panel .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;font-weight:600;margin-bottom:10px;display:block;}
+  .panel.known .tag{color:var(--machine);}
+  .panel.unknown{background:var(--ink);border-color:var(--ink);color:#C7D6E6;}
+  .panel.unknown .tag{color:#8FA6C4;}
+  .panel ul{list-style:none;font-size:15px;}
+  .panel li{padding:6px 0;border-bottom:1px dashed var(--line);color:var(--ink-soft);}
+  .panel.unknown li{border-color:#2A3B52;color:#C7D6E6;}
+  .panel li:last-child{border:none;}
+
+  /* ---------- exposure spectrum ---------- */
+  .spectrum{margin-top:28px;display:flex;flex-direction:column;gap:14px;}
+  .band{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .band-head{
+    width:100%;display:flex;align-items:center;gap:12px;
+    background:none;border:none;padding:16px 18px;cursor:pointer;
+    font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:650;
+    color:var(--ink);text-align:left;
+  }
+  .band-head:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;}
+  .band-pill{flex:none;font-family:var(--mono);font-size:11px;font-weight:600;
+    letter-spacing:.08em;padding:4px 9px;border-radius:20px;}
+  .band.high .band-pill{background:var(--machine-soft);color:var(--machine);}
+  .band.mid .band-pill{background:#EEF1F4;color:var(--ink-soft);}
+  .band.low .band-pill{background:var(--human-soft);color:var(--human);}
+  .band-head .chev{margin-left:auto;color:var(--ink-soft);transition:transform .2s;font-size:13px;}
+  .band[open-state="true"] .chev{transform:rotate(180deg);}
+  .band-body{display:none;padding:0 18px 18px;}
+  .band[open-state="true"] .band-body{display:block;}
+  .band-body p{font-size:15px;margin-bottom:12px;}
+  .job{display:flex;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:15px;}
+  .job .j-name{flex:none;width:132px;font-weight:600;color:var(--ink);}
+  .job .j-why{color:var(--ink-soft);font-size:14.5px;}
+
+  /* ---------- durable qualities ---------- */
+  .cards{margin-top:28px;display:grid;grid-template-columns:1fr;gap:14px;}
+  @media(min-width:560px){.cards{grid-template-columns:1fr 1fr;}}
+  .qcard{background:var(--human-soft);border-radius:14px;padding:20px;}
+  .qcard .q-icon{font-size:22px;margin-bottom:10px;display:block;}
+  .qcard h3{font-size:17px;}
+  .qcard p{font-size:14.5px;}
+
+  /* ---------- advice ---------- */
+  .advice{margin-top:26px;display:flex;flex-direction:column;gap:0;}
+  .adv{display:flex;gap:14px;padding:16px 0;border-bottom:1px dashed var(--line);}
+  .adv:last-child{border:none;}
+  .adv-n{flex:none;font-family:var(--mono);font-size:13px;font-weight:600;
+    color:var(--human);padding-top:3px;}
+  .adv p{font-size:15.5px;}
+  .adv strong{display:block;margin-bottom:2px;font-size:16px;}
+
+  footer{padding:44px 0 70px;}
+  footer p{font-size:14px;font-family:var(--mono);color:var(--ink-soft);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="backlink" href="../index.html">← kristianhilberg.tech</a>
+    <div class="eyebrow m">A field guide for the next generation</div>
+    <h1>The machine that<br>guesses the <span class="ghost" id="ghostWord">next&nbsp;word</span></h1>
+    <p class="hero-sub">How AI actually works, why even its builders can't fully explain it — and how to choose a profession in a world where the guessing machine keeps getting better.</p>
+    <div class="hero-type" aria-hidden="true"><span id="typeOut"></span><span class="cursor"></span></div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow m">Part 1 — Inside the machine</div>
+    <h2>One trick, repeated billions of times</h2>
+    <p>A language model does exactly one thing: given some text, it predicts what comes next. Everything that looks like intelligence — answering questions, writing code, translating Norwegian — is that single trick applied over and over.</p>
+    <div class="pipe">
+      <div class="pipe-step">
+        <div class="pipe-dot">1</div>
+        <div class="pipe-body">
+          <h3>Text becomes tokens</h3>
+          <p>Words are chopped into pieces called tokens and turned into long lists of numbers. <span class="tok">fjord</span> might be one token; <span class="tok">bat</span><span class="tok">forer</span><span class="tok">proven</span> might be three.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-dot">2</div>
+        <div class="pipe-body">
+          <h3>Layers pass signals</h3>
+          <p>The numbers flow through dozens of layers. In each one, every token "looks at" every other token and decides what matters — this is called attention. The model's knowledge lives in billions of learned dials called weights.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-dot">3</div>
+        <div class="pipe-body">
+          <h3>Out comes a bet</h3>
+          <p>The final layer produces a probability for every possible next token. The model picks one, adds it to the text, and starts over. That loop is the entire conversation you're having right now.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-dot">4</div>
+        <div class="pipe-body">
+          <h3>Training tunes the dials</h3>
+          <p>Nobody programs the rules. The model reads enormous amounts of text, guesses, gets corrected, and its weights are nudged — trillions of times — until the guesses become uncannily good.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="demo-label">Try it — be the model</div>
+      <div class="demo-sentence" id="demoSentence"></div>
+      <div class="demo-opts" id="demoOpts" role="group" aria-label="Choose the next token"></div>
+      <p class="demo-note" id="demoNote">The bars show how strongly the model would bet on each token. Tap one to add it and see the next prediction. Notice: every choice changes all the probabilities that follow.</p>
+      <button class="demo-reset" id="demoReset">↺ Start over</button>
+    </div>
+  </div>
+</section>
+
+<section id="blackbox">
+  <div class="wrap">
+    <div class="eyebrow m">Part 2 — The honest part</div>
+    <h2>The builders grew it. They didn't design it.</h2>
+    <p>Engineers fully understand the recipe: the architecture, the math, the training code. What they <strong>don't</strong> fully understand is what the finished model learned. Its abilities are spread across billions of numbers that no human wrote and no human can simply read.</p>
+    <p>A useful comparison: a gardener controls the seed, soil and watering perfectly — but didn't design the tree cell by cell. Researchers now do a kind of neuroscience on these models ("interpretability"), finding small circuits for individual concepts. It works — but it covers a small fraction of what's really going on inside.</p>
+    <div class="split">
+      <div class="panel known">
+        <span class="tag">What builders know</span>
+        <ul>
+          <li>The exact architecture and math</li>
+          <li>What data trained it</li>
+          <li>How to measure and steer behaviour</li>
+          <li>Fragments of internal circuits</li>
+        </ul>
+      </div>
+      <div class="panel unknown">
+        <span class="tag">What nobody knows yet</span>
+        <ul>
+          <li>Why a given answer came out</li>
+          <li>Where a specific "skill" lives</li>
+          <li>What it will do in every new case</li>
+          <li>The full map of its inner world</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="eyebrow h">Part 3 — Choosing a profession</div>
+    <h2>What the guessing machine changes about work</h2>
+    <p>Here's the pattern that matters: AI is strongest wherever work is <strong>digital, repeatable, and pattern-shaped</strong> — exactly the things next-token prediction is good at. It's weakest where work is physical, where a human must be accountable, or where people specifically want a person.</p>
+    <p>Tap each band to see what that means in practice. Note that "exposed" rarely means "gone" — it usually means <strong>the job changes shape</strong>, and the people who direct AI outperform the people who compete with it.</p>
+
+    <div class="spectrum">
+      <div class="band high" open-state="false">
+        <button class="band-head" aria-expanded="false">
+          <span class="band-pill">HIGH EXPOSURE</span> Routine digital work
+          <span class="chev">▼</span>
+        </button>
+        <div class="band-body">
+          <p>Anything done alone at a screen, following patterns, is the machine's home turf.</p>
+          <div class="job"><span class="j-name">Data entry &amp; basic admin</span><span class="j-why">Pure pattern-matching on text and numbers</span></div>
+          <div class="job"><span class="j-name">Routine translation</span><span class="j-why">Next-token prediction across languages is the core trick</span></div>
+          <div class="job"><span class="j-name">Template writing</span><span class="j-why">Generic marketing copy, standard reports, boilerplate code</span></div>
+          <div class="job"><span class="j-name">First-line support</span><span class="j-why">Answering common questions from a knowledge base</span></div>
+        </div>
+      </div>
+
+      <div class="band mid" open-state="false">
+        <button class="band-head" aria-expanded="false">
+          <span class="band-pill">CHANGES SHAPE</span> Skilled knowledge work
+          <span class="chev">▼</span>
+        </button>
+        <div class="band-body">
+          <p>These jobs survive — but the daily work transforms. The junior tasks get automated; judgment, direction and responsibility remain.</p>
+          <div class="job"><span class="j-name">Programmer</span><span class="j-why">Less typing code, more architecting and reviewing what AI produces</span></div>
+          <div class="job"><span class="j-name">Lawyer / accountant</span><span class="j-why">AI drafts and searches; a human still signs and answers for it</span></div>
+          <div class="job"><span class="j-name">Doctor</span><span class="j-why">AI helps diagnose; humans examine, decide and carry the trust</span></div>
+          <div class="job"><span class="j-name">Designer / producer</span><span class="j-why">Tools generate options fast; taste decides what's actually good</span></div>
+        </div>
+      </div>
+
+      <div class="band low" open-state="false">
+        <button class="band-head" aria-expanded="false">
+          <span class="band-pill">MORE DURABLE</span> Hands, trust &amp; presence
+          <span class="chev">▼</span>
+        </button>
+        <div class="band-body">
+          <p>The physical world is messy and every job in it is different. Robots lag far behind language models here — and some work people simply want from other people.</p>
+          <div class="job"><span class="j-name">Skilled trades</span><span class="j-why">A plumber solves a different physical puzzle in every basement</span></div>
+          <div class="job"><span class="j-name">Nurses &amp; caregivers</span><span class="j-why">Care is presence, not information</span></div>
+          <div class="job"><span class="j-name">Entrepreneurs</span><span class="j-why">Owning the problem, the risk and the customer can't be delegated</span></div>
+          <div class="job"><span class="j-name">Live performers, teachers, coaches</span><span class="j-why">People pay for a human in the room</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="durable">
+  <div class="wrap">
+    <div class="eyebrow h">Part 4 — The four durable qualities</div>
+    <h2>What to build in yourself</h2>
+    <p>Don't pick a job title — titles will keep changing. Pick qualities that stay valuable no matter how good the machines get. Any career that stacks two or more of these is on solid ground.</p>
+    <div class="cards">
+      <div class="qcard">
+        <span class="q-icon">✋</span>
+        <h3>Embodied skill</h3>
+        <p>Work done with your hands in the unpredictable physical world. Every boat engine, pipe and stage is a new problem.</p>
+      </div>
+      <div class="qcard">
+        <span class="q-icon">⚖️</span>
+        <h3>Accountability</h3>
+        <p>Someone must be responsible when it matters — sign the contract, make the call, carry the risk. Machines can't be sued, trusted or elected.</p>
+      </div>
+      <div class="qcard">
+        <span class="q-icon">🤝</span>
+        <h3>Human connection</h3>
+        <p>Care, leadership, teaching, negotiation, performance. Wherever the point is another person, a person stays in the loop.</p>
+      </div>
+      <div class="qcard">
+        <span class="q-icon">🧭</span>
+        <h3>Taste &amp; ownership</h3>
+        <p>Knowing what's good when there are a thousand options, and owning the thing — the brand, the catalogue, the company — instead of only selling hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="advice">
+  <div class="wrap">
+    <div class="eyebrow h">Part 5 — Advice worth keeping</div>
+    <h2>Five rules for choosing</h2>
+    <div class="advice">
+      <div class="adv"><span class="adv-n">01</span><p><strong>Learn to direct the machine, not race it.</strong> The person who can tell AI exactly what to do — and judge whether the output is any good — multiplies themselves. That skill applies in every field.</p></div>
+      <div class="adv"><span class="adv-n">02</span><p><strong>Combine a digital skill with a physical or human one.</strong> An electrician who automates their admin. A nurse who understands the AI tools. Rare combinations beat pure specialists.</p></div>
+      <div class="adv"><span class="adv-n">03</span><p><strong>Aim to own something.</strong> Wages for routine work face pressure; assets don't. A brand, a business, a catalogue of songs, a customer list — ownership compounds.</p></div>
+      <div class="adv"><span class="adv-n">04</span><p><strong>Bet on fundamentals, not tools.</strong> Specific apps and languages will die. Math, writing, mechanics, psychology, and knowing how to learn — those transfer to whatever comes next.</p></div>
+      <div class="adv"><span class="adv-n">05</span><p><strong>Expect to change careers, and treat that as normal.</strong> The winners won't be the ones who guessed the right job at 18 — they'll be the ones who could reinvent themselves at 28, 38 and 48.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Built with a guessing machine — which, fittingly, cannot fully explain itself.</p>
+  </div>
+</footer>
+
+<script>
+/* ---------- hero typing loop ---------- */
+(function(){
+  var lines=[
+    'The best profession for the future is one where you…',
+    'AI predicts the next token. Humans decide what is worth predicting.',
+    'P("plumber becomes obsolete") = low. Basements are chaos.'
+  ];
+  var out=document.getElementById('typeOut');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){out.textContent=lines[1];return;}
+  var li=0,ci=0,deleting=false;
+  function tick(){
+    var line=lines[li];
+    if(!deleting){
+      ci++;
+      out.textContent=line.slice(0,ci);
+      if(ci===line.length){deleting=true;setTimeout(tick,2200);return;}
+      setTimeout(tick,34);
+    }else{
+      ci-=3;if(ci<0)ci=0;
+      out.textContent=line.slice(0,ci);
+      if(ci===0){deleting=false;li=(li+1)%lines.length;setTimeout(tick,400);return;}
+      setTimeout(tick,12);
+    }
+  }
+  tick();
+})();
+
+/* ---------- token demo ---------- */
+(function(){
+  var steps=[
+    {prefix:['My','dream','job','is'],opts:[
+      ['to',34],['being',22],['a',18],['working',14],['sailing',4]
+    ]},
+    {opts:{
+      'to':[['work',31],['become',27],['build',19],['help',12],['own',6]],
+      'being':[['a',44],['the',21],['my',13],['paid',9],['free',5]],
+      'a':[['doctor',24],['pilot',19],['musician',16],['plumber',12],['founder',8]],
+      'working':[['with',48],['on',22],['from',12],['outdoors',8],['alone',3]],
+      'sailing':[['around',38],['the',29],['to',14],['boats',7],['forever',4]]
+    }},
+    {generic:[['—',0]]}
+  ];
+  var chosen=[];
+  var sentenceEl=document.getElementById('demoSentence');
+  var optsEl=document.getElementById('demoOpts');
+  var noteEl=document.getElementById('demoNote');
+  var resetBtn=document.getElementById('demoReset');
+
+  function renderSentence(){
+    var html='';
+    steps[0].prefix.forEach(function(w){html+=w+' ';});
+    chosen.forEach(function(w){html+='<span class="chosen">'+w+'</span> ';});
+    if(chosen.length<2){html+='<span class="blank">▂▂▂</span>';}
+    else{html+='<span class="blank">…</span>';}
+    sentenceEl.innerHTML=html;
+  }
+  function currentOpts(){
+    if(chosen.length===0)return steps[0].opts;
+    if(chosen.length===1)return steps[1].opts[chosen[0]]||steps[1].opts['to'];
+    return null;
+  }
+  function renderOpts(){
+    optsEl.innerHTML='';
+    var opts=currentOpts();
+    if(!opts){
+      noteEl.textContent='And it keeps going — token by token — until a whole answer exists. Nobody wrote these probabilities by hand; the model learned them from reading. That is the entire mechanism behind every AI conversation.';
+      resetBtn.style.display='inline-block';
+      return;
+    }
+    opts.forEach(function(o){
+      var b=document.createElement('button');
+      b.className='opt';
+      b.innerHTML='<span class="word">'+o[0]+'</span><span class="bar-track"><span class="bar"></span></span><span class="pct">'+o[1]+'%</span>';
+      b.addEventListener('click',function(){
+        chosen.push(o[0]);
+        renderSentence();renderOpts();
+      });
+      optsEl.appendChild(b);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){
+        b.querySelector('.bar').style.width=Math.min(o[1]*2.2,100)+'%';
+      });});
+    });
+  }
+  resetBtn.addEventListener('click',function(){
+    chosen=[];
+    resetBtn.style.display='none';
+    noteEl.textContent='The bars show how strongly the model would bet on each token. Tap one to add it and see the next prediction. Notice: every choice changes all the probabilities that follow.';
+    renderSentence();renderOpts();
+  });
+  renderSentence();renderOpts();
+})();
+
+/* ---------- accordions ---------- */
+document.querySelectorAll('.band-head').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var band=btn.parentElement;
+    var open=band.getAttribute('open-state')==='true';
+    band.setAttribute('open-state',open?'false':'true');
+    btn.setAttribute('aria-expanded',open?'false':'true');
+  });
+});
+</script>
+</body>
+</html>

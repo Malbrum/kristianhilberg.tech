@@ -29,6 +29,10 @@
     font-family: 'Space Grotesk', sans-serif;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+  }
+  /* the blueprint grid, lifted onto its own fixed layer so it can drift */
+  .sheet {
+    position: fixed; inset: -40px; z-index: -1; pointer-events: none;
     background-image:
       linear-gradient(var(--blueprint-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--blueprint-line) 1px, transparent 1px);
@@ -144,6 +148,85 @@
 
   footer { padding: 40px 0; color: var(--faint); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 
+  /* ── motion ──────────────────────────────────────────────────────────
+     Drafting-table motion: the sheet drifts, survey marks float, entries
+     settle in as you scroll. Gated on the .motion class, which is set in
+     <head> only when the visitor hasn't asked for reduced motion. */
+
+  .motion .sheet { animation: drift 26s linear infinite; }
+  @keyframes drift { to { transform: translate3d(28px, 28px, 0); } }
+
+  /* survey marks drifting over the hero, like notation on a drawing */
+  .marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .mark {
+    position: absolute; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem; color: var(--blueprint); opacity: 0.2;
+    user-select: none;
+  }
+  .motion .mark { animation: float 16s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50%      { transform: translate3d(0, -18px, 0) rotate(9deg); }
+  }
+
+  /* "living index" — a slow pulse on the eyebrow */
+  .pulse {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--rust); margin-right: 9px; vertical-align: middle;
+  }
+  .motion .pulse { animation: pulse 2.6s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1;    box-shadow: 0 0 0 0 rgba(166,83,47,0.45); }
+    50%      { opacity: 0.5;  box-shadow: 0 0 0 7px rgba(166,83,47,0); }
+  }
+
+  /* hero settles in on load. Keyframed (not scroll-gated) so the final
+     state is always visible — safe when the language toggle re-renders it. */
+  .motion .hero .eyebrow,
+  .motion .hero h1,
+  .motion .hero .lede,
+  .motion .hero-actions { animation: rise 0.9s cubic-bezier(.2,.7,.3,1) backwards; }
+  .motion .hero h1      { animation-delay: 0.08s; }
+  .motion .hero .lede   { animation-delay: 0.16s; }
+  .motion .hero-actions { animation-delay: 0.24s; }
+  @keyframes rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
+
+  /* Scroll reveal. Targets language-neutral CONTAINERS only — never a
+     [data-no]/[data-en] element, which would still be display:none when the
+     observer ran and would stay invisible after a language switch. */
+  .motion .disc,
+  .motion .entry,
+  .motion .svc,
+  .motion .reveal { opacity: 0; transform: translate3d(0, 18px, 0); }
+  .motion .disc.in,
+  .motion .entry.in,
+  .motion .svc.in,
+  .motion .reveal.in {
+    opacity: 1; transform: none;
+    transition: opacity .75s cubic-bezier(.2,.7,.3,1) calc(var(--d, 0) * 80ms),
+                transform .75s cubic-bezier(.2,.7,.3,1) calc(var(--d, 0) * 80ms);
+  }
+  /* stagger within each row */
+  .disc:nth-child(2), .svc:nth-child(2), .entry:nth-child(2) { --d: 1; }
+  .disc:nth-child(3), .svc:nth-child(3), .entry:nth-child(3) { --d: 2; }
+  .disc:nth-child(4), .svc:nth-child(4), .entry:nth-child(4) { --d: 3; }
+  .entry:nth-child(n+5) { --d: 4; }
+
+  /* section rules draw themselves left-to-right */
+  .sec-head { position: relative; }
+  .motion .sec-head::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+    height: 1.5px; background: var(--rust);
+    transform: scaleX(0); transform-origin: left;
+  }
+  .motion .sec-head.in::after {
+    transform: scaleX(1);
+    transition: transform 1s cubic-bezier(.2,.7,.3,1) .1s;
+  }
+
+  .entry .arrow { display: inline-block; transition: transform .2s cubic-bezier(.2,.7,.3,1); }
+  .entry:hover .arrow { transform: translateX(6px); }
+
   [data-en] { display: none; }
   body.en [data-en] { display: revert; }
   body.en [data-no] { display: none; }
@@ -153,10 +236,24 @@
     .entry .arrow { display: none; }
     .disc { border-right: none; border-bottom: 1px solid var(--rule); }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .disc, .entry, .svc, .reveal { opacity: 1 !important; transform: none !important; }
+    .sec-head::after { transform: scaleX(1) !important; }
+  }
 </style>
+<script>
+  /* Set before first paint so revealed elements never flash in then hide.
+     Honours the OS "reduce motion" setting — no motion class, no animation. */
+  try {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.className += ' motion';
+    }
+  } catch (e) {}
+</script>
 </head>
 <body>
+<div class="sheet" aria-hidden="true"></div>
 <div class="wrap">
 
   <div class="topbar">
@@ -167,8 +264,15 @@
   </div>
 
   <section class="hero">
-    <div class="eyebrow" data-no>Portefølje · levende register</div>
-    <div class="eyebrow" data-en>Portfolio · a working index</div>
+    <div class="marks" aria-hidden="true">
+      <span class="mark" style="top:12%; left:72%; animation-delay:-2s;  animation-duration:15s">+</span>
+      <span class="mark" style="top:64%; left:84%; animation-delay:-7s;  animation-duration:19s">+</span>
+      <span class="mark" style="top:38%; left:93%; animation-delay:-11s; animation-duration:17s">×</span>
+      <span class="mark" style="top:82%; left:66%; animation-delay:-4s;  animation-duration:21s">·</span>
+    </div>
+
+    <div class="eyebrow" data-no><span class="pulse"></span>Portefølje · levende register</div>
+    <div class="eyebrow" data-en><span class="pulse"></span>Portfolio · a working index</div>
 
     <h1 data-no>Én person, mange <em>verksteder</em>. AI binder dem sammen.</h1>
     <h1 data-en>One person, many <em>workshops</em>. AI is the thread.</h1>
@@ -234,8 +338,20 @@
         <span class="arrow">→</span>
       </a>
 
+      <a class="entry" href="artifacts/guessing-machine.html">
+        <span class="code">A-02<br>2026</span>
+        <span class="body">
+          <span class="name" data-no>Gjettemaskinen — hvordan AI faktisk virker</span>
+          <span class="name" data-en>The Guessing Machine — how AI actually works</span>
+          <span class="desc" data-no>En interaktiv forklaring av språkmodeller: spill selv rollen som modellen og velg neste token. Og videre — hvorfor selv de som bygger dem ikke kan forklare dem helt, og hva det betyr for yrkesvalg.</span>
+          <span class="desc" data-en>An interactive explainer of language models: play the model yourself and pick the next token. Then — why even their builders can't fully explain them, and what that means for choosing a career.</span>
+          <span class="tags"><span class="tag">explainer</span><span class="tag">interactive</span><span class="tag">AI</span></span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+
       <div class="entry soon">
-        <span class="code">A-02<br>—</span>
+        <span class="code">A-03<br>—</span>
         <span class="body">
           <span class="name" data-no>Malbrum — distributør-CRM</span>
           <span class="name" data-en>Malbrum — distributor CRM</span>
@@ -248,7 +364,7 @@
       </div>
 
       <div class="entry soon">
-        <span class="code">A-03<br>—</span>
+        <span class="code">A-04<br>—</span>
         <span class="body">
           <span class="name" data-no>Trading-dashboard — Solana</span>
           <span class="name" data-en>Trading dashboard — Solana</span>
@@ -259,6 +375,26 @@
         <span class="badge-soon" data-no>kommer</span>
         <span class="badge-soon" data-en>soon</span>
       </div>
+
+      <!-- ── TEMPLATE — copy this block for a new artifact ─────────────────
+           1. Drop the self-contained .html file into artifacts/
+           2. Uncomment this block, bump the code (A-05, A-06 …), set the year
+           3. Fill in BOTH data-no and data-en for every line of text
+           4. Point href at the new file · commit · push (Vercel redeploys)
+           Live entries go above the "soon" placeholders.
+
+      <a class="entry" href="artifacts/FILENAME.html">
+        <span class="code">A-0X<br>2026</span>
+        <span class="body">
+          <span class="name" data-no>Norsk tittel</span>
+          <span class="name" data-en>English title</span>
+          <span class="desc" data-no>Norsk beskrivelse — hva den gjør og hvorfor den ble bygget.</span>
+          <span class="desc" data-en>English description — what it does and why it was built.</span>
+          <span class="tags"><span class="tag">tag-one</span><span class="tag">tag-two</span></span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      ───────────────────────────────────────────────────────────────────── -->
 
     </div>
   </div>
@@ -329,6 +465,24 @@
     let lang = 'no';
     try { lang = localStorage.getItem('lang') || ((navigator.language||'').startsWith('en') ? 'en' : 'no'); } catch(e){}
     if (lang === 'en') { document.body.classList.add('en'); document.documentElement.lang='en'; document.getElementById('langBtn').textContent='EN / NO'; }
+  })();
+
+  /* Scroll reveal. Every failure path ends with everything visible. */
+  (function(){
+    var targets = document.querySelectorAll('.disc, .entry, .svc, .sec-head, .reveal');
+    function showAll(){ for (var i = 0; i < targets.length; i++) targets[i].classList.add('in'); }
+
+    if (!document.documentElement.classList.contains('motion') ||
+        !('IntersectionObserver' in window)) { showAll(); return; }
+
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+
+    for (var i = 0; i < targets.length; i++) io.observe(targets[i]);
+    setTimeout(showAll, 3000); // backstop: nothing stays hidden
   })();
 </script>
 </body>

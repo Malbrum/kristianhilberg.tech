@@ -1,0 +1,11 @@
+# local Claude Code settings (may contain machine-specific permissions)
+.claude/settings.local.json
+.claude/settings.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+
+# Vercel CLI link metadata
+.vercel
