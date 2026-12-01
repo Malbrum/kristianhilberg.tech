@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kristian Hilberg — Builder across disciplines</title>
-<meta name="description" content="Kristian Hilberg builds things with AI across fragrance, trades, property, and music. A working index of what that looks like.">
+<title>Bjørn Kristian Hilberg — Aurora & AI</title>
+<meta name="description" content="Aurora, AI og digitale verktøy fra Bjørn Kristian Hilberg. Se prosjekter eller avtal en demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -262,6 +262,41 @@
     * { transition: none !important; animation: none !important; }
     .disc, .entry, .svc, .reveal { opacity: 1 !important; transform: none !important; }
   }
+
+  .shore{display:grid;grid-template-columns:.86fr 1.14fr;background:#faf5e7;color:#103b40;padding:clamp(22px,4vw,74px);gap:4vw;align-items:center}
+  .intro{max-width:600px;padding:28px 0}
+  .byline,.seascape figcaption{font:600 12px var(--mono);letter-spacing:.06em}
+  .byline i{display:inline-block;width:27px;height:1px;background:currentColor;vertical-align:middle;margin:0 6px}
+  .shore h1{font:650 clamp(64px,7.6vw,134px)/.88 var(--display);letter-spacing:-.075em;margin:32px 0;color:#103b40}
+  .shore h1 em{font:italic 1.13em/.78 Georgia,serif;color:#be432a}
+  .intro p{font-size:clamp(17px,1.38vw,22px);line-height:1.53;max-width:40ch}
+  .shore-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:32px;font-size:15px;font-weight:650}
+  .meeting{border-radius:50px;background:#123f43;color:#fff;padding:13px 20px;text-decoration:none}
+  .seascape{position:relative;overflow:hidden;border-radius:48% 48% 3px 3px / 36% 36% 3px 3px;background:linear-gradient(#4faaca,#ffe9a9 66%,#158493 67%,#104963);isolation:isolate}
+  .seascape canvas{display:block;width:100%;aspect-ratio:10/9}
+  .seascape figcaption{position:absolute;bottom:20px;left:24px;right:24px;display:flex;justify-content:space-between;color:white}
+  .works{border-top:1px solid #123f43}
+  @media(max-width:760px){.shore{grid-template-columns:1fr;padding:24px;gap:16px}.intro{padding:10px 0}.shore h1{margin:20px 0}.shore-links{margin-top:20px}.seascape{max-width:620px;width:100%;margin:auto}}
+
+.works{background:#faf5e7;color:#133c40;padding:clamp(48px,7vw,96px) 0}
+.works h2{font:700 clamp(38px,5.5vw,80px)/1.06 var(--display);letter-spacing:-.05em;margin-bottom:26px}
+.aurora-case,.case-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3vw,48px)}
+.aurora-case{background:#103d42;color:#fff8e9;padding:clamp(24px,4vw,54px);border-radius:18px}
+.works small{font:600 12px var(--mono);letter-spacing:.06em}
+.aurora-case h3{font:650 clamp(52px,6vw,90px)/1.1 var(--display);letter-spacing:-.055em;margin:12px 0}
+.works article p{line-height:1.55;max-width:48ch}
+.case-link{display:inline-block;font-weight:700;text-underline-offset:5px;margin-top:20px}
+.aurora-case .case-link{color:#ffdb8c}
+.flow{border-left:1px solid #719393;padding-left:clamp(16px,3vw,36px)}
+.flow ol{padding-left:1.55rem}.flow li{padding:10px 0 2px 4px}.flow li::marker{color:#ffd279}
+.flow p{font-size:15px}
+.case-pair{margin-top:28px}
+.case-pair article{padding:clamp(20px,3vw,38px);background:#e2ebe0;border-radius:14px}
+.case-pair article+article{background:#f6dfc4}
+.case-pair h3{font:650 clamp(28px,3vw,40px)/1.06 var(--display);letter-spacing:-.035em;margin:15px 0}
+@media(max-width:720px){.aurora-case,.case-pair{grid-template-columns:1fr}.flow{border-left:0;border-top:1px solid #719393;padding:18px 0 0}}
+.case-pair .spale-line{font:italic 1.25em Georgia,serif;margin-bottom:14px}.case-pair p+p{margin-top:12px}.case-pair details{margin-top:18px}.case-pair summary{cursor:pointer;font-weight:700;text-underline-offset:4px;text-decoration:underline}.case-pair details p{margin-top:12px}
+.spale-symbol{display:block;width:100%;height:auto;border-radius:8px;margin:16px 0 14px}
 </style>
 <script>
   /* Before first paint, so revealed elements never flash in and then hide. */
@@ -276,157 +311,45 @@
 
 <header class="topbar">
   <div class="bar">
-    <span class="brand">Kristian Hilberg<span class="dot">.</span></span>
+    <span class="brand">Bjørn Kristian Hilberg<span class="dot">.</span></span>
     <span class="meta" data-no>Oslo · bygger med AI</span>
     <span class="meta" data-en>Oslo · building with AI</span>
     <button class="lang" onclick="toggleLang()" id="langBtn">NO / EN</button>
   </div>
 </header>
 
-<section class="hero">
-  <div class="shapes" aria-hidden="true">
-    <div class="shape circle"></div>
-    <div class="shape ring"></div>
-    <div class="shape square"></div>
-  </div>
-  <div class="wrap">
-    <div class="eyebrow" data-no><span class="pulse"></span>Portefølje · levende register</div>
-    <div class="eyebrow" data-en><span class="pulse"></span>Portfolio · a working index</div>
-
-    <h1 data-no>Én person, mange <em>verksteder</em>. AI binder dem sammen.</h1>
-    <h1 data-en>One person, many <em>workshops</em>. AI is the thread.</h1>
-
-    <p class="lede" data-no>Jeg driver et nisje-parfymemerke, utvikler eiendom, produserer musikk og bygger systemer — og bruker AI til å gjøre alt raskere, skarpere og mer automatisert. Dette er ikke en CV. Det er en samling ting jeg faktisk har bygget. Klikk og se.</p>
-    <p class="lede" data-en>I run a niche fragrance house, develop property, produce music, and build systems — and I use AI to make all of it faster, sharper, and more automated. This isn't a résumé. It's a set of things I've actually built. Click and see.</p>
-
-    <div class="hero-actions">
-      <a href="#work" class="btn" data-no>Se arbeidet ↓</a>
-      <a href="#work" class="btn" data-en>See the work ↓</a>
-      <a href="#contact" class="btn ghost" data-no>Ta kontakt</a>
-      <a href="#contact" class="btn ghost" data-en>Get in touch</a>
-    </div>
-  </div>
-</section>
-
-<div class="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    <span>MALBRUM <b class="star">✳</b> OSLO <b class="star">✳</b> ABLETON <b class="star">✳</b> AI <b class="star">✳</b> SOLANA <b class="star">✳</b> NIBE <b class="star">✳</b> MALBRUM <b class="star">✳</b> OSLO <b class="star">✳</b> ABLETON <b class="star">✳</b> AI <b class="star">✳</b> SOLANA <b class="star">✳</b> NIBE <b class="star">✳</b> </span>
-    <span>MALBRUM <b class="star">✳</b> OSLO <b class="star">✳</b> ABLETON <b class="star">✳</b> AI <b class="star">✳</b> SOLANA <b class="star">✳</b> NIBE <b class="star">✳</b> MALBRUM <b class="star">✳</b> OSLO <b class="star">✳</b> ABLETON <b class="star">✳</b> AI <b class="star">✳</b> SOLANA <b class="star">✳</b> NIBE <b class="star">✳</b> </span>
-  </div>
+<main class="shore">
+<div class="intro">
+<span class="byline">Bjørn Kristian Hilberg <i></i> Oslo</span>
+<h1 data-no>Jeg bygger<br>med <em>AI.</em></h1><h1 data-en>I build<br>with <em>AI.</em></h1>
+<p data-no>Vis meg en arbeidsdag. Jeg leter etter oppgavene som går igjen, prøver ut ideer med AI og bygger verktøy du kan ta i bruk. Akkurat nå jobber jeg med Aurora.</p>
+<p data-en>Show me a working day. I look for the tasks that keep coming back, explore ideas with AI and build tools you can put to work. Right now I’m building Aurora.</p>
+<div class="shore-links"><a class="meeting" href="mailto:bjorn@kristianhilberg.tech?subject=Aurora"><span data-no>Avtal en Aurora-demo</span><span data-en>Book an Aurora demo</span> ↗</a>
+<a href="#work"><span data-no>Se prosjekter</span><span data-en>Explore projects</span> ↓</a></div>
 </div>
-
-<section class="disciplines">
-  <div class="disc">
-    <div class="n">01</div>
-    <div class="t" data-no>Parfyme</div><div class="t" data-en>Fragrance</div>
-    <div class="d" data-no>Malbrum — merkevare, sourcing, distribusjon</div>
-    <div class="d" data-en>Malbrum — brand, sourcing, distribution</div>
-  </div>
-  <div class="disc">
-    <div class="n">02</div>
-    <div class="t" data-no>Eiendom</div><div class="t" data-en>Property</div>
-    <div class="d" data-no>Kjøp, regulering, utvikling, håndverk</div>
-    <div class="d" data-en>Acquisition, zoning, development, trades</div>
-  </div>
-  <div class="disc">
-    <div class="n">03</div>
-    <div class="t" data-no>Musikk</div><div class="t" data-en>Music</div>
-    <div class="d" data-no>Produksjon i Ableton, artist-styring</div>
-    <div class="d" data-en>Ableton production, artist management</div>
-  </div>
-  <div class="disc">
-    <div class="n">04</div>
-    <div class="t" data-no>Systemer</div><div class="t" data-en>Systems</div>
-    <div class="d" data-no>Automatisering, trading-verktøy, AI</div>
-    <div class="d" data-en>Automation, trading tools, AI</div>
-  </div>
-</section>
-
-<section class="works" id="work">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="idx">§ A</span>
-      <h2 data-no>Register over arbeider</h2>
-      <h2 data-en>Index of works</h2>
-    </div>
-    <p class="sec-sub" data-no>Hver oppføring er en fungerende ting bygget med AI — ikke et skjermbilde, men noe du kan åpne og bruke. Registeret vokser.</p>
-    <p class="sec-sub" data-en>Each entry is a working thing built with AI — not a screenshot, but something you can open and use. The index keeps growing.</p>
-
-    <div class="catalogue">
-
-      <a class="entry" href="artifacts/maltrostveien-timeline.html">
-        <span class="code">A-01<br>2026</span>
-        <span class="body">
-          <span class="name" data-no>Eiendomskjede — interaktiv tidslinje</span>
-          <span class="name" data-en>Property chain — interactive timeline</span>
-          <span class="desc" data-no>En reell boligkjøpsprosess på 18,3 MNOK, kartlagt fra bud til overtakelse: kapitalflyt, skattefrister, kritiske datoer. Bygget for å ta en beslutning, ikke for å imponere.</span>
-          <span class="desc" data-en>A real NOK 18.3M home purchase mapped from bid to takeover: capital flow, tax deadlines, critical dates. Built to make a decision, not to impress.</span>
-          <span class="tags"><span class="tag">data-viz</span><span class="tag">real-estate</span><span class="tag">HTML/CSS</span></span>
-        </span>
-        <span class="arrow">→</span>
-      </a>
-
-      <a class="entry" href="artifacts/guessing-machine.html">
-        <span class="code">A-02<br>2026</span>
-        <span class="body">
-          <span class="name" data-no>Gjettemaskinen — hvordan AI faktisk virker</span>
-          <span class="name" data-en>The Guessing Machine — how AI actually works</span>
-          <span class="desc" data-no>En interaktiv forklaring av språkmodeller: spill selv rollen som modellen og velg neste token. Og videre — hvorfor selv de som bygger dem ikke kan forklare dem helt, og hva det betyr for yrkesvalg.</span>
-          <span class="desc" data-en>An interactive explainer of language models: play the model yourself and pick the next token. Then — why even their builders can't fully explain them, and what that means for choosing a career.</span>
-          <span class="tags"><span class="tag">explainer</span><span class="tag">interactive</span><span class="tag">AI</span></span>
-        </span>
-        <span class="arrow">→</span>
-      </a>
-
-      <div class="entry soon">
-        <span class="code">A-03<br>—</span>
-        <span class="body">
-          <span class="name" data-no>Malbrum — distributør-CRM</span>
-          <span class="name" data-en>Malbrum — distributor CRM</span>
-          <span class="desc" data-no>Pipeline for internasjonale parfyme-distributører: leads, oppfølging, status. Kommer.</span>
-          <span class="desc" data-en>Pipeline for international fragrance distributors: leads, follow-up, status. Coming soon.</span>
-          <span class="tags"><span class="tag">CRM</span><span class="tag">automation</span></span>
-        </span>
-        <span class="badge-soon" data-no>kommer</span>
-        <span class="badge-soon" data-en>soon</span>
-      </div>
-
-      <div class="entry soon">
-        <span class="code">A-04<br>—</span>
-        <span class="body">
-          <span class="name" data-no>Trading-dashboard — Solana</span>
-          <span class="name" data-en>Trading dashboard — Solana</span>
-          <span class="desc" data-no>Sanntids overvåking og risikogrenser for en handelsbot. Kommer.</span>
-          <span class="desc" data-en>Real-time monitoring and risk guardrails for a trading bot. Coming soon.</span>
-          <span class="tags"><span class="tag">fintech</span><span class="tag">dashboard</span></span>
-        </span>
-        <span class="badge-soon" data-no>kommer</span>
-        <span class="badge-soon" data-en>soon</span>
-      </div>
-
-      <!-- ── TEMPLATE — copy this block for a new artifact ─────────────────
-           1. Drop the self-contained .html file into artifacts/
-           2. Uncomment this block, bump the code (A-05, A-06 …), set the year
-           3. Fill in BOTH data-no and data-en for every line of text
-           4. Point href at the new file · commit · push (Vercel redeploys)
-           Live entries go above the "soon" placeholders.
-
-      <a class="entry" href="artifacts/FILENAME.html">
-        <span class="code">A-0X<br>2026</span>
-        <span class="body">
-          <span class="name" data-no>Norsk tittel</span>
-          <span class="name" data-en>English title</span>
-          <span class="desc" data-no>Norsk beskrivelse — hva den gjør og hvorfor den ble bygget.</span>
-          <span class="desc" data-en>English description — what it does and why it was built.</span>
-          <span class="tags"><span class="tag">tag-one</span><span class="tag">tag-two</span></span>
-        </span>
-        <span class="arrow">→</span>
-      </a>
-      ───────────────────────────────────────────────────────────────────── -->
-
-    </div>
-  </div>
-</section>
+<figure class="seascape"><canvas id="tide" role="img" aria-label="Fargerike ringer og noder flettes sammen over et solbelyst hav"></canvas><figcaption><span data-no>Samspill</span><span data-en>Interplay</span><span>BK / AI</span></figcaption></figure></main>
+<section class="works" id="work"><div class="wrap"><h2 data-no>Utvalgte arbeider</h2><h2 data-en>Selected work</h2><article class="aurora-case"><div><small data-no>Medlemsservice</small><small data-en>Membership operations</small><h3>Aurora</h3><p data-no>Hvordan vet du at en endring et medlem ba om, faktisk ble registrert riktig? Jeg bygger Aurora rundt akkurat det spørsmålet. I en demo følger vi én sak fra henvendelse til kontroll i medlemssystemet.</p><p data-en>How do you know a membership change was recorded as requested? I’m building Aurora around that question. In a demo, we follow one case from the incoming request to the check against the membership system.</p><a class="case-link" href="mailto:bjorn@kristianhilberg.tech?subject=Aurora"><span data-no>Se Aurora i en demo</span><span data-en>Book an Aurora walkthrough</span> ↗</a></div><div class="flow"><small data-no>Eksempel fra en demosak</small><small data-en>Example demo case</small><ol><li><strong data-no>Forespørsel</strong><strong data-en>Request</strong><p data-no>«Kan jeg fryse medlemskapet mitt i januar?»</p><p data-en>“Can I freeze my membership in January?”</p></li><li><strong data-no>Godkjenning</strong><strong data-en>Approval</strong><p data-no>En medarbeider vurderer planen og registrerer den godkjente endringen.</p><p data-en>A staff member reviews the plan and records the approved change.</p></li><li><strong data-no>Kontroll</strong><strong data-en>Verification</strong><p data-no>Aurora leser tilbake det som ble registrert. Avvik går til manuell oppfølging.</p><p data-en>Aurora reads back the recorded change. Mismatches go to a person for follow-up.</p></li></ol></div></article><div class="case-pair">
+<article>
+<small data-no>Bemanning og drift</small><small data-en>Workforce operations</small>
+<h3>WorkforceBot</h3>
+<p data-no>Hva trenger en nyansatt på sin første vakt? Jeg har bygget en Telegram-bot for opplæring og daglige rutiner, med et eget nettpanel for lederne. En Planday-integrasjon knytter løsningen til vaktplanleggingen.</p>
+<p data-en>What does a new employee need on their first shift? I built a Telegram bot for onboarding and daily routines, with a separate web dashboard for managers. A Planday integration connects it to shift planning.</p>
+</article>
+<article>
+<small data-no>Personlig teknologi under utvikling</small><small data-en>Wearable technology in development</small>
+<h3 id="spale">Spale</h3>
+<img class="spale-symbol" src="assets/spale-symbol.webp" width="1256" height="445" loading="lazy" alt="Spale">
+<p class="spale-line" lang="en">The mirror you wear.</p>
+<p data-no>Spale begynte med et spørsmål: Kan et lite signal fra kroppen hjelpe meg å legge merke til øyeblikket der jeg bryter en vane jeg prøver å holde på? Jeg utforsker det med Augo, en iPhone-app som kombinerer stemme og syn på Ray-Ban Meta-briller, og har lagt til mottak av pulsdata fra WHOOP.</p>
+<p data-en>Spale began with a question: could a small signal from my body help me notice the moment I slip out of a habit I want to keep? I’m exploring it with Augo, an iPhone app that combines voice and vision on Ray-Ban Meta glasses. I’ve also added heart-rate capture from WHOOP.</p>
+<p data-no>I designarbeidet prøvde jeg ut to speilvendte kurver med en rød prikk mellom seg. Prikken står for øyeblikket du selv legger merke til noe. Jeg ba om å få tegnet symbolet både i 16 piksler og som én sammenhengende sølvtråd til broderi.</p>
+<p data-en>For the identity, I explored two mirrored curves with a red dot between them. The dot marks the moment you notice something for yourself. I asked to see the symbol at 16 pixels and as a continuous silver thread for embroidery.</p>
+<details><summary><span data-no>Slik bygger jeg Spale med AI</span><span data-en>How I build Spale with AI</span></summary>
+<p data-no>På Macen min gir jeg Claude og Codex hver sin avgrensede oppgave i GitHub. Hver agent jobber i en egen kopi av koden og leverer et endringsforslag. Én slik oppgave var å rette en krasj når mikrofonen byttet lydkilde mens Augo lyttet.</p>
+<p data-en>On my Mac, I assign Claude and Codex separate GitHub tasks. Each agent works in its own working copy and returns a proposed change. One such task fixed a crash when the microphone switched audio sources while Augo was listening.</p>
+</details>
+</article></div>
+</div></section>
 
 <section class="services-band">
   <div class="wrap">
@@ -472,7 +395,7 @@
     <h2 data-no>Har du noe som burde <em>bygges</em>?</h2>
     <h2 data-en>Got something that should be <em>built</em>?</h2>
     <div class="contact-row">
-      <a href="mailto:kristian@kristianhilberg.tech">kristian@kristianhilberg.tech</a>
+      <a href="mailto:bjorn@kristianhilberg.tech">bjorn@kristianhilberg.tech</a>
       <a href="https://www.linkedin.com/in/kristian-hilberg-75a5b527/" target="_blank" rel="noopener">LinkedIn ↗</a>
       <span data-no>Oslo, Norge</span>
       <span data-en>Oslo, Norway</span>
@@ -518,5 +441,6 @@
     setTimeout(showAll, 3000); // backstop: nothing stays hidden
   })();
 </script>
+<script src="tide.js"></script>
 </body>
 </html>
