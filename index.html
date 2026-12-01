@@ -296,6 +296,22 @@
 .case-pair h3{font:650 clamp(28px,3vw,40px)/1.06 var(--display);letter-spacing:-.035em;margin:15px 0}
 @media(max-width:720px){.aurora-case,.case-pair{grid-template-columns:1fr}.flow{border-left:0;border-top:1px solid #719393;padding:18px 0 0}}
 .case-pair .spale-line{font:italic 1.25em Georgia,serif;margin-bottom:14px}.case-pair p+p{margin-top:12px}.case-pair details{margin-top:18px}.case-pair summary{cursor:pointer;font-weight:700;text-underline-offset:4px;text-decoration:underline}.case-pair details p{margin-top:12px}
+.case-img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:18px 0 6px;background:#e9e1cc}
+.aurora-case p+p{margin-top:12px}
+.aurora-case .case-img{margin:26px 0 0;border:1px solid rgba(255,248,233,.18)}
+.case-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.case-meta span{font:600 11px var(--mono);letter-spacing:.04em;padding:5px 9px;border-radius:40px;border:1px solid currentColor;opacity:.8}
+.lab{margin-top:clamp(48px,6vw,80px)}
+.lab-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;border-top:1px solid #123f43;padding-top:22px;margin-bottom:24px}
+.lab-head h2{margin:0}
+.lab-head p{max-width:46ch;line-height:1.5}
+.lab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.4vw,32px)}
+.lab-grid article{background:#fffaf0;border:1px solid #d9cfb7;border-radius:14px;padding:clamp(16px,2vw,24px)}
+.lab-grid h3{font:650 clamp(24px,2.4vw,32px)/1.06 var(--display);letter-spacing:-.03em;margin:12px 0 10px}
+.lab-grid p{font-size:15.5px}
+.lab-grid .case-img{margin:0 0 14px}
+@media(max-width:900px){.lab-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.lab-grid{grid-template-columns:1fr}}
 .spale-symbol{display:block;width:100%;height:auto;border-radius:8px;margin:16px 0 14px}
 </style>
 <script>
@@ -328,12 +344,17 @@
 <a href="#work"><span data-no>Se prosjekter</span><span data-en>Explore projects</span> ↓</a></div>
 </div>
 <figure class="seascape"><canvas id="tide" role="img" aria-label="Fargerike ringer og noder flettes sammen over et solbelyst hav"></canvas><figcaption><span data-no>Samspill</span><span data-en>Interplay</span><span>BK / AI</span></figcaption></figure></main>
-<section class="works" id="work"><div class="wrap"><h2 data-no>Utvalgte arbeider</h2><h2 data-en>Selected work</h2><article class="aurora-case"><div><small data-no>Medlemsservice</small><small data-en>Membership operations</small><h3>Aurora</h3><p data-no>Hvordan vet du at en endring et medlem ba om, faktisk ble registrert riktig? Jeg bygger Aurora rundt akkurat det spørsmålet. I en demo følger vi én sak fra henvendelse til kontroll i medlemssystemet.</p><p data-en>How do you know a membership change was recorded as requested? I’m building Aurora around that question. In a demo, we follow one case from the incoming request to the check against the membership system.</p><a class="case-link" href="mailto:bjorn@kristianhilberg.tech?subject=Aurora"><span data-no>Se Aurora i en demo</span><span data-en>Book an Aurora walkthrough</span> ↗</a></div><div class="flow"><small data-no>Eksempel fra en demosak</small><small data-en>Example demo case</small><ol><li><strong data-no>Forespørsel</strong><strong data-en>Request</strong><p data-no>«Kan jeg fryse medlemskapet mitt i januar?»</p><p data-en>“Can I freeze my membership in January?”</p></li><li><strong data-no>Godkjenning</strong><strong data-en>Approval</strong><p data-no>En medarbeider vurderer planen og registrerer den godkjente endringen.</p><p data-en>A staff member reviews the plan and records the approved change.</p></li><li><strong data-no>Kontroll</strong><strong data-en>Verification</strong><p data-no>Aurora leser tilbake det som ble registrert. Avvik går til manuell oppfølging.</p><p data-en>Aurora reads back the recorded change. Mismatches go to a person for follow-up.</p></li></ol></div></article><div class="case-pair">
+<section class="works" id="work"><div class="wrap"><h2 data-no>Utvalgte arbeider</h2><h2 data-en>Selected work</h2><article class="aurora-case"><div><small data-no>Medlemsservice</small><small data-en>Membership operations</small><h3>Aurora</h3><p data-no>Hvordan vet du at en endring et medlem ba om, faktisk ble registrert riktig? Jeg bygger Aurora rundt akkurat det spørsmålet. I en demo følger vi én sak fra henvendelse til kontroll i medlemssystemet.</p><p data-en>How do you know a membership change was recorded as requested? I’m building Aurora around that question. In a demo, we follow one case from the incoming request to the check against the membership system.</p><p data-no>Aurora bygger på en agent jeg allerede har i drift. Den leser e-post fra medlemmer, tolker hva de ber om og gjør endringen i medlemssystemet BRP. Når noen vil si opp, forteller den hvor fleksibel frys er. Det beholder flere medlemmer.</p><p data-en>Aurora grows out of an agent I already run in production. It reads member emails, works out what they are asking for and makes the change in the BRP membership system. When someone wants to cancel, it explains how flexible a freeze is, which keeps more members.</p><div class="case-meta"><span>Claude Code</span><span>BRP API</span><span>E-post / Email</span><span>Google Cloud</span></div>
+<a class="case-link" href="mailto:bjorn@kristianhilberg.tech?subject=Aurora"><span data-no>Se Aurora i en demo</span><span data-en>Book an Aurora walkthrough</span> ↗</a></div><div class="flow"><small data-no>Eksempel fra en demosak</small><small data-en>Example demo case</small><ol><li><strong data-no>Forespørsel</strong><strong data-en>Request</strong><p data-no>«Kan jeg fryse medlemskapet mitt i januar?»</p><p data-en>“Can I freeze my membership in January?”</p></li><li><strong data-no>Godkjenning</strong><strong data-en>Approval</strong><p data-no>En medarbeider vurderer planen og registrerer den godkjente endringen.</p><p data-en>A staff member reviews the plan and records the approved change.</p></li><li><strong data-no>Kontroll</strong><strong data-en>Verification</strong><p data-no>Aurora leser tilbake det som ble registrert. Avvik går til manuell oppfølging.</p><p data-en>Aurora reads back the recorded change. Mismatches go to a person for follow-up.</p></li></ol><img class="case-img" src="assets/aurora.webp" width="1200" height="900" loading="lazy" alt="" role="presentation"></div></article><div class="case-pair">
 <article>
 <small data-no>Bemanning og drift</small><small data-en>Workforce operations</small>
 <h3>WorkforceBot</h3>
 <p data-no>Hva trenger en nyansatt på sin første vakt? Jeg har bygget en Telegram-bot for opplæring og daglige rutiner, med et eget nettpanel for lederne. En Planday-integrasjon knytter løsningen til vaktplanleggingen.</p>
 <p data-en>What does a new employee need on their first shift? I built a Telegram bot for onboarding and daily routines, with a separate web dashboard for managers. A Planday integration connects it to shift planning.</p>
+<img class="case-img" src="assets/workforcebot.webp" width="1200" height="900" loading="lazy" alt="" role="presentation">
+<p data-no>Boten har vært i daglig bruk siden våren 2025. Neste steg er et raskt kommunikasjonslag oppå Planday: vaktbytter, en tommel opp til en kollega, et spørsmål om hvordan folk har det og oversikt over oppgaver som er gjort.</p>
+<p data-en>The bot has been in daily use since spring 2025. Next is a fast communication layer on top of Planday: shift swaps, a thumbs-up to a colleague, a check on how people are doing and a record of tasks done.</p>
+<div class="case-meta"><span>Telegram</span><span>Planday API</span><span>Web dashboard</span></div>
 </article>
 <article>
 <small data-no>Personlig teknologi under utvikling</small><small data-en>Wearable technology in development</small>
@@ -344,11 +365,26 @@
 <p data-en>Spale began with a question: could a small signal from my body help me notice the moment I slip out of a habit I want to keep? I’m exploring it with Augo, an iPhone app that combines voice and vision on Ray-Ban Meta glasses. I’ve also added heart-rate capture from WHOOP.</p>
 <p data-no>I designarbeidet prøvde jeg ut to speilvendte kurver med en rød prikk mellom seg. Prikken står for øyeblikket du selv legger merke til noe. Jeg ba om å få tegnet symbolet både i 16 piksler og som én sammenhengende sølvtråd til broderi.</p>
 <p data-en>For the identity, I explored two mirrored curves with a red dot between them. The dot marks the moment you notice something for yourself. I asked to see the symbol at 16 pixels and as a continuous silver thread for embroidery.</p>
+<img class="case-img" src="assets/augo.webp" width="1200" height="900" loading="lazy" alt="" role="presentation">
+<p data-no>Augo er nynorsk for «auga». Appen er skrevet i SwiftUI og kobler seg til brillene via Metas Wearables Device Access Toolkit. Du spør på norsk, brillene fanger lyd og bilde, og Claude svarer høyt. Stemme og bilder til Claude virker allerede på telefonen min.</p>
+<p data-en>Augo is Nynorsk for “the eyes”. The app is written in SwiftUI and connects to the glasses through Meta’s Wearables Device Access Toolkit. You ask in Norwegian, the glasses capture sound and image, and Claude answers aloud. Voice and vision to Claude already run on my phone.</p>
+<div class="case-meta"><span>SwiftUI</span><span>Meta Wearables DAT</span><span>Claude</span><span>WHOOP</span></div>
 <details><summary><span data-no>Slik bygger jeg Spale med AI</span><span data-en>How I build Spale with AI</span></summary>
 <p data-no>På Macen min gir jeg Claude og Codex hver sin avgrensede oppgave i GitHub. Hver agent jobber i en egen kopi av koden og leverer et endringsforslag. Én slik oppgave var å rette en krasj når mikrofonen byttet lydkilde mens Augo lyttet.</p>
 <p data-en>On my Mac, I assign Claude and Codex separate GitHub tasks. Each agent works in its own working copy and returns a proposed change. One such task fixed a crash when the microphone switched audio sources while Augo was listening.</p>
 </details>
 </article></div>
+<div class="lab">
+<div class="lab-head"><h2 data-no>Fra verkstedet</h2><h2 data-en>From the workshop</h2>
+<p data-no>Mindre prosjekter jeg bygger med Claude og Codex. Noen er verktøy jeg bruker selv hver dag, andre er eksperimenter.</p><p data-en>Smaller projects I build with Claude and Codex. Some are tools I use every day, others are experiments.</p></div>
+<div class="lab-grid">
+<article><img class="case-img" src="assets/nightpilot.webp" width="1200" height="900" loading="lazy" alt="" role="presentation"><small data-no>CarPlay · stemme</small><small data-en>CarPlay · voice</small><h3>NightPilot</h3>
+<p data-no>En stemmeassistent for CarPlay i elbilen, med retroskjerm inspirert av 80-tallets bil-AI-er. Bygget i Xcode og drevet av Claude.</p><p data-en>A voice assistant for CarPlay in my electric car, with a retro screen inspired by 1980s car AIs. Built in Xcode and powered by Claude.</p></article>
+<article><img class="case-img" src="assets/eiendomsdata.webp" width="1200" height="900" loading="lazy" alt="" role="presentation"><small data-no>Eiendom · data</small><small data-en>Property · data</small><h3 data-no>Eiendomsdata i Claude</h3><h3 data-en>Property data in Claude</h3>
+<p data-no>Mitt eget oppsett som gir Claude tilgang til norske eiendomsdata som matrikkel og grunnbok. Jeg bruker det til å slå opp eiere, tomter og heftelser direkte i en samtale.</p><p data-en>My own setup giving Claude access to Norwegian property data such as the cadastre and land register. I use it to look up owners, plots and encumbrances straight from a conversation.</p></article>
+<article><img class="case-img" src="assets/orchestrator.webp" width="1200" height="900" loading="lazy" alt="" role="presentation"><small data-no>Agenter · oversikt</small><small data-en>Agents · overview</small><h3>Orchestrator</h3>
+<p data-no>Et lokalt dashbord på Macen som viser alle Claude Code- og Codex-øktene mine på ett sted. Det holder oversikten når flere agenter jobber parallelt.</p><p data-en>A local dashboard on my Mac that shows all my Claude Code and Codex sessions in one place. It keeps the big picture when several agents work in parallel.</p></article>
+</div></div>
 </div></section>
 
 <section class="services-band">

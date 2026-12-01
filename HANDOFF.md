@@ -23,7 +23,6 @@ site/
 ├── index.html                        # landing page (hero, disciplines, artifact index §A, services §B, contact)
 ├── HANDOFF.md                        # this file
 └── artifacts/
-    └── maltrostveien-timeline.html   # artifact A-01 — live, interactive property-purchase timeline
 ```
 
 ## Tasks for Claude Code

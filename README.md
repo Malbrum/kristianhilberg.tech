@@ -10,7 +10,6 @@ HANDOFF.md                        # original deployment handoff notes
 vercel.json                       # clean-URL and caching defaults
 .claude/launch.json               # local preview server (python -m http.server 8099)
 artifacts/
-├── maltrostveien-timeline.html   # A-01 — interactive property-purchase timeline
 └── guessing-machine.html         # A-02 — interactive explainer: how AI predicts the next token
 ```
 
