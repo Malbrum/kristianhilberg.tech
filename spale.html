@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spale — The mirror you wear · Bjørn Kristian Hilberg</title>
+<meta name="description" content="Spale er et prosjekt under utvikling: kan et lite signal fra kroppen hjelpe deg å legge merke til øyeblikket der en vane glipper?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Self-contained page. Tokens follow the landing page's shore palette. */
+  :root {
+    --ink: #0F0F14; --cream: #faf5e7; --teal: #103d42; --teal-2: #123f43;
+    --coral: #be432a; --amber: #ffd279; --sage: #e2ebe0; --peach: #f6dfc4;
+    --display: 'Bricolage Grotesque', sans-serif;
+    --body: 'Instrument Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--teal); font-family: var(--body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -0.04em; line-height: 1.02; }
+  small, .label { font: 600 12px var(--mono); letter-spacing: .06em; }
+
+  body:not(.en) [data-en], body.en [data-no] { display: none !important; }
+
+  .topbar { background: var(--ink); color: #F7F0E3; }
+  .topbar .bar { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 16px 28px; }
+  .brand { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; text-decoration: none; }
+  .brand .dot { color: #FFB020; }
+  .back { font: 500 0.72rem var(--mono); letter-spacing: .08em; opacity: .8; text-decoration: none; }
+  .back:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+  .lang { font: 600 0.72rem var(--mono); letter-spacing: .1em; cursor: pointer; background: #FFB020; border: none; color: var(--ink); padding: 7px 12px; border-radius: 2px; }
+  .lang:hover { background: #FF4F3D; }
+  .lang:focus-visible { outline: 3px solid #F7F0E3; outline-offset: 2px; }
+
+  /* hero */
+  .hero { padding: clamp(40px, 7vw, 96px) 0 clamp(28px, 4vw, 56px); }
+  .hero .label i { display: inline-block; width: 27px; height: 1px; background: currentColor; vertical-align: middle; margin: 0 6px; }
+  .hero h1 { font-weight: 650; font-size: clamp(84px, 15vw, 220px); line-height: .86; letter-spacing: -.075em; margin: 22px 0 10px; }
+  .hero h1 b { color: var(--coral); font-weight: inherit; }
+  .tagline { font: italic clamp(26px, 3.4vw, 44px)/1.15 Georgia, serif; color: var(--coral); }
+  .lede { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; max-width: 44ch; margin-top: 26px; }
+  .hero-img { border-radius: 18px; margin-top: clamp(28px, 4vw, 52px); width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #efe7d2; }
+
+  section { padding: clamp(44px, 6vw, 88px) 0; }
+  .rule { border-top: 1px solid var(--teal-2); }
+  h2 { font-weight: 700; font-size: clamp(34px, 4.6vw, 64px); margin: 10px 0 22px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .two p + p, .prose p + p { margin-top: 14px; }
+  .prose { max-width: 56ch; }
+  .round { border-radius: 14px; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #efe7d2; }
+
+  /* parts */
+  .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 30px); margin-top: 10px; }
+  .parts article { border-radius: 14px; padding: clamp(20px, 2.6vw, 32px); background: var(--sage); }
+  .parts article:nth-child(2) { background: var(--peach); }
+  .parts article:nth-child(3) { background: #fffaf0; border: 1px solid #d9cfb7; }
+  .parts h3 { font-weight: 650; font-size: clamp(26px, 2.6vw, 34px); margin: 12px 0 10px; }
+  .parts p { font-size: 16px; }
+  .parts p + p { margin-top: 10px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .tags span { font: 600 11px var(--mono); letter-spacing: .04em; padding: 5px 9px; border-radius: 40px; border: 1px solid currentColor; opacity: .8; }
+
+  /* symbol */
+  .symbol { background: var(--teal); color: #fff8e9; }
+  .symbol h2 { color: #fff8e9; }
+  .symbol img { border-radius: 12px; width: 100%; }
+  .symbol .dot { display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: #ff6a4d; margin-right: .35em; vertical-align: .05em; }
+  .uses { list-style: none; margin-top: 20px; border-top: 1px solid #719393; }
+  .uses li { padding: 14px 0; border-bottom: 1px solid #719393; display: grid; grid-template-columns: 9ch 1fr; gap: 16px; font-size: 16px; }
+  .uses b { font: 600 12px var(--mono); letter-spacing: .06em; color: var(--amber); padding-top: 4px; }
+
+  .specimens { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 30px); margin-top: clamp(28px, 4vw, 52px); }
+  .specimens img { aspect-ratio: 4/3; object-fit: cover; }
+  .specimens figcaption { font: 500 12px var(--mono); letter-spacing: .04em; opacity: .75; margin-top: 10px; }
+
+  /* status */
+  .status { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 30px); }
+  .status div { border-top: 3px solid var(--teal); padding-top: 14px; }
+  .status div:nth-child(2) { border-color: #d9a441; }
+  .status div:nth-child(3) { border-color: var(--coral); }
+  .status h3 { font-weight: 650; font-size: 22px; letter-spacing: -.02em; margin: 6px 0 10px; }
+  .status ul { padding-left: 1.1rem; font-size: 16px; }
+  .status li + li { margin-top: 8px; }
+
+  .cta { background: var(--amber); }
+  .cta h2 { max-width: 16ch; }
+  .cta a.btn { display: inline-block; border-radius: 50px; background: var(--teal-2); color: #fff; padding: 14px 22px; text-decoration: none; font-weight: 650; margin-top: 8px; }
+  .cta a.btn:hover { background: var(--ink); }
+
+  footer { background: var(--ink); color: #F7F0E3; }
+  footer .wrap { padding: 30px 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font: 400 0.75rem var(--mono); opacity: .75; }
+  footer a { text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 860px) {
+    .two, .parts, .status, .specimens { grid-template-columns: 1fr; }
+    .two .round { order: -1; }
+    .topbar .back { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="/">Bjørn Kristian Hilberg<span class="dot">.</span></a>
+    <a class="back" href="/#work"><span data-no>← Alle prosjekter</span><span data-en>← All projects</span></a>
+    <button class="lang" onclick="toggleLang()" id="langBtn">NO / EN</button>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="label"><span data-no>Personlig teknologi</span><span data-en>Wearable technology</span> <i></i> <span data-no>Under utvikling</span><span data-en>In development</span></span>
+    <h1>Spale<b>.</b></h1>
+    <p class="tagline" lang="en">The mirror you wear.</p>
+    <p class="lede" data-no>Kan et lite signal fra kroppen hjelpe meg å legge merke til øyeblikket der jeg bryter en vane jeg prøver å holde på? Spale er mitt forsøk på å finne det ut.</p>
+    <p class="lede" data-en>Could a small signal from my body help me notice the moment I slip out of a habit I want to keep? Spale is my attempt to find out.</p>
+    <img class="hero-img" src="assets/spale-hero.webp" width="1600" height="900" alt="" role="presentation">
+  </div>
+</section>
+
+<section class="rule">
+  <div class="wrap two">
+    <div>
+      <small data-no>Spørsmålet</small><small data-en>The question</small>
+      <h2 data-no>Øyeblikket du nesten ikke merker.</h2>
+      <h2 data-en>The moment you almost miss.</h2>
+      <p data-no>En vane glipper sjelden med et smell. Den glipper i et lite øyeblikk som går forbi uten at du legger merke til det. Etterpå er det for sent å velge annerledes.</p>
+      <p data-en>A habit rarely breaks with a bang. It slips in a small moment that passes before you notice. Afterwards it is too late to choose differently.</p>
+      <p data-no>Spale skal ikke ta valget for deg. Tanken er et speil: noe som viser deg øyeblikket mens du fortsatt står i det, så du selv kan legge merke til det.</p>
+      <p data-en>Spale is not meant to make the choice for you. The idea is a mirror: something that shows you the moment while you are still in it, so you can notice it yourself.</p>
+    </div>
+    <img class="round" src="assets/spale-habit.webp" width="1200" height="900" loading="lazy" alt="" role="presentation">
+  </div>
+</section>
+
+<section class="rule">
+  <div class="wrap">
+    <small data-no>Byggeklossene</small><small data-en>The building blocks</small>
+    <h2 data-no>Tre deler jeg utforsker.</h2>
+    <h2 data-en>Three parts I’m exploring.</h2>
+    <div class="parts">
+      <article>
+        <small data-no>Syn og stemme</small><small data-en>Vision and voice</small>
+        <h3>Augo</h3>
+        <p data-no>En iPhone-app som kombinerer stemme og syn på Ray-Ban Meta-briller. Du spør på norsk, brillene fanger lyd og bilde, og Claude svarer høyt.</p>
+        <p data-en>An iPhone app that combines voice and vision on Ray-Ban Meta glasses. You ask in Norwegian, the glasses capture sound and image, and Claude answers aloud.</p>
+        <p data-no>Augo er nynorsk for «auga».</p>
+        <p data-en>Augo is Nynorsk for “the eyes”.</p>
+        <div class="tags"><span>SwiftUI</span><span>Meta Wearables DAT</span><span>Claude</span></div>
+      </article>
+      <article>
+        <small data-no>Kroppens signal</small><small data-en>The body’s signal</small>
+        <h3 data-no>Puls</h3><h3 data-en>Heart rate</h3>
+        <p data-no>Jeg har lagt til mottak av pulsdata fra WHOOP. Det er råstoffet for signalet: et tegn fra kroppen som kan si fra før hodet rekker det.</p>
+        <p data-en>I’ve added heart-rate capture from WHOOP. It is the raw material for the signal: a sign from the body that can speak up before the mind does.</p>
+        <div class="tags"><span>WHOOP</span></div>
+      </article>
+      <article>
+        <small data-no>Identitet</small><small data-en>Identity</small>
+        <h3 data-no>Symbolet</h3><h3 data-en>The symbol</h3>
+        <p data-no>To speilvendte kurver med en rød prikk mellom seg. Prikken står for øyeblikket du selv legger merke til noe.</p>
+        <p data-en>Two mirrored curves with a red dot between them. The dot marks the moment you notice something for yourself.</p>
+        <div class="tags"><span data-no>16 piksler</span><span data-en>16 pixels</span><span data-no>Broderi</span><span data-en>Embroidery</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="symbol">
+  <div class="wrap two">
+    <img src="assets/spale-symbol.webp" width="1256" height="445" loading="lazy" alt="Spale-symbolet: to speilvendte kurver i sølv med en rød prikk mellom">
+    <div>
+      <small data-no>Designarbeidet</small><small data-en>The design work</small>
+      <h2><span class="dot"></span><span data-no>Prikken er poenget.</span><span data-en>The dot is the point.</span></h2>
+      <p data-no>Et symbol som skal bæres på kroppen, må tåle å være veldig lite og veldig fysisk. Derfor ba jeg om å få se det i to ytterpunkter.</p>
+      <p data-en>A symbol meant to be worn has to survive being very small and very physical. So I asked to see it at two extremes.</p>
+      <ul class="uses">
+        <li><b>16 PX</b><span data-no>Som ikon på en skjerm, der bare kurvene og prikken blir igjen.</span><span data-en>As an icon on a screen, where only the curves and the dot remain.</span></li>
+        <li><b data-no>TRÅD</b><b data-en>THREAD</b><span data-no>Som én sammenhengende sølvtråd til broderi.</span><span data-en>As one continuous silver thread for embroidery.</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap specimens">
+    <figure><img src="assets/spale-icon.webp" width="1200" height="900" loading="lazy" alt="" role="presentation"><figcaption><span data-no>Skisse: symbolet som ikon i tre størrelser</span><span data-en>Sketch: the symbol as an icon at three sizes</span></figcaption></figure>
+    <figure><img src="assets/spale-broderi.webp" width="1200" height="900" loading="lazy" alt="" role="presentation"><figcaption><span data-no>Skisse: symbolet som sølvtråd på stoff</span><span data-en>Sketch: the symbol as silver thread on fabric</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <img class="round" src="assets/spale-agents.webp" width="1200" height="900" loading="lazy" alt="" role="presentation">
+    <div>
+      <small data-no>Arbeidsmåten</small><small data-en>How it’s built</small>
+      <h2 data-no>Bygget sammen med AI-agenter.</h2>
+      <h2 data-en>Built together with AI agents.</h2>
+      <p data-no>På Macen min gir jeg Claude og Codex hver sin avgrensede oppgave i GitHub. Hver agent jobber i en egen kopi av koden og leverer et endringsforslag som jeg går gjennom.</p>
+      <p data-en>On my Mac, I assign Claude and Codex separate GitHub tasks. Each agent works in its own working copy and returns a proposed change that I review.</p>
+      <p data-no>Én slik oppgave var å rette en krasj når mikrofonen byttet lydkilde mens Augo lyttet. Et lokalt dashbord viser alle øktene på ett sted, så jeg holder oversikten når flere agenter jobber parallelt.</p>
+      <p data-en>One such task fixed a crash when the microphone switched audio sources while Augo was listening. A local dashboard shows every session in one place, so I keep the overview when several agents work in parallel.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rule">
+  <div class="wrap">
+    <small>Status</small>
+    <h2 data-no>Hvor det står nå.</h2>
+    <h2 data-en>Where it stands.</h2>
+    <div class="status">
+      <div>
+        <small data-no>Virker</small><small data-en>Working</small>
+        <h3 data-no>På telefonen</h3><h3 data-en>On the phone</h3>
+        <ul>
+          <li data-no>Spørsmål og svar med stemme i Augo</li><li data-en>Voice questions and answers in Augo</li>
+          <li data-no>Bilder sendt til Claude</li><li data-en>Photos sent to Claude</li>
+          <li data-no>Mottak av pulsdata fra WHOOP</li><li data-en>Heart-rate capture from WHOOP</li>
+        </ul>
+      </div>
+      <div>
+        <small data-no>Under arbeid</small><small data-en>In progress</small>
+        <h3 data-no>På brillene</h3><h3 data-en>On the glasses</h3>
+        <ul>
+          <li data-no>Kamera direkte fra brillene</li><li data-en>Camera straight from the glasses</li>
+          <li data-no>Symbolet i liten skala og som broderi</li><li data-en>The symbol at small scale and as embroidery</li>
+        </ul>
+      </div>
+      <div>
+        <small data-no>Ikke besvart</small><small data-en>Not yet answered</small>
+        <h3 data-no>Spørsmålet selv</h3><h3 data-en>The question itself</h3>
+        <ul>
+          <li data-no>Om et signal fra kroppen faktisk hjelper meg å legge merke til øyeblikket</li><li data-en>Whether a signal from the body really helps me notice the moment</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2 data-no>Vil du følge Spale videre?</h2>
+    <h2 data-en>Want to follow Spale?</h2>
+    <a class="btn" href="mailto:bjorn@kristianhilberg.tech?subject=Spale"><span data-no>Send meg en e-post</span><span data-en>Send me an email</span> ↗</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Bjørn Kristian Hilberg</span>
+    <a href="/">kristianhilberg.tech</a>
+  </div>
+</footer>
+
+<script>
+  function toggleLang() {
+    const isEn = document.body.classList.toggle('en');
+    document.documentElement.lang = isEn ? 'en' : 'no';
+    document.getElementById('langBtn').textContent = isEn ? 'EN / NO' : 'NO / EN';
+    try { localStorage.setItem('lang', isEn ? 'en' : 'no'); } catch(e){}
+  }
+  (function(){
+    let lang = 'no';
+    try { lang = localStorage.getItem('lang') || ((navigator.language||'').startsWith('en') ? 'en' : 'no'); } catch(e){}
+    if (lang === 'en') { document.body.classList.add('en'); document.documentElement.lang='en'; document.getElementById('langBtn').textContent='EN / NO'; }
+  })();
+</script>
+</body>
+</html>
