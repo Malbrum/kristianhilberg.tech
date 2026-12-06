@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regjeringen — styr Norge til 2060 · Kristian Hilberg</title>
+<meta name="description" content="Et lite spill: du er statsminister, klokka går, eldrebølgen kommer og oljeinntektene faller. Hold landet flytende til 2060.">
+<meta property="og:title" content="Regjeringen — styr Norge til 2060">
+<meta property="og:description" content="Du er statsminister. Klokka går. Hold landet flytende til 2060.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Gul bok: statsbudsjettets gule omslag er toppbåndet. Tall står i hovedbok-mono. Alt annet er stille. */
+  --paper: #eceeeb;
+  --card: #ffffff;
+  --ink: #12161c;
+  --muted: #58606c;
+  --line: #d3d7d3;
+  --gul: #f4c20d;
+  --gul-ink: #17140a;
+  --alarm: #c12c1b;
+  --good: #1b7a4f;
+  --blue: #1f4e8c;
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e131a; --card: #161d27; --ink: #eceff3; --muted: #9aa4b2; --line: #283243;
+    --gul: #f4c20d; --gul-ink: #17140a; --alarm: #ff6f5b; --good: #4fc38c; --blue: #86b4f2;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e131a; --card: #161d27; --ink: #eceff3; --muted: #9aa4b2; --line: #283243;
+  --gul: #f4c20d; --gul-ink: #17140a; --alarm: #ff6f5b; --good: #4fc38c; --blue: #86b4f2;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--display); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Start */
+.cover { background: var(--gul); color: var(--gul-ink); padding: 28px 20px 26px; border-bottom: 3px solid var(--gul-ink); }
+.cover-in, .start-grid, .wrap, .band-in { max-width: 1040px; margin: 0 auto; }
+.backlink { display: inline-block; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; margin-bottom: 18px; }
+.backlink:hover { border-bottom-width: 2px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
+.cover h1 { font-size: clamp(52px, 15vw, 112px); line-height: .9; font-weight: 700; letter-spacing: -.035em; margin: 10px 0 14px; }
+.lede { font-size: 18px; max-width: 34em; font-weight: 500; }
+.start-grid { display: grid; gap: 16px; padding: 16px; grid-template-columns: minmax(0, 1fr); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 18px 16px; min-width: 0; }
+.card h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 12px; }
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field label, .field legend { font-size: 14px; font-weight: 600; padding: 0; }
+.field input[type="text"] { height: 46px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--card); padding: 0 12px; width: 100%; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.sw { position: relative; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.sw input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.sw span { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 1.5px var(--line); }
+.sw input:checked + span { box-shadow: 0 0 0 3px var(--ink); }
+.sw input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 4px; }
+.sw em { font-style: normal; }
+.perks { display: grid; gap: 8px; margin-top: 6px; }
+.perk { position: relative; display: block; }
+.perk input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.perk span { display: block; border: 1.5px solid var(--line); border-radius: 4px; padding: 10px 12px; font-size: 14px; color: var(--muted); }
+.perk strong { display: block; color: var(--ink); font-size: 16px; }
+.perk input:checked + span { border-color: var(--ink); box-shadow: inset 5px 0 0 var(--gul); }
+.perk input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.btn { min-height: 48px; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--card); padding: 0 18px; font-weight: 600; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn:active { transform: translateY(1px); }
+.best { font-size: 14px; color: var(--muted); }
+.how { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.how li { padding-left: 14px; border-left: 3px solid var(--gul); }
+.facts { width: 100%; border-collapse: collapse; font-size: 14px; }
+.facts th, .facts td { text-align: left; padding: 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.facts th { font-weight: 500; padding-right: 10px; }
+.facts td { text-align: right; white-space: nowrap; }
+.facts small { display: block; color: var(--muted); font-family: var(--display); font-size: 12px; white-space: normal; }
+.fine { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+/* Game band */
+.band { position: sticky; top: 0; z-index: 5; background: var(--gul); color: var(--gul-ink); border-bottom: 3px solid var(--gul-ink); }
+.band-in { padding: 10px 16px 0; display: grid; gap: 6px; }
+.band-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; min-width: 0; }
+.who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; border: 2px solid var(--gul-ink); }
+.who-txt { min-width: 0; line-height: 1.15; }
+.who-txt b, .who-txt span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
+.who-txt span { font-size: 12px; }
+.speed { display: flex; flex: none; border: 1.5px solid var(--gul-ink); border-radius: 4px; overflow: hidden; }
+.speed button { min-width: 44px; min-height: 40px; padding: 0 8px; border: 0; border-left: 1.5px solid var(--gul-ink); background: transparent; color: var(--gul-ink); font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.speed button:first-child { border-left: 0; }
+.speed button[aria-pressed="true"] { background: var(--gul-ink); color: var(--gul); }
+.speed button:disabled { opacity: .45; cursor: default; }
+.date { font-family: var(--mono); font-weight: 600; font-size: 30px; letter-spacing: -.02em; line-height: 1; }
+.next { font-size: 13px; text-align: right; font-weight: 500; }
+.qtrack { height: 5px; background: rgba(23, 20, 10, .18); margin-top: 6px; }
+.qbar { height: 100%; background: var(--gul-ink); transform-origin: left; transform: scaleX(0); }
+.ticker { max-width: 1040px; margin: 0 auto; padding: 10px 16px 0; font-size: 14px; min-height: 30px; }
+.ticker b { font-family: var(--mono); font-weight: 500; color: var(--muted); margin-right: 8px; font-size: 12px; }
+
+.wrap { display: grid; gap: 14px; padding: 10px 16px 40px; grid-template-columns: minmax(0, 1fr); }
+.dash, .work { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px; min-width: 0; display: grid; gap: 4px; align-content: start; }
+.tile h3 { font-size: 13px; font-weight: 600; color: var(--muted); }
+.tile .big { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.tile .big small { font-family: var(--display); font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+.tile .sub { font-size: 12.5px; color: var(--muted); }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; border: 1.5px solid currentColor; }
+.chip.ok { color: var(--good); }
+.chip.bad { color: var(--alarm); }
+.meter { position: relative; height: 8px; background: var(--line); border-radius: 4px; margin: 4px 0 2px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--good); }
+.meter.low i { background: var(--alarm); }
+.meter u { position: absolute; left: 45%; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.charts { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.chart { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px 6px; min-width: 0; }
+.chart h3 { font-size: 13px; font-weight: 600; color: var(--muted); }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+
+.tabs { display: flex; border-bottom: 2px solid var(--ink); gap: 2px; overflow-x: auto; }
+.tabs button { flex: 1 0 auto; min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-weight: 600; color: var(--muted); border-radius: 4px 4px 0 0; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.panel { display: grid; gap: 10px; }
+.lever { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px 12px 10px; display: grid; gap: 4px; }
+.lever-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.lever-top label { font-weight: 600; }
+.lever-top output { font-family: var(--mono); font-size: 14px; font-weight: 600; text-align: right; flex: none; max-width: 55%; }
+.lever input[type="range"] { width: 100%; height: 36px; margin: 0; accent-color: var(--ink); }
+.lever-desc { font-size: 13.5px; color: var(--muted); }
+.lever-lag { font-size: 12px; font-family: var(--mono); color: var(--muted); }
+.lever-lag.moving { color: var(--ink); }
+.rows { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; }
+.rows h3 { font-size: 13px; color: var(--muted); font-weight: 600; padding: 10px 0 2px; }
+.brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.brow:first-of-type { border-top: 0; }
+.brow b { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
+.brow .bar { grid-column: 1 / -1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.brow .bar i { display: block; height: 100%; background: var(--ink); width: 0; }
+.brow.in .bar i { background: var(--good); }
+.brow.gap b { color: var(--alarm); font-weight: 600; }
+.brow.gap .bar i { background: var(--alarm); }
+.log { list-style: none; margin: 0; padding: 4px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.log li { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.log li:first-child { border-top: 0; }
+.log time { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.log .bad, .log .crisis { color: var(--alarm); }
+.log .good { color: var(--good); }
+.log .year { color: var(--muted); }
+.quit { justify-self: start; min-height: 44px; border: 0; background: transparent; color: var(--muted); text-decoration: underline; padding: 0; }
+
+/* Crisis sheet and modal */
+.veil { position: fixed; inset: 0; z-index: 20; background: rgba(8, 10, 14, .62); display: flex; align-items: flex-end; justify-content: center; }
+.veil.mid { align-items: center; padding: 16px; }
+.sheet { width: 100%; max-width: 560px; background: var(--card); border-radius: 10px 10px 0 0; overflow: hidden; border: 1px solid var(--line); border-bottom: 0; }
+.alarm { background: var(--alarm); color: #fff; padding: 10px 16px 12px; }
+:root[data-theme="dark"] .alarm { color: #1a0703; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .alarm { color: #1a0703; } }
+.alarm-row { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: .06em; }
+.alarm-row span:last-child { font-size: 20px; letter-spacing: 0; }
+.ctrack { height: 6px; background: rgba(0, 0, 0, .28); margin-top: 8px; border-radius: 3px; overflow: hidden; }
+.cbar { height: 100%; background: currentColor; transform-origin: left; }
+.sheet-body { padding: 16px; display: grid; gap: 10px; }
+.sheet-body h2 { font-size: 26px; line-height: 1.1; letter-spacing: -.02em; font-weight: 700; }
+.opts { display: grid; gap: 8px; margin-top: 4px; }
+.opt { text-align: left; min-height: 56px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--card); padding: 8px 12px; display: grid; gap: 1px; }
+.opt strong { font-size: 16px; }
+.opt span { font-size: 13px; color: var(--muted); }
+.opts.arming .opt { pointer-events: none; opacity: .6; }
+.nopause { font-size: 12px; color: var(--muted); }
+.dialog { width: 100%; max-width: 460px; background: var(--card); border-radius: 8px; border: 1px solid var(--line); border-top: 8px solid var(--gul); padding: 20px 18px; display: grid; gap: 12px; max-height: 100%; overflow: auto; }
+.dialog h2 { font-size: 28px; line-height: 1.05; letter-spacing: -.02em; font-weight: 700; }
+.score { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.score .num { font-size: 52px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.parts { display: grid; gap: 8px; }
+.part { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; font-size: 14px; }
+.part .bar { grid-column: 1 / -1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.part .bar i { display: block; height: 100%; background: var(--ink); }
+.dialog-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (min-width: 560px) { .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form { grid-row: span 2; } }
+@media (min-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; }
+  .dash { position: sticky; top: 118px; }
+  .charts { grid-template-columns: minmax(0, 1fr); }
+  .who-txt b, .who-txt span { max-width: 320px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+
+<main id="start">
+  <header class="cover"><div class="cover-in">
+    <a class="backlink" href="/">← kristianhilberg.tech</a>
+    <p class="eyebrow">Prototype · Norge 2027–2060</p>
+    <h1>Regjeringen</h1>
+    <p class="lede">Du er statsminister. Klokka går, eldrebølgen kommer og oljeinntektene faller. Hold landet flytende til 2060.</p>
+  </div></header>
+  <div class="start-grid">
+    <form id="profile" class="card form" autocomplete="off">
+      <h2>Din regjering</h2>
+      <div class="field"><label for="pm-name">Statsministerens navn</label><input id="pm-name" type="text" maxlength="28" placeholder="Kari Nordmann"></div>
+      <div class="field"><label for="pm-party">Partiets navn</label><input id="pm-party" type="text" maxlength="28" placeholder="Fremtidspartiet"></div>
+      <fieldset class="field"><legend>Partifarge</legend><div class="swatches" id="swatches"></div></fieldset>
+      <fieldset class="field"><legend>Din styrke</legend><div class="perks" id="perks"></div></fieldset>
+      <button type="submit" class="btn primary" id="go">Tiltre som statsminister</button>
+      <p class="best" id="best" hidden></p>
+    </form>
+    <section class="card">
+      <h2>Slik spiller du</h2>
+      <ul class="how">
+        <li>Tiden går av seg selv. Ett kvartal varer tre sekunder.</li>
+        <li>Du styrer med åtte spaker. De fleste tiltak virker først etter flere år.</li>
+        <li>Kriser kommer uten varsel. Du har 25 sekunder på å bestemme deg, og de kan ikke settes på pause.</li>
+        <li>Det er stortingsvalg hvert fjerde år. Får du under 45 %, er du ferdig.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Rikets tilstand ved start</h2>
+      <table class="facts">
+        <tr><th>Oljefondet<small>NBIM, 30. september 2026</small></th><td class="num">22 014 mrd. kr</td></tr>
+        <tr><th>Hull i statsbudsjettet<small>Oljekorrigert underskudd 2026</small></th><td class="num">452 mrd. kr</td></tr>
+        <tr><th>Alderspensjon<small>Statsbudsjettet 2026</small></th><td class="num">352 mrd. kr</td></tr>
+        <tr><th>Trygd og stønader<small>Uføretrygd, AAP, dagpenger og sosialhjelp</small></th><td class="num">185 mrd. kr</td></tr>
+        <tr><th>Innbyggere<small>SSB, 2026</small></th><td class="num">5,63 mill.</td></tr>
+        <tr><th>I jobb, 20–66 år<small>SSB, 2025. Innvandrere: 67,5 %</small></th><td class="num">79,5 %</td></tr>
+        <tr><th>Utenfor arbeid og utdanning<small>NAV, desember 2025</small></th><td class="num">702 000</td></tr>
+        <tr><th>Barn per kvinne<small>SSB, 2025</small></th><td class="num">1,48</td></tr>
+      </table>
+      <p class="fine">Starttallene er ekte. Sammenhengene mellom dem er forenklet for spillets skyld og er ingen prognose. Modellen måler bare penger og oppslutning. Verdivalgene er dine.</p>
+    </section>
+  </div>
+</main>
+
+<div id="game" hidden>
+  <header class="band"><div class="band-in">
+    <div class="band-row">
+      <div class="who"><div class="avatar" id="avatar"></div><div class="who-txt"><b id="who-name"></b><span id="who-party"></span></div></div>
+      <div class="speed" role="group" aria-label="Hastighet">
+        <button type="button" id="sp-0" data-sp="0" aria-pressed="false">Pause</button>
+        <button type="button" id="sp-1" data-sp="1" aria-pressed="true">1×</button>
+        <button type="button" id="sp-2" data-sp="2" aria-pressed="false">2×</button>
+        <button type="button" id="sp-4" data-sp="4" aria-pressed="false">4×</button>
+      </div>
+    </div>
+    <div class="band-row"><div class="date" id="date">1. kv. 2027</div><div class="next" id="next"></div></div>
+    <div class="qtrack"><div class="qbar" id="qbar"></div></div>
+  </div></header>
+  <p class="ticker" id="ticker" aria-live="polite"></p>
+  <div class="wrap">
+    <section class="dash" aria-label="Nøkkeltall">
+      <div class="tiles">
+        <div class="tile"><h3>Oljefondet</h3><div class="big"><span id="t-fund"></span><small>mrd. kr</small></div><div class="sub" id="t-fund-sub"></div></div>
+        <div class="tile"><h3>Fondsbruk</h3><div class="big"><span id="t-use"></span><small>av fondet</small></div><div class="sub"><span class="chip ok" id="t-use-chip"></span></div><div class="sub" id="t-use-sub"></div></div>
+        <div class="tile"><h3>Oppslutning</h3><div class="big"><span id="t-appr"></span><small>%</small></div><div class="meter" id="t-meter"><i id="t-meter-fill"></i><u></u></div><div class="sub">Streken viser 45 %</div></div>
+        <div class="tile"><h3>I jobb, 20–66 år</h3><div class="big"><span id="t-emp"></span><small>%</small></div><div class="sub" id="t-emp-sub"></div></div>
+      </div>
+      <div class="charts">
+        <div class="chart"><h3>Oljefondet, mrd. kr</h3><svg id="ch-fund" viewBox="0 0 320 120" role="img" aria-label="Oljefondets verdi siden 2027"></svg></div>
+        <div class="chart"><h3>Oppslutning, %</h3><svg id="ch-appr" viewBox="0 0 320 120" role="img" aria-label="Oppslutning siden 2027, med valgårene markert"></svg></div>
+      </div>
+    </section>
+    <section class="work">
+      <div class="tabs" role="tablist" aria-label="Styring">
+        <button type="button" role="tab" id="tab-pol" data-tab="pol" aria-selected="true" aria-controls="p-pol">Politikk</button>
+        <button type="button" role="tab" id="tab-bud" data-tab="bud" aria-selected="false" aria-controls="p-bud">Budsjett</button>
+        <button type="button" role="tab" id="tab-land" data-tab="land" aria-selected="false" aria-controls="p-land">Landet</button>
+        <button type="button" role="tab" id="tab-log" data-tab="log" aria-selected="false" aria-controls="p-log">Logg</button>
+      </div>
+      <div class="panel" id="p-pol" role="tabpanel" aria-labelledby="tab-pol"><div class="panel" id="levers"></div></div>
+      <div class="panel" id="p-bud" role="tabpanel" aria-labelledby="tab-bud" hidden>
+        <div class="rows" id="bud-rows"></div>
+        <p class="fine" id="bud-note"></p>
+      </div>
+      <div class="panel" id="p-land" role="tabpanel" aria-labelledby="tab-land" hidden><div class="rows" id="land-rows"></div></div>
+      <div class="panel" id="p-log" role="tabpanel" aria-labelledby="tab-log" hidden><ul class="log" id="log"></ul></div>
+      <button type="button" class="quit" id="quit">Gå av og start på nytt</button>
+    </section>
+  </div>
+</div>
+
+<div id="sheet-veil" class="veil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cr-title" id="sheet" tabindex="-1">
+    <div class="alarm">
+      <div class="alarm-row"><span>HASTESAK</span><span id="cr-sec">25 s</span></div>
+      <div class="ctrack"><div class="cbar" id="cbar"></div></div>
+    </div>
+    <div class="sheet-body">
+      <h2 id="cr-title"></h2>
+      <p id="cr-text"></p>
+      <div class="opts" id="cr-opts"></div>
+      <p class="nopause">Klokka stopper ikke. Svarer du ikke, taper du oppslutning.</p>
+    </div>
+  </div>
+</div>
+
+<div id="modal-veil" class="veil mid" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="md-title" id="modal" tabindex="-1">
+    <h2 id="md-title"></h2>
+    <p id="md-text"></p>
+    <div id="md-score" hidden>
+      <div class="score"><span class="num" id="md-total"></span><span>av 1000 poeng · <b id="md-rank"></b></span></div>
+      <div class="parts" id="md-parts"></div>
+      <p class="fine" id="md-best"></p>
+    </div>
+    <div class="dialog-btns"><button type="button" class="btn primary" id="md-ok"></button><button type="button" class="btn" id="md-copy" hidden>Kopier resultatet</button></div>
+  </div>
+</div>
+
+<script>
+const Core = (() => {
+  const BASE_S = 51.5, USE_PEN = 7, Y0 = 2027, QEND = 132, FIRST_EL = 11, EL_GAP = 16, EL_MIN = 45;
+  const C = { fund0: 22014, rev0: 1712, exp0: 2164, pension0: 352, health0: 450, trygd0: 185, integ0: 10,
+    asylPerK: 1.43, oil0: 521, oilDecay: 0.06, fundRet: 0.02, fundSd: 0.02,
+    Y: 1.22, Wn: 2.63, Wi: 0.82, O: 0.98, eN: 0.795, eI: 0.675, fert: 1.48 };
+  const EMP0 = C.Wn * C.eN + C.Wi * C.eI, W0 = C.Wn + C.Wi, NON0 = W0 - EMP0, POP0 = C.Y + W0 + C.O, U0 = NON0 / W0;
+  const OTHER0 = C.exp0 - C.pension0 - C.health0 - C.trygd0 - C.integ0 - 10 * C.asylPerK;
+
+  const TRYGD = ['Mye rausere', 'Rausere', 'Som i dag', 'Strengere krav', 'Mye strengere krav'];
+  const LEVERS = [
+    { id: 'tax', name: 'Skattenivå', min: -10, max: 10, def: 0, fmt: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' %',
+      desc: 'Mer skatt gir større inntekter, men færre i jobb og sure velgere.', lag: 'Endres med ett prosentpoeng per kvartal' },
+    { id: 'pens', name: 'Pensjonsalder', min: 62, max: 72, def: 67, fmt: v => v + ' år',
+      desc: 'Høyere alder gir flere i jobb og færre pensjoner. Velgerne liker det dårlig.', lag: 'Fases inn med et halvt år per år' },
+    { id: 'trygd', name: 'Trygd og arbeidskrav', min: -2, max: 2, def: 0, fmt: v => TRYGD[v + 2],
+      desc: 'Strengere krav får flere i jobb og kutter utgifter, men koster oppslutning.', lag: 'Full effekt etter tre–fire år' },
+    { id: 'health', name: 'Helse og omsorg', min: 85, max: 115, def: 100, fmt: v => v + ' % av behovet',
+      desc: 'Behovet vokser hvert år med flere eldre. Under 100 % gir køer og misnøye.', lag: 'Endres gradvis over et par år' },
+    { id: 'labor', name: 'Arbeidsinnvandring', min: 0, max: 40, def: 12, fmt: v => v === 0 ? 'Ingen' : v + ' 000 i året',
+      desc: 'De fleste går rett i jobb og betaler skatt. De blir også eldre en dag.', lag: 'Virker fra første kvartal' },
+    { id: 'refugee', name: 'Flyktninger og familieinnvandring', min: 0, max: 30, def: 10, fmt: v => v === 0 ? 'Ingen' : v + ' 000 i året',
+      desc: 'Mottak og bosetting koster 1,43 mill. kr per person. Få er i jobb de første årene.', lag: 'Kostnaden kommer straks, jobbene senere' },
+    { id: 'integ', name: 'Integrering og kvalifisering', min: 0, max: 30, def: 10, fmt: v => v + ' mrd. kr i året',
+      desc: 'Norskopplæring og arbeidstrening løfter sysselsettingen blant innvandrere.', lag: 'Tar ti år å virke fullt ut' },
+    { id: 'family', name: 'Skattefradrag per barn for foreldre i jobb', min: 0, max: 40, def: 0, fmt: v => v + ' mrd. kr i året',
+      desc: 'Gir litt flere fødsler og litt flere i jobb. Dyrt per ekstra barn.', lag: 'Fødselstallene følger etter flere år' }
+  ];
+  const PERKS = [
+    { id: 'folk', name: 'Folketaleren', desc: 'To prosentpoeng høyere oppslutning i bunn.' },
+    { id: 'okonom', name: 'Økonomen', desc: 'Fondet gir 0,3 prosentpoeng bedre avkastning i året.' },
+    { id: 'reform', name: 'Reformatoren', desc: 'Tiltakene dine virker dobbelt så raskt.' }
+  ];
+
+  const EVENTS = [
+    { id: 'rogfast', once: true, when: s => s.q < 20, title: 'Rogfast sprekker igjen',
+      text: 'Verdens lengste undersjøiske veitunnel trenger 8 mrd. kr ekstra for å åpne i 2033. 25 mrd. er allerede brukt.',
+      opts: [
+        { label: 'Bevilg pengene og fullfør', note: '−8 mrd. · Vestlandet jubler', fx: { fund: -8, appr: 1, rev: 2 }, flag: 'rogfast' },
+        { label: 'Fullfør med høyere bompenger', note: 'Gratis for staten · bilistene raser', fx: { appr: -2, rev: 1 }, flag: 'rogfast' },
+        { label: 'Stans prosjektet', note: '+5 mrd. spart · hullet i fjellet blir stående', fx: { fund: 5, appr: -4 } }
+      ], timeout: { fund: -8, appr: -3 } },
+    { id: 'bors', gap: 24, when: s => s.q > 6, title: 'Børsene stuper', base: { fundPct: -0.13 },
+      text: 'Verdens børser faller kraftig. Oljefondet har tapt 13 % på få uker.',
+      opts: [
+        { label: 'Hold kursen', note: 'Fondet er langsiktig', fx: { appr: -1 } },
+        { label: 'Stram inn budsjettet', note: 'Kutt 40 mrd. i året i to år', fx: { cost: -40, years: 2, appr: -4 } },
+        { label: 'Krisepakke til næringslivet', note: '−50 mrd. · folk beholder jobben', fx: { fund: -50, appr: 2 } }
+      ], timeout: { appr: -3 } },
+    { id: 'flukt', gap: 40, when: s => s.q > 8, title: 'Flyktningkrise',
+      text: 'Krig i Europas nærområde. 60 000 mennesker søker beskyttelse i Norge.',
+      opts: [
+        { label: 'Ta imot alle', note: 'Dugnadsånd nå · stor regning og integreringsjobb', fx: { refugees: 60, appr: 2 } },
+        { label: 'Ta imot 15 000 og hjelp i nærområdene', note: '−10 mrd. i nødhjelp', fx: { refugees: 15, fund: -10 } },
+        { label: 'Steng grensen', note: 'Ingen kostnad · kritikk fra FN og naboland', fx: { appr: -3 } }
+      ], timeout: { refugees: 30, appr: -4 } },
+    { id: 'streik', gap: 32, when: s => s.q > 4, title: 'Sykepleierne streiker',
+      text: 'Sykehusene utsetter operasjoner. Kravet er et solid lønnsløft.',
+      opts: [
+        { label: 'Innfri kravet', note: '+14 mrd. i året for alltid', fx: { healthCost: 14, appr: 3 } },
+        { label: 'Møt dem på halvveien', note: '+7 mrd. i året', fx: { healthCost: 7 } },
+        { label: 'Tvungen lønnsnemnd', note: 'Gratis · helsearbeiderne glemmer det ikke', fx: { appr: -5 } }
+      ], timeout: { healthCost: 7, appr: -5 } },
+    { id: 'pandemi', once: true, when: s => s.q > 12, title: 'Nytt virus sprer seg',
+      text: 'Smitten dobles hver uke. Sykehusene ber om tiltak nå.',
+      opts: [
+        { label: 'Steng ned og kompenser', note: '−150 mrd.', fx: { fund: -150, appr: 1 } },
+        { label: 'Målrettede tiltak', note: '−60 mrd.', fx: { fund: -60, appr: -1 } },
+        { label: 'Hold samfunnet åpent', note: 'Gratis · mange blir syke', fx: { appr: -6, eN: -0.003 } }
+      ], timeout: { fund: -100, appr: -6 } },
+    { id: 'strom', gap: 28, when: s => s.q > 2, title: 'Strømprisene tredobles',
+      text: 'En kald vinter og lite vann i magasinene. Folk får regninger på 9 000 kr i måneden.',
+      opts: [
+        { label: 'Strømstøtte til alle', note: '−45 mrd.', fx: { fund: -45, appr: 3 } },
+        { label: 'Støtte til dem med lav inntekt', note: '−15 mrd.', fx: { fund: -15 } },
+        { label: 'Ingen støtte', note: 'Gratis · folk fryser', fx: { appr: -6 } }
+      ], timeout: { appr: -6 } },
+    { id: 'gass', gap: 40, when: s => s.q > 6 && s.q < 90, title: 'Gassprisen går til himmels',
+      text: 'Europa trenger norsk gass. Staten får 300 mrd. kr ekstra i år.',
+      opts: [
+        { label: 'Spar alt i fondet', note: '+300 mrd.', fx: { fund: 300 } },
+        { label: 'Gi skattelette i år', note: '+180 mrd. · fornøyde velgere', fx: { fund: 180, appr: 4 } },
+        { label: 'Bygg jernbane og vei', note: '+150 mrd. · litt flere i jobb', fx: { fund: 150, appr: 2, eN: 0.002 } }
+      ], timeout: { fund: 300, appr: -2 } },
+    { id: 'nato', once: true, when: s => s.q > 8, title: 'NATO krever mer',
+      text: 'De allierte krever at Norge bruker langt mer på forsvar.',
+      opts: [
+        { label: 'Øk forsvarsbudsjettet kraftig', note: '+50 mrd. i året for alltid', fx: { cost: 50, appr: 1 } },
+        { label: 'Trapp opp gradvis', note: '+25 mrd. i året', fx: { cost: 25, appr: -1 } },
+        { label: 'Si nei', note: 'Gratis · de allierte reagerer', fx: { appr: -5 } }
+      ], timeout: { cost: 25, appr: -4 } },
+    { id: 'omsorg', once: true, when: s => s.O > 1.12, title: 'Eldreomsorgen mangler folk',
+      text: 'Kommunene mangler 20 000 helsefagarbeidere. Sykehjemsplasser står tomme.',
+      opts: [
+        { label: 'Rekrutter fra utlandet', note: '+6 000 arbeidsinnvandrere i året', fx: { labor: 6 } },
+        { label: 'Løft lønningene', note: '+18 mrd. i året', fx: { healthCost: 18, appr: 2 } },
+        { label: 'Sats på velferdsteknologi', note: '−40 mrd. · behovet synker 4 %', fx: { fund: -40, need: -0.04 } }
+      ], timeout: { appr: -5 } },
+    { id: 'unge', once: true, when: s => s.q > 10, title: 'Rekordmange unge uføre',
+      text: 'Stadig flere under 30 år går fra skolebenken til uføretrygd.',
+      opts: [
+        { label: 'Arbeidsrettet satsing', note: '+8 mrd. i året · flere i jobb', fx: { cost: 8, eN: 0.006 } },
+        { label: 'Stram inn reglene', note: 'Gratis · upopulært', fx: { eN: 0.004, appr: -3 } },
+        { label: 'Behold dagens ordning', note: 'Utviklingen fortsetter', fx: { eN: -0.004 } }
+      ], timeout: { eN: -0.004, appr: -3 } },
+    { id: 'flom', gap: 36, when: s => s.q > 4, title: 'Ekstremvær rammer Østlandet',
+      text: 'Flom og ras har ødelagt veier, hus og jernbane.',
+      opts: [
+        { label: 'Full erstatning', note: '−25 mrd.', fx: { fund: -25, appr: 2 } },
+        { label: 'Erstatning og flomsikring', note: '−55 mrd.', fx: { fund: -55, appr: 3 } },
+        { label: 'La forsikringen ta regningen', note: 'Gratis · mange står uten hjelp', fx: { appr: -4 } }
+      ], timeout: { fund: -25, appr: -4 } },
+    { id: 'bolig', once: true, when: s => s.q > 6, title: 'Boligprisene løper løpsk',
+      text: 'Unge par har ikke råd til å kjøpe bolig. Mange utsetter å få barn.',
+      opts: [
+        { label: 'Bygg 30 000 boliger', note: '−40 mrd. · litt flere barn', fx: { fund: -40, appr: 3, fert: 0.02 } },
+        { label: 'Stram inn utlånsreglene', note: 'Gratis · boligeierne klager', fx: { appr: -2 } },
+        { label: 'La markedet ordne det', note: 'Færre får barn', fx: { appr: -1, fert: -0.02 } }
+      ], timeout: { appr: -3, fert: -0.02 } },
+    { id: 'fodsel', once: true, when: s => s.q > 16 && s.fert < 1.52, title: 'Fødselstallene setter bunnrekord',
+      text: 'Det fødes færre barn enn noen gang. Skoler i distriktene legges ned.',
+      opts: [
+        { label: 'Gratis barnehage', note: '+15 mrd. i året · flere barn og flere i jobb', fx: { cost: 15, fert: 0.04, eN: 0.002, appr: 2 } },
+        { label: 'Engangsstønad per barn', note: '+10 mrd. i året', fx: { cost: 10, fert: 0.03, appr: 1 } },
+        { label: 'Ikke statens oppgave', note: 'Gratis', fx: {} }
+      ], timeout: { appr: -2 } },
+    { id: 'ki', once: true, when: s => s.q > 24, title: 'KI tar over kontorjobbene',
+      text: 'Banker, byråer og etater sier opp tusenvis. Produktiviteten stiger.',
+      opts: [
+        { label: 'Stor omskolering', note: '−30 mrd. · mer verdiskaping', fx: { fund: -30, prod: 0.02 } },
+        { label: 'Skatt på automatisering', note: '+15 mrd. i året · tregere omstilling', fx: { rev: 15, prod: -0.005, appr: 1 } },
+        { label: 'La markedet ordne det', note: 'Mest vekst · flere uten jobb', fx: { prod: 0.03, eN: -0.008, appr: -2 } }
+      ], timeout: { eN: -0.006, appr: -3 } },
+    { id: 'formue', once: true, when: s => s.eff.tax >= 4, title: 'Gründere flytter til Sveits',
+      text: 'Flere av landets rikeste melder flytting. Skattegrunnlaget krymper.',
+      opts: [
+        { label: 'Kutt formuesskatten', note: '−8 mrd. i året · flere blir', fx: { rev: -8, prod: 0.005, appr: -1 } },
+        { label: 'Skjerp exit-skatten', note: '+3 mrd. i året · færre gründere', fx: { rev: 3, prod: -0.005, appr: 1 } },
+        { label: 'Ingen endring', note: '−5 mrd. i året', fx: { rev: -5 } }
+      ], timeout: { rev: -5, appr: -2 } },
+    { id: 'toll', once: true, when: s => s.q > 10, title: 'Tollmur mot norsk eksport',
+      text: 'En handelskrig rammer laks, aluminium og gjødsel.',
+      opts: [
+        { label: 'Kompenser bedriftene', note: '−30 mrd.', fx: { fund: -30 } },
+        { label: 'Svar med mottoll', note: '−10 mrd. i året i tre år', fx: { rev: -10, years: 3, appr: 1 } },
+        { label: 'Vent og se', note: '−15 mrd. i året i tre år', fx: { rev: -15, years: 3, appr: -2 } }
+      ], timeout: { rev: -15, years: 3, appr: -3 } }
+  ];
+  const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+
+  function rnd(s) {
+    s.seed = (s.seed + 0x6D2B79F5) >>> 0; let t = s.seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function gauss(s) { const u = Math.max(rnd(s), 1e-9), v = rnd(s); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  const toward = (a, b, m) => Math.abs(b - a) <= m ? b : a + Math.sign(b - a) * m;
+
+  function newGame(profile, seed) {
+    const pol = {}; LEVERS.forEach(l => pol[l.id] = l.def);
+    return { v: 1, profile, seed: (seed >>> 0) || 1, q: 0, over: null,
+      Y: C.Y, Wn: C.Wn, Wi: C.Wi, O: C.O, eN: C.eN, eI: C.eI, fert: C.fert, fund: C.fund0,
+      appr: 51 + (profile && profile.perk === 'folk' ? 2 : 0), pol,
+      eff: { tax: 0, pens: 67, trygd: 0, health: 100, family: 0 },
+      perm: { cost: 0, rev: 0, healthCost: 0, eN: 0, eI: 0, labor: 0, fert: 0, need: 1, prod: 1 },
+      items: [], burst: 0, refYr: 10, crisis: null, lastCrisis: -2, used: {}, flags: {}, lastEl: -5,
+      ref: { tax: 0, pens: 67, trygd: 0, family: 0, refugee: 10 },
+      hist: { fund: [C.fund0], appr: [51], use: [] }, sum: { health: 0, appr: 0, n: 0 }, won: 0 };
+  }
+
+  function budget(s) {
+    const e = s.eff, p = s.pol, yrs = 1 + s.q / 4;
+    const W = s.Wn + s.Wi, pop = s.Y + W + s.O, d = e.pens - 67;
+    const early = d < 0 ? W * 0.018 * -d : 0, late = d > 0 ? s.O * 0.055 * d : 0;
+    const pensioners = s.O - late + early;
+    const base = s.Wn * s.eN + s.Wi * s.eI;
+    const employed = base - early * 0.7 + late * 0.6;
+    const nonEmp = Math.max(0, W - base - early * 0.3);
+    let tc = 0, tr = 0; for (const it of s.items) if (it.until > s.q) { tc += it.c; tr += it.r; }
+    const taxFx = e.tax > 0 ? e.tax * (1 - 0.03 * e.tax) : e.tax;
+    const short = Math.max(0, 5 - p.labor - s.perm.labor) * 0.003;
+    const rev = C.rev0 * (employed / EMP0) * (1 + taxFx / 100) * (s.perm.prod - short) + s.perm.rev + tr;
+    const pension = C.pension0 * (pensioners / C.O) * Math.pow(0.996, yrs);
+    const need = C.health0 * (0.5 * pop / POP0 + 0.5 * s.O / C.O) * Math.pow(1.01, yrs) * s.perm.need;
+    const health = need * e.health / 100 + s.perm.healthCost;
+    const trygd = C.trygd0 * (nonEmp / NON0) * (1 - 0.04 * e.trygd);
+    const integ = p.integ + s.refYr * C.asylPerK;
+    const family = e.family;
+    const other = OTHER0 * (pop / POP0) + s.perm.cost + tc;
+    const exp = pension + health + trygd + integ + family + other;
+    const deficit = exp - rev;
+    const oil = C.oil0 * Math.exp(-C.oilDecay * yrs);
+    return { rev, pension, health, need, trygd, integ, family, other, exp, deficit, oil, pop, W, employed, nonEmp, pensioners,
+      use: deficit / Math.max(s.fund, 1) * 100, empShare: base / W, uShare: nonEmp / W };
+  }
+
+  function applyFx(s, fx) {
+    if (!fx) return;
+    if (fx.fundPct) s.fund *= 1 + fx.fundPct;
+    if (fx.fund) s.fund += fx.fund;
+    if (fx.cost) fx.years ? s.items.push({ c: fx.cost, r: 0, until: s.q + fx.years * 4 }) : s.perm.cost += fx.cost;
+    if (fx.rev) fx.years ? s.items.push({ c: 0, r: fx.rev, until: s.q + fx.years * 4 }) : s.perm.rev += fx.rev;
+    if (fx.healthCost) s.perm.healthCost += fx.healthCost;
+    if (fx.appr) s.appr += fx.appr;
+    if (fx.eN) s.perm.eN += fx.eN;
+    if (fx.eI) s.perm.eI += fx.eI;
+    if (fx.refugees) s.burst += fx.refugees;
+    if (fx.labor) s.perm.labor += fx.labor;
+    if (fx.fert) s.perm.fert += fx.fert;
+    if (fx.need) s.perm.need += fx.need;
+    if (fx.prod) s.perm.prod += fx.prod;
+  }
+
+  function resolveCrisis(s, i) {
+    if (!s.crisis) return null;
+    const ev = EV[s.crisis.id], opt = i >= 0 ? ev.opts[i] : null;
+    applyFx(s, opt ? opt.fx : ev.timeout);
+    if (opt && opt.flag) s.flags[opt.flag] = true;
+    s.crisis = null;
+    return { title: ev.title, label: opt ? opt.label : 'Regjeringen rakk ikke å bestemme seg', timeout: !opt };
+  }
+
+  function nextElection(q) { let e = FIRST_EL; while (e < q) e += EL_GAP; return e; }
+  const label = q => (q % 4 + 1) + '. kv. ' + (Y0 + Math.floor(q / 4));
+
+  function step(s) {
+    const out = [];
+    if (s.over) return out;
+    if (s.crisis) resolveCrisis(s, -1);
+    const p = s.pol, e = s.eff, dt = 0.25, k = s.profile && s.profile.perk === 'reform' ? 2 : 1;
+    const fundBefore = s.fund, useBefore = s.hist.use.length ? s.hist.use[s.hist.use.length - 1] : 2.1;
+    e.tax = toward(e.tax, p.tax, 1 * k);
+    e.pens = toward(e.pens, p.pens, 0.125 * k);
+    e.trygd += (p.trygd - e.trygd) * Math.min(1, 0.1 * k);
+    e.health = toward(e.health, p.health, 2 * k);
+    e.family = toward(e.family, p.family, 2.5 * k);
+
+    const W = s.Wn + s.Wi;
+    const births = 0.01091 * s.fert * W * dt, yOut = s.Y / 20 * dt;
+    const burst = Math.min(s.burst, 7.5); s.burst -= burst;
+    const labIn = (p.labor + s.perm.labor) * dt / 1000, refIn = p.refugee * dt / 1000 + burst / 1000;
+    const inW = labIn * 0.9 + refIn * 0.7, inY = labIn * 0.1 + refIn * 0.3;
+    const labE = 0.82 - 0.004 * Math.max(0, p.labor + s.perm.labor - 15);
+    if (inW > 0) s.eI = (s.Wi * s.eI + labIn * 0.9 * labE + refIn * 0.7 * 0.30) / (s.Wi + inW);
+    const nOut = s.Wn * 0.0195 * dt, iOut = s.Wi * 0.022 * dt, iToO = s.Wi * 0.014 * dt;
+    s.Y += births + inY - yOut; s.Wn += yOut - nOut; s.Wi += inW - iOut; s.O += nOut + iToO - s.O * 0.040 * dt;
+    s.refYr = p.refugee + burst * 4;
+
+    const tN = C.eN + 0.004 * e.trygd - 0.001 * e.tax + 0.0003 * e.family + s.perm.eN;
+    s.eN += (tN - s.eN) * Math.min(1, 0.06 * k);
+    const tI = 0.65 + 0.14 * (1 - Math.exp(-p.integ / 15)) + 0.006 * e.trygd - 0.001 * e.tax + 0.0003 * e.family + s.perm.eI;
+    s.eI += (tI - s.eI) * Math.min(1, 0.0125 * (0.6 + p.integ / 25) * k);
+    const tF = 1.50 + 0.25 * (1 - Math.exp(-e.family / 20)) + s.perm.fert;
+    s.fert += (tF - s.fert) * Math.min(1, 0.05 * k);
+
+    s.q++;
+    s.items = s.items.filter(it => it.until > s.q);
+    const b = budget(s);
+    const ret = (C.fundRet + (s.profile && s.profile.perk === 'okonom' ? 0.003 : 0)) / 4 + C.fundSd * gauss(s);
+    s.fund += s.fund * ret + (b.oil - b.deficit) * dt;
+    const use = b.deficit / Math.max(s.fund, 1) * 100, d = e.pens - 67;
+    const r = s.ref, lo = (x, neg, pos) => x > 0 ? pos * x : neg * x;
+    const immTot = p.labor + s.perm.labor + p.refugee;
+    const S = BASE_S + (s.profile && s.profile.perk === 'folk' ? 2 : 0)
+      + lo(e.tax - r.tax, -0.5, -1) + lo(e.health - 100, 0.6, 0.25) + lo(e.pens - r.pens, -1, -2.5) + lo(e.trygd - r.trygd, -1, -1.5)
+      + 0.1 * (e.family - r.family) - 120 * (b.uShare - U0) - USE_PEN * Math.max(0, use - 3)
+      - 0.15 * Math.abs(p.refugee - r.refugee) - 0.5 * Math.max(0, 3 - p.refugee) - 0.15 * Math.max(0, immTot - 35) - 0.3 * Math.max(0, 8 - p.labor - s.perm.labor)
+      - 40 * ((s.eN - s.eI) - 0.12) - 0.4 * ((s.q - Math.max(s.lastEl, 0)) / 4) + 2 * Math.max(0, Math.min(1.5, 3 - use));
+    r.tax += (e.tax - r.tax) * 0.025; r.pens += (e.pens - r.pens) * 0.025; r.trygd += (e.trygd - r.trygd) * 0.025;
+    r.family += (e.family - r.family) * 0.025; r.refugee += (p.refugee - r.refugee) * 0.025;
+    s.appr += (S - s.appr) * 0.12 + (rnd(s) - 0.5) * 0.8;
+    s.appr = Math.max(5, Math.min(95, s.appr));
+    s.hist.fund.push(Math.round(s.fund)); s.hist.appr.push(Math.round(s.appr * 10) / 10); s.hist.use.push(Math.round(use * 100) / 100);
+    s.sum.health += e.health; s.sum.appr += s.appr; s.sum.n++;
+
+    if (use > 3 && useBefore <= 3) out.push({ type: 'news', kind: 'bad', text: 'Fondsbruken bryter handlingsregelen. Økonomene advarer.' });
+    if (use <= 3 && useBefore > 3) out.push({ type: 'news', kind: 'good', text: 'Fondsbruken er tilbake under 3 %.' });
+    const f5 = x => Math.floor(x / 5000);
+    if (f5(s.fund) > f5(fundBefore)) out.push({ type: 'news', kind: 'good', text: 'Oljefondet passerer ' + (f5(s.fund) * 5000).toLocaleString('nb-NO') + ' mrd. kr.' });
+    if (f5(s.fund) < f5(fundBefore)) out.push({ type: 'news', kind: 'bad', text: 'Oljefondet faller under ' + (f5(fundBefore) * 5000).toLocaleString('nb-NO') + ' mrd. kr.' });
+    if (s.flags.rogfast && s.q === 26) out.push({ type: 'news', kind: 'good', text: 'Rogfast åpner. Stavanger–Haugesund uten ferje.' });
+    if (s.q % 4 === 0) out.push({ type: 'news', kind: 'year', text: (Y0 + s.q / 4) + ' begynner. ' + Math.round(s.O * 1000).toLocaleString('nb-NO') + ' 000 er over 67 år.' });
+
+    if (s.fund <= 0) { s.fund = 0; s.over = 'fund'; out.push({ type: 'over', why: 'fund' }); return out; }
+    if (s.q >= FIRST_EL && (s.q - FIRST_EL) % EL_GAP === 0) {
+      const won = s.appr >= EL_MIN;
+      out.push({ type: 'election', won, appr: s.appr, year: Y0 + Math.floor((s.q - 1) / 4) });
+      if (won) { s.won++; s.lastEl = s.q; s.appr += 2; } else { s.over = 'election'; return out; }
+    }
+    if (s.q >= QEND) { s.over = 'end'; out.push({ type: 'end' }); return out; }
+
+    const elSoon = nextElection(s.q + 1) === s.q + 1 || (s.q >= FIRST_EL && (s.q - FIRST_EL) % EL_GAP === 0);
+    if (!elSoon && (s.q === 3 || (s.q - s.lastCrisis >= 5 && rnd(s) < 0.22))) {
+      const pool = EVENTS.filter(ev => ev.when(s) && (ev.once ? !s.used[ev.id] : s.used[ev.id] === undefined || s.q - s.used[ev.id] >= (ev.gap || 24)));
+      const pick = s.q === 3 ? EV.rogfast : pool[Math.floor(rnd(s) * pool.length)];
+      if (pick) { s.used[pick.id] = s.q; s.lastCrisis = s.q; applyFx(s, pick.base); s.crisis = { id: pick.id }; out.push({ type: 'crisis', id: pick.id }); }
+    }
+    return out;
+  }
+
+  function score(s) {
+    const b = budget(s), n = Math.max(1, s.sum.n);
+    const clamp = (x, a, z) => Math.max(a, Math.min(z, x));
+    const fond = clamp((s.fund / b.pop) / (C.fund0 / POP0), 0, 1.5) / 1.5 * 250;
+    const velferd = clamp((s.sum.health / n - 85) / 30, 0, 1) * 150 + clamp((72 - s.eff.pens) / 10, 0, 1) * 50 + clamp((2 - s.eff.trygd) / 4, 0, 1) * 50;
+    const arbeid = clamp((b.empShare - 0.72) / 0.10, 0, 1) * 250;
+    const tillit = clamp((s.sum.appr / n - 40) / 20, 0, 1) * 250;
+    const years = s.q / 4, share = s.over === 'end' ? 1 : clamp(years / 33, 0, 1) * 0.6;
+    const total = Math.round((fond + velferd + arbeid + tillit) * share);
+    const title = s.over !== 'end' ? (s.over === 'fund' ? 'Fondstømmeren' : 'Parentes i historien')
+      : total >= 660 ? 'Landsbygger' : total >= 560 ? 'Trygg forvalter' : total >= 460 ? 'Overlever' : 'Omstridt statsminister';
+    return { total, title, parts: { fond: Math.round(fond), velferd: Math.round(velferd), arbeid: Math.round(arbeid), tillit: Math.round(tillit) }, years };
+  }
+
+  return { C, LEVERS, PERKS, EVENTS, EV, newGame, step, budget, resolveCrisis, score, nextElection, label, Y0, QEND, EL_MIN, FIRST_EL, EL_GAP };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const QMS = 3000, CMS = 25000;
+  const COLORS = [['Rød', '#c12c1b'], ['Blå', '#1f4e8c'], ['Grønn', '#1b7a4f'], ['Lilla', '#6a3fa0'], ['Oransje', '#c2620a'], ['Grafitt', '#2b3038']];
+  const G = { s: null, speed: 1, acc: 0, log: [], tab: 'pol', modal: false, cT: 0, last: 0, quitArmed: 0 };
+  const $ = id => document.getElementById(id);
+  const f0 = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 });
+  const f1 = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const f2 = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const n0 = x => f0.format(Math.round(x)), n1 = x => f1.format(x), n2 = x => f2.format(x);
+  const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + n0(Math.abs(x));
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* lagring er valgfritt */ } }
+  };
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+
+  /* ---------- Start screen ---------- */
+  function buildStart() {
+    $('swatches').innerHTML = COLORS.map((c, i) => `<label class="sw"><input type="radio" name="color" id="color-${i}" value="${c[1]}"${i === 1 ? ' checked' : ''}><span style="background:${c[1]}"></span><em>${c[0]}</em></label>`).join('');
+    $('perks').innerHTML = Core.PERKS.map((p, i) => `<label class="perk"><input type="radio" name="perk" id="perk-${p.id}" value="${p.id}"${i === 0 ? ' checked' : ''}><span><strong>${p.name}</strong>${p.desc}</span></label>`).join('');
+    const saved = store.get('regjeringen.profil');
+    if (saved) {
+      $('pm-name').value = saved.name || ''; $('pm-party').value = saved.party || '';
+      const c = document.querySelector(`input[name="color"][value="${CSS.escape(saved.color || '')}"]`); if (c) c.checked = true;
+      const p = $('perk-' + saved.perk); if (p) p.checked = true;
+    }
+    showBest();
+    $('profile').addEventListener('submit', ev => {
+      ev.preventDefault();
+      const color = (document.querySelector('input[name="color"]:checked') || {}).value || COLORS[1][1];
+      const profile = {
+        name: $('pm-name').value.trim() || 'Kari Nordmann', party: $('pm-party').value.trim() || 'Fremtidspartiet',
+        color: COLORS.some(c => c[1] === color) ? color : COLORS[1][1],
+        perk: (document.querySelector('input[name="perk"]:checked') || {}).value || 'folk'
+      };
+      store.set('regjeringen.profil', profile);
+      startGame(profile);
+    });
+  }
+  function showBest() {
+    const b = store.get('regjeringen.beste');
+    $('best').hidden = !b;
+    if (b) $('best').textContent = `Ditt beste resultat: ${n0(b.total)} poeng som ${b.title.toLowerCase()} (${b.name}, ${b.party}).`;
+  }
+
+  /* ---------- Game setup ---------- */
+  function buildGame() {
+    $('levers').innerHTML = Core.LEVERS.map(l => `<div class="lever"><div class="lever-top"><label for="lv-${l.id}">${l.name}</label><output id="lo-${l.id}" for="lv-${l.id}"></output></div><input type="range" id="lv-${l.id}" min="${l.min}" max="${l.max}" step="1" value="${l.def}"><p class="lever-desc">${l.desc}</p><p class="lever-lag" id="ll-${l.id}"></p></div>`).join('');
+    Core.LEVERS.forEach(l => $('lv-' + l.id).addEventListener('input', ev => {
+      if (!G.s || G.s.over) return;
+      G.s.pol[l.id] = +ev.target.value; renderLevers(); renderPanel();
+    }));
+    const B = [['rev', 'Skatter og avgifter', 'in'], ['pension', 'Alderspensjon'], ['health', 'Helse og omsorg'], ['trygd', 'Trygd og stønader'], ['integ', 'Integrering og asyl'], ['family', 'Barnefradrag'], ['other', 'Skole, forsvar, samferdsel og annet'], ['deficit', 'Hullet som fondet må dekke', 'gap']];
+    $('bud-rows').innerHTML = B.map((r, i) => (i === 0 ? '<h3>Inntekter</h3>' : i === 1 ? '<h3>Utgifter</h3>' : i === 7 ? '<h3>Resultat</h3>' : '') + `<div class="brow ${r[2] || ''}"><span>${r[1]}</span><b id="b-${r[0]}"></b><div class="bar"><i id="bb-${r[0]}"></i></div></div>`).join('');
+    const L = [['pop', 'Innbyggere'], ['young', 'Under 20 år'], ['work', '20–66 år'], ['old', 'Over 67 år'], ['pens', 'Pensjonister'], ['fert', 'Barn per kvinne'], ['en', 'I jobb, uten innvandrerbakgrunn'], ['ei', 'I jobb, innvandrere'], ['non', 'Utenfor arbeid, 20–66 år'], ['imm', 'Innvandring i år'], ['oil', 'Olje- og gassinntekter i år']];
+    $('land-rows').innerHTML = L.map(r => `<div class="brow"><span>${r[1]}</span><b id="l-${r[0]}"></b></div>`).join('');
+    document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.sp)));
+    document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $('quit').addEventListener('click', () => {
+      if (Date.now() - G.quitArmed < 4000) { G.quitArmed = 0; $('quit').textContent = 'Gå av og start på nytt'; toStart(); }
+      else { G.quitArmed = Date.now(); $('quit').textContent = 'Trykk en gang til for å gå av'; }
+    });
+    $('md-ok').addEventListener('click', () => { const fn = G.onOk; closeModal(); if (fn) fn(); });
+    $('md-copy').addEventListener('click', () => {
+      const done = () => { $('md-copy').textContent = 'Kopiert'; };
+      try { navigator.clipboard.writeText(G.shareText || '').then(done, () => { $('md-copy').textContent = 'Kunne ikke kopiere'; }); }
+      catch (e) { $('md-copy').textContent = 'Kunne ikke kopiere'; }
+    });
+  }
+
+  function initials(name) { const w = name.trim().split(/\s+/); return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); }
+  function mountProfile() {
+    const p = G.s.profile;
+    $('avatar').textContent = initials(p.name); $('avatar').style.background = COLORS.some(c => c[1] === p.color) ? p.color : COLORS[1][1];
+    $('who-name').textContent = p.name; $('who-party').textContent = p.party;
+  }
+  function startGame(profile) {
+    const seed = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0;
+    G.s = Core.newGame(profile, seed); G.log = []; G.acc = 0; G.modal = false;
+    pushLog('year', 'Du tiltrer som statsminister 1. januar 2027.');
+    enterGame(); setSpeed(1);
+  }
+  function enterGame() {
+    mountProfile();
+    Core.LEVERS.forEach(l => { $('lv-' + l.id).value = G.s.pol[l.id]; });
+    $('start').hidden = true; $('game').hidden = false; $('sheet-veil').hidden = true; $('modal-veil').hidden = true;
+    setTab('pol'); renderAll(); window.scrollTo(0, 0);
+    if (G.s.crisis) openCrisis(G.s.crisis.id, true);
+  }
+  function toStart() {
+    G.s = null; $('game').hidden = true; $('sheet-veil').hidden = true; $('modal-veil').hidden = true; $('start').hidden = false; G.modal = false;
+    showBest(); window.scrollTo(0, 0);
+  }
+  function setSpeed(v) {
+    if (G.s && G.s.crisis) return;
+    G.speed = v;
+    document.querySelectorAll('.speed button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sp === v)));
+  }
+  function setTab(t) {
+    G.tab = t;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+    ['pol', 'bud', 'land', 'log'].forEach(k => { $('p-' + k).hidden = k !== t; });
+    renderPanel();
+  }
+
+  /* ---------- Log ---------- */
+  function pushLog(kind, text) {
+    G.log.unshift({ t: G.s ? Core.label(G.s.q) : '', kind, text });
+    if (G.log.length > 80) G.log.length = 80;
+    if (kind !== 'year' || G.log.length === 1) { const tk = $('ticker'); tk.textContent = ''; tk.append(el('b', '', G.log[0].t), document.createTextNode(text)); }
+  }
+  function renderLog() {
+    const ul = $('log'); ul.textContent = '';
+    G.log.slice(0, 40).forEach(e => { const li = el('li'); li.append(el('time', '', e.t), el('span', e.kind, e.text)); ul.append(li); });
+  }
+
+  /* ---------- Rendering ---------- */
+  function renderAll() {
+    const s = G.s; if (!s) return;
+    const b = Core.budget(s);
+    $('date').textContent = Core.label(Math.min(s.q, Core.QEND));
+    const nx = Core.nextElection(s.q + 1), left = nx - s.q;
+    $('next').textContent = s.q >= 123 ? 'Mål: 1. januar 2060' : left <= 1 ? 'Stortingsvalg nå' : `Valg om ${left} kvartaler`;
+    $('t-fund').textContent = n0(s.fund);
+    const h = s.hist.fund, prev = h[Math.max(0, h.length - 5)], dy = s.fund - prev;
+    $('t-fund-sub').textContent = h.length > 1 ? `${signed(dy)} mrd. siste år` : 'Startverdi fra NBIM';
+    $('t-use').textContent = n1(b.use) + ' %';
+    const chip = $('t-use-chip'); chip.className = 'chip ' + (b.use > 3 ? 'bad' : 'ok'); chip.textContent = b.use > 3 ? 'Over 3 %' : 'Under 3 %';
+    $('t-use-sub').textContent = `${n0(b.deficit)} mrd. i året`;
+    $('t-appr').textContent = n1(s.appr);
+    $('t-meter-fill').style.width = Math.max(0, Math.min(100, s.appr)) + '%';
+    $('t-meter').className = 'meter' + (s.appr < Core.EL_MIN ? ' low' : '');
+    $('t-emp').textContent = n1(b.empShare * 100);
+    $('t-emp-sub').textContent = `Innvandrere ${n1(s.eI * 100)} % · øvrige ${n1(s.eN * 100)} %`;
+    drawFund(); drawAppr(); renderLevers(); renderPanel(b);
+  }
+  function renderLevers() {
+    const s = G.s; if (!s) return;
+    const effTxt = { tax: v => (v > 0 ? '+' : v < 0 ? '−' : '') + n0(Math.abs(v)) + ' %', pens: v => n1(v) + ' år', health: v => n0(v) + ' %', family: v => n0(v) + ' mrd.' };
+    Core.LEVERS.forEach(l => {
+      $('lo-' + l.id).textContent = l.fmt(s.pol[l.id]);
+      const lag = $('ll-' + l.id), e = s.eff[l.id];
+      const moving = e !== undefined && Math.abs(e - s.pol[l.id]) > 0.08;
+      lag.className = 'lever-lag' + (moving ? ' moving' : '');
+      lag.textContent = moving ? (effTxt[l.id] ? `Gjelder nå: ${effTxt[l.id](e)}. ${l.lag}.` : `Under innfasing. ${l.lag}.`) : l.lag + '.';
+    });
+  }
+  function renderPanel(b) {
+    const s = G.s; if (!s) return;
+    b = b || Core.budget(s);
+    if (G.tab === 'bud') {
+      const max = Math.max(b.exp, b.rev);
+      ['rev', 'pension', 'health', 'trygd', 'integ', 'family', 'other', 'deficit'].forEach(k => {
+        $('b-' + k).textContent = n0(b[k]) + ' mrd.';
+        $('bb-' + k).style.width = Math.max(0, Math.min(100, b[k] / max * 100)) + '%';
+      });
+      const net = s.fund * 0.02 + b.oil - b.deficit;
+      $('bud-note').textContent = `Fondet får inn ${n0(b.oil)} mrd. fra olje og gass i år og ventes å gi rundt ${n0(s.fund * 0.02)} mrd. i avkastning utover lønnsveksten. Med dagens hull ${net >= 0 ? 'vokser' : 'krymper'} det med om lag ${n0(Math.abs(net))} mrd. i året. Beløpene er i 2026-kroner per år.`;
+    } else if (G.tab === 'land') {
+      const set = (k, v) => { $('l-' + k).textContent = v; };
+      set('pop', n2(b.pop) + ' mill.'); set('young', n2(s.Y) + ' mill.'); set('work', n2(b.W) + ' mill.');
+      set('old', `${n2(s.O)} mill. (${n1(s.O / b.pop * 100)} %)`); set('pens', n2(b.pensioners) + ' mill.'); set('fert', n2(s.fert));
+      set('en', n1(s.eN * 100) + ' %'); set('ei', n1(s.eI * 100) + ' %'); set('non', n0(b.nonEmp * 1000) + ' 000');
+      set('imm', n0(s.pol.labor + s.perm.labor + s.refYr) + ' 000'); set('oil', n0(b.oil) + ' mrd. kr');
+    } else if (G.tab === 'log') renderLog();
+  }
+
+  const CW = 320, CH = 120, CL = 4, CR = 40, CT = 10, CB = 18;
+  const cx = i => CL + (CW - CL - CR) * i / Core.QEND;
+  function linePath(series, cy) { return series.map((v, i) => (i ? 'L' : 'M') + cx(i).toFixed(1) + ' ' + cy(v).toFixed(1)).join(' '); }
+  function frameSvg(cy, ticks, fmt) {
+    let g = '';
+    ticks.forEach(t => { g += `<line x1="${CL}" x2="${CW - CR}" y1="${cy(t).toFixed(1)}" y2="${cy(t).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${CW - CR + 5}" y="${(cy(t) + 3).toFixed(1)}">${fmt(t)}</text>`; });
+    [[0, '2027', 'start'], [52, '2040', 'middle'], [92, '2050', 'middle'], [132, '2060', 'end']].forEach(x => { g += `<text x="${cx(x[0]).toFixed(1)}" y="${CH - 4}" text-anchor="${x[2]}">${x[1]}</text>`; });
+    return g;
+  }
+  function drawFund() {
+    const d = G.s.hist.fund, top = Math.max(30000, Math.ceil(Math.max.apply(null, d) / 10000) * 10000);
+    const cy = v => CT + (CH - CT - CB) * (1 - v / top), last = d.length - 1, p = linePath(d, cy);
+    const y0 = cy(Core.C.fund0).toFixed(1);
+    $('ch-fund').innerHTML = frameSvg(cy, [0, top / 2, top], v => n0(v))
+      + `<line x1="${CL}" x2="${CW - CR}" y1="${y0}" y2="${y0}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>`
+      + `<path d="${p} L${cx(last).toFixed(1)} ${cy(0).toFixed(1)} L${cx(0).toFixed(1)} ${cy(0).toFixed(1)} Z" fill="var(--blue)" opacity=".14"/>`
+      + `<path d="${p}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>`
+      + `<circle cx="${cx(last).toFixed(1)}" cy="${cy(d[last]).toFixed(1)}" r="3.5" fill="var(--blue)" stroke="var(--card)" stroke-width="1.5"/>`;
+  }
+  function drawAppr() {
+    const d = G.s.hist.appr, lo = 30, hi = 70, cl = v => Math.max(lo, Math.min(hi, v));
+    const cy = v => CT + (CH - CT - CB) * (1 - (cl(v) - lo) / (hi - lo)), last = d.length - 1, p = linePath(d, cy);
+    let marks = '';
+    for (let q = Core.FIRST_EL; q < Core.QEND; q += Core.EL_GAP) marks += `<line x1="${cx(q).toFixed(1)}" x2="${cx(q).toFixed(1)}" y1="${CT}" y2="${CH - CB}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>`;
+    const y45 = cy(45).toFixed(1), col = d[last] < 45 ? 'var(--alarm)' : 'var(--good)';
+    $('ch-appr').innerHTML = marks + frameSvg(cy, [30, 45, 70], v => v + ' %')
+      + `<line x1="${CL}" x2="${CW - CR}" y1="${y45}" y2="${y45}" stroke="var(--ink)" stroke-width="1.2"/>`
+      + `<path d="${p}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<circle cx="${cx(last).toFixed(1)}" cy="${cy(d[last]).toFixed(1)}" r="3.5" fill="${col}" stroke="var(--card)" stroke-width="1.5"/>`;
+  }
+
+  /* ---------- Crises, elections, ending ---------- */
+  function openCrisis(id, restored) {
+    const ev = Core.EV[id]; if (!ev) return;
+    $('cr-title').textContent = ev.title; $('cr-text').textContent = ev.text;
+    const box = $('cr-opts'); box.textContent = ''; box.className = 'opts arming';
+    ev.opts.forEach((o, i) => { const b = el('button', 'opt'); b.type = 'button'; b.id = 'cr-opt-' + i; b.append(el('strong', '', o.label), el('span', '', o.note)); b.addEventListener('click', () => choose(i)); box.append(b); });
+    setTimeout(() => { box.className = 'opts'; }, 700);
+    G.cT = CMS; renderCountdown(); $('sheet-veil').hidden = false;
+    document.querySelectorAll('.speed button').forEach(b => { b.disabled = true; });
+    if (!restored) pushLog('crisis', 'Hastesak: ' + ev.title + '.');
+    try { $('sheet').focus({ preventScroll: true }); } catch (e) { /* fokus er valgfritt */ }
+  }
+  function renderCountdown() {
+    $('cr-sec').textContent = Math.max(0, Math.ceil(G.cT / 1000)) + ' s';
+    $('cbar').style.transform = `scaleX(${Math.max(0, G.cT / CMS)})`;
+  }
+  function choose(i) {
+    const s = G.s; if (!s || !s.crisis) return;
+    const r = Core.resolveCrisis(s, i);
+    $('sheet-veil').hidden = true;
+    document.querySelectorAll('.speed button').forEach(b => { b.disabled = false; });
+    if (r) pushLog(r.timeout ? 'bad' : 'choice', `${r.title}: ${r.timeout ? r.label : 'Du valgte «' + r.label + '»'}.`);
+    renderAll();
+  }
+  function openModal(title, text, okLabel, onOk, score) {
+    G.modal = true; G.onOk = onOk || null;
+    $('md-title').textContent = title; $('md-text').textContent = text; $('md-ok').textContent = okLabel;
+    $('md-score').hidden = !score; $('md-copy').hidden = !score; $('md-copy').textContent = 'Kopier resultatet';
+    if (score) {
+      $('md-total').textContent = n0(score.total); $('md-rank').textContent = score.title;
+      const parts = $('md-parts'); parts.textContent = '';
+      [['fond', 'Fondet per innbygger'], ['velferd', 'Velferden'], ['arbeid', 'Folk i jobb'], ['tillit', 'Velgernes tillit']].forEach(k => {
+        const row = el('div', 'part'); const bar = el('div', 'bar'); const fill = el('i'); fill.style.width = Math.round(score.parts[k[0]] / 250 * 100) + '%'; bar.append(fill);
+        row.append(el('span', '', k[1]), el('span', 'num', n0(score.parts[k[0]]) + ' / 250'), bar); parts.append(row);
+      });
+      $('md-best').textContent = score.bestText || '';
+    }
+    $('modal-veil').hidden = false;
+    try { $('modal').focus({ preventScroll: true }); } catch (e) { /* fokus er valgfritt */ }
+  }
+  function closeModal() { $('modal-veil').hidden = true; G.modal = false; G.onOk = null; }
+  function showEnd() {
+    const s = G.s, sc = Core.score(s), p = s.profile, yr = Core.Y0 + Math.floor(Math.max(0, s.q - 1) / 4);
+    const best = store.get('regjeringen.beste');
+    if (!best || sc.total > best.total) { store.set('regjeringen.beste', { total: sc.total, title: sc.title, name: p.name, party: p.party }); sc.bestText = best ? `Ny rekord. Forrige beste var ${n0(best.total)} poeng.` : ''; }
+    else sc.bestText = `Ditt beste er ${n0(best.total)} poeng.`;
+    let title, text;
+    if (s.over === 'end') { title = '1. januar 2060'; text = `${p.name} styrte Norge i 33 år og vant ${s.won} valg. Fondet står på ${n0(s.fund)} mrd. kr.`; }
+    else if (s.over === 'fund') { title = 'Oljefondet er tomt'; text = `Pengene tok slutt i ${yr}. Regjeringen må gå.`; }
+    else { title = `Du tapte valget i ${yr}`; text = `${n1(s.appr)} % holdt ikke. Du trengte ${Core.EL_MIN} %. ${p.party} går i opposisjon etter ${n0(s.q / 4)} år.`; }
+    if (s.over !== 'end') sc.bestText = 'Regjeringer som ikke når 2060, får redusert poengsum. ' + sc.bestText;
+    G.shareText = `Regjeringen: ${p.name} (${p.party}) styrte Norge til ${s.over === 'end' ? 2060 : yr}. ${n0(sc.total)} poeng, ${sc.title.toLowerCase()}.`;
+    pushLog(s.over === 'end' ? 'good' : 'bad', title + '.');
+    openModal(title, text, 'Ny regjering', toStart, sc);
+  }
+  function tick() {
+    const s = G.s, notes = Core.step(s);
+    notes.forEach(n => {
+      if (n.type === 'news') pushLog(n.kind, n.text);
+      else if (n.type === 'crisis') openCrisis(n.id);
+      else if (n.type === 'election' && n.won) {
+        pushLog('good', `Stortingsvalget ${n.year}: ${n1(n.appr)} %. Du fortsetter.`);
+        openModal(`Stortingsvalget ${n.year}`, `${s.profile.party} fikk ${n1(n.appr)} % og beholder makten. Neste valg er i ${n.year + 4}.`, 'Fortsett');
+      }
+    });
+    renderAll();
+    if (s.over) showEnd();
+  }
+  function frame(now) {
+    const dt = Math.min(Math.max(0, now - G.last), 200); G.last = now;
+    const s = G.s;
+    if (s && !s.over && !G.modal && !document.hidden) {
+      if (s.crisis) { G.cT -= dt; renderCountdown(); if (G.cT <= 0) choose(-1); }
+      else if (G.speed > 0) {
+        G.acc += dt * G.speed;
+        if (G.acc >= QMS) { G.acc = Math.min(G.acc - QMS, QMS * 0.5); tick(); }
+        $('qbar').style.transform = `scaleX(${Math.min(1, G.acc / QMS)})`;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Boot, and keep the game across a republish ---------- */
+  function start(data) {
+    buildStart(); buildGame();
+    if (data && data.s && data.s.v === 1 && !data.s.over) { G.s = data.s; G.log = Array.isArray(data.log) ? data.log : []; enterGame(); setSpeed(0); }
+    G.last = performance.now(); requestAnimationFrame(frame);
+  }
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => (G.s ? { s: G.s, log: G.log.slice(0, 40) } : {}));
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
