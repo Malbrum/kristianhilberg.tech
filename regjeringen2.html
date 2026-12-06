@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regjeringen 2: Flertallet · Kristian Hilberg</title>
+<meta name="description" content="Én sak om dagen. 169 mandater. Du trenger 85. Et spill om å skaffe flertall på Stortinget.">
+<meta property="og:title" content="Regjeringen 2: Flertallet">
+<meta property="og:description" content="Én sak om dagen. 169 mandater. Du trenger 85.">
+<meta property="og:image" content="https://kristianhilberg.tech/assets/regjeringen2/hero.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/regjeringen2/hero.webp">
+<style>
+:root {
+  --night: #0a1020;
+  --navy: #111a30;
+  --navy-2: #1a2542;
+  --line: #2b3860;
+  --cream: #f5efe2;
+  --muted: #a9b2c8;
+  --gul: #f4c20d;
+  --gul-ink: #17140a;
+  --coral: #ff6a4d;
+  --ja: #4fd08f;
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--night); color: var(--cream); font-family: var(--body); font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.035em; line-height: .95; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gul); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+.backlink { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--cream); text-decoration: none; border-bottom: 1px solid currentColor; }
+
+/* Bildeflater */
+.plate { position: relative; overflow: hidden; background: var(--navy) center / cover no-repeat; isolation: isolate; }
+.plate > .wrap { width: 100%; }
+.plate::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,16,32,.5) 0%, rgba(10,16,32,.15) 35%, rgba(10,16,32,.88) 82%, var(--night) 100%); }
+.hero { min-height: min(92vh, 780px); display: flex; flex-direction: column; justify-content: space-between; padding: 22px 0 34px; }
+.hero h1 { font-size: clamp(60px, 17vw, 168px); text-transform: uppercase; }
+.hero h1 em { font-style: normal; color: var(--gul); }
+.hero .sub { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 5vw, 40px); letter-spacing: -.02em; margin-top: 10px; }
+.hero .lede { max-width: 30em; font-size: 18px; margin-top: 14px; color: var(--cream); }
+.tag { display: inline-block; background: var(--gul); color: var(--gul-ink); font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 5px 9px; }
+
+.section { padding: 34px 0; }
+.section h2 { font-size: clamp(30px, 6vw, 48px); margin-bottom: 8px; }
+.section .hint { color: var(--muted); max-width: 40em; margin-bottom: 20px; }
+
+/* Partivalg */
+.parties { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.pbtn { text-align: left; background: var(--navy); border: 2px solid var(--line); border-radius: 0; padding: 14px 14px 12px; display: grid; gap: 4px; position: relative; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.pbtn::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--pc); }
+.pbtn > * { margin-left: 8px; }
+.pbtn b { font-family: var(--display); font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.pbtn .seats { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.pbtn .diff { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--gul); }
+.pbtn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--gul); border-color: var(--gul); }
+.pbtn[aria-pressed="true"] { border-color: var(--gul); box-shadow: 5px 5px 0 var(--gul); transform: translate(-2px, -2px); }
+.cta { display: inline-flex; align-items: center; gap: 10px; background: var(--gul); color: var(--gul-ink); border: 0; font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; padding: 16px 24px; box-shadow: 6px 6px 0 var(--cream); transition: transform .12s, box-shadow .12s; }
+.cta:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--cream); }
+.cta:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--cream); }
+.cta:disabled { opacity: .4; cursor: not-allowed; }
+.ghost { background: transparent; border: 2px solid var(--line); padding: 12px 16px; font-weight: 600; }
+.ghost:hover { border-color: var(--cream); }
+.rules { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 8px; }
+.rule { border-top: 3px solid var(--gul); padding-top: 10px; }
+.rule b { font-family: var(--display); font-size: 20px; display: block; margin-bottom: 4px; letter-spacing: -.02em; }
+.rule p { color: var(--muted); font-size: 15px; }
+.fine { color: var(--muted); font-size: 13.5px; max-width: 46em; margin-top: 26px; }
+
+/* Sak */
+.topbar { position: sticky; top: 0; z-index: 5; background: rgba(10,16,32,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+.me { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
+.me i { width: 12px; height: 12px; background: var(--pc); display: inline-block; flex: none; }
+.stat { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.stat b { color: var(--gul); font-weight: 600; }
+.pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
+.pips i { width: 7px; height: 12px; background: var(--gul); }
+.pips i.off { background: var(--line); }
+.banner { min-height: clamp(260px, 44vh, 440px); display: flex; align-items: flex-end; padding: 24px 0; }
+.banner h2 { font-size: clamp(40px, 9vw, 92px); text-transform: uppercase; margin-top: 10px; }
+.banner .q { font-family: var(--display); font-weight: 500; font-size: clamp(19px, 3.4vw, 26px); letter-spacing: -.01em; line-height: 1.2; margin-top: 10px; max-width: 26em; }
+.brief { color: var(--muted); max-width: 44em; padding: 18px 0 4px; font-size: 16.5px; }
+.board { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); padding: 18px 0 40px; }
+@media (min-width: 900px) { .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .chamber { position: sticky; top: 64px; } }
+.panel { background: var(--navy); border: 1px solid var(--line); padding: 16px; }
+.panel h3 { font-size: 22px; margin-bottom: 12px; letter-spacing: -.02em; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; background: var(--navy-2); border: 2px solid transparent; padding: 12px 12px; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.opt .n { font-family: var(--mono); font-size: 13px; color: var(--muted); padding-top: 2px; }
+.opt .own { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--gul); margin-top: 3px; }
+.opt:hover { border-color: var(--line); }
+.opt[aria-checked="true"] { border-color: var(--gul); background: #24305a; }
+.opt[aria-checked="true"] .n { color: var(--gul); }
+
+.count { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.count .big { font-family: var(--display); font-weight: 800; font-size: 64px; letter-spacing: -.04em; line-height: 1; }
+.count .big small { font-size: 22px; color: var(--muted); letter-spacing: 0; font-weight: 500; }
+.count .verdict { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; text-align: right; }
+.count .verdict.ok { color: var(--ja); }
+.count .verdict.no { color: var(--coral); }
+.bar { height: 10px; background: var(--navy-2); position: relative; margin: 10px 0 4px; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gul); transition: width .35s ease; }
+.bar::after { content: ""; position: absolute; top: -5px; bottom: -5px; left: calc(85 / 169 * 100%); width: 2px; background: var(--cream); }
+.barlab { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: calc(85 / 169 * 100% - 30px); }
+svg.hemi { display: block; width: 100%; height: auto; margin-top: 6px; }
+svg.hemi circle { transition: fill-opacity .3s, stroke-opacity .3s, r .3s; }
+
+.plist { display: grid; gap: 6px; margin-top: 14px; }
+.prow { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--navy-2); padding: 8px 10px; min-height: 48px; }
+.prow > i { width: 10px; align-self: stretch; background: var(--pc); }
+.prow .nm { font-weight: 600; }
+.prow .nm span { font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.prow .why { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
+.prow.yes .why { color: var(--ja); }
+.prow .act { display: flex; gap: 6px; align-items: center; }
+.mini { background: transparent; border: 1.5px solid var(--gul); color: var(--gul); font-family: var(--mono); font-size: 12px; padding: 7px 8px; white-space: nowrap; }
+.mini:hover:not(:disabled) { background: var(--gul); color: var(--gul-ink); }
+.mini:disabled { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+.mini.undo { border-color: var(--line); color: var(--cream); }
+.sendrow { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 18px; }
+.sendrow p { color: var(--muted); font-size: 14px; max-width: 24em; }
+
+/* Resultat */
+.result { padding-top: 26px; padding-bottom: 50px; }
+.stamp { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(54px, 15vw, 150px); letter-spacing: -.04em; line-height: .9; }
+.stamp.ok { color: var(--ja); }
+.stamp.no { color: var(--coral); }
+.tally { font-family: var(--mono); font-size: 16px; margin-top: 8px; }
+.grid2 { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
+@media (min-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
+.score { display: grid; gap: 0; }
+.score div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.score div span:last-child { font-family: var(--mono); }
+.score .sum { border-bottom: 0; font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: -.03em; padding-top: 12px; }
+.score .sum span:last-child { font-family: var(--display); color: var(--gul); }
+.score small { display: block; color: var(--muted); font-size: 13px; }
+.next { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; }
+.note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+.toast { font-family: var(--mono); font-size: 12px; color: var(--ja); }
+.endhero { min-height: clamp(300px, 52vh, 520px); display: flex; align-items: flex-end; padding: 26px 0; }
+.endhero h2 { font-size: clamp(44px, 10vw, 110px); text-transform: uppercase; }
+.seats { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; font-family: var(--display); font-weight: 800; letter-spacing: -.04em; }
+.seats .a { font-size: 44px; color: var(--muted); }
+.seats .b { font-size: clamp(80px, 20vw, 150px); line-height: .9; color: var(--gul); }
+.seats .d { font-family: var(--mono); font-size: 16px; letter-spacing: 0; font-weight: 600; }
+.hist { display: grid; gap: 6px; margin-top: 6px; }
+.hist div { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.hist .p { font-family: var(--mono); }
+@media (max-width: 560px) { .pips { display: none; } .topbar .wrap { gap: 8px; } .stat { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<main id="v-start">
+  <header class="plate hero" style="background-image:url(assets/regjeringen2/hero.webp)">
+    <div class="wrap"><a class="backlink" href="/">← kristianhilberg.tech</a></div>
+    <div class="wrap">
+      <span class="tag">Én sak om dagen</span>
+      <h1>Regjer&shy;ingen <em>2</em></h1>
+      <p class="sub">Flertallet</p>
+      <p class="lede">Stortinget har 169 mandater. Du trenger 85. Finn forslaget som samler flertall uten å selge partiet ditt.</p>
+    </div>
+  </header>
+  <section class="section"><div class="wrap">
+    <h2>Velg parti</h2>
+    <p class="hint">Mandatene er de ekte fra stortingsvalget i 2025. Partier nær midten finner flertall lettest. Ytterpartiene må gi mest for å få noe igjennom.</p>
+    <div class="parties" id="parties"></div>
+    <div style="margin-top:26px"><button class="cta" id="go" disabled>Velg et parti</button></div>
+  </div></section>
+  <section class="section" style="padding-top:8px"><div class="wrap">
+    <div class="rules">
+      <div class="rule"><b>Legg fram et forslag</b><p>Hver sak har fem mulige vedtak. Partiene stemmer for det som ligger nær nok deres eget standpunkt.</p></div>
+      <div class="rule"><b>Kjøp deg flertall</b><p>Innrømmelser flytter et parti ett steg nærmere. De koster politisk kapital, og du har bare 10 for hele perioden.</p></div>
+      <div class="rule"><b>Sju saker, så er det valg</b><p>Velgerne belønner seire og straffer deg når du vedtar noe langt fra ditt eget program.</p></div>
+    </div>
+    <p class="fine">Partienes plassering i hver sak er min forenkling av programmer og kjente standpunkter, laget for at det skal bli et spill. Det er ingen fasit og ingen valgomat.</p>
+  </div></section>
+</main>
+
+<!-- SAK -->
+<main id="v-case" hidden>
+  <div class="topbar"><div class="wrap">
+    <div class="me" id="me"></div>
+    <div class="stat">Kapital <b id="cap-n"></b><span class="pips" id="cap-pips" aria-hidden="true"></span></div>
+    <div class="stat">For <b id="for-n">0</b>/85</div>
+  </div></div>
+  <header class="plate banner" id="banner"><div class="wrap">
+    <span class="tag" id="c-tag"></span>
+    <h2 id="c-title"></h2>
+    <p class="q" id="c-q"></p>
+  </div></header>
+  <div class="wrap">
+    <p class="brief" id="c-brief"></p>
+    <div class="board">
+      <section class="panel">
+        <h3>Forslaget ditt</h3>
+        <div class="opts" id="opts" role="radiogroup" aria-label="Velg vedtak"></div>
+        <div class="sendrow">
+          <button class="cta" id="send" disabled>Velg et forslag</button>
+          <p id="send-hint">Du kan sende et forslag uten flertall, men da faller det.</p>
+        </div>
+      </section>
+      <section class="panel chamber">
+        <h3>Stortingssalen</h3>
+        <div class="count">
+          <div class="big"><span id="cnt">0</span> <small>/ 169</small></div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+        <div class="bar"><i id="barfill" style="width:0"></i></div>
+        <div class="barlab">85 = flertall</div>
+        <svg class="hemi" id="hemi" viewBox="0 0 340 186" role="img" aria-label="Mandatene i stortingssalen"></svg>
+        <div class="plist" id="plist"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- RESULTAT -->
+<main id="v-result" hidden>
+  <div class="topbar"><div class="wrap">
+    <div class="me" id="me2"></div>
+    <div class="stat">Kapital <b id="cap-n2"></b></div>
+    <div class="stat">Poeng <b id="tot2"></b></div>
+  </div></div>
+  <header class="plate banner" style="background-image:url(assets/regjeringen2/sal.webp)"><div class="wrap">
+    <span class="tag" id="r-tag"></span>
+    <p class="stamp" id="r-stamp"></p>
+    <p class="tally" id="r-tally"></p>
+  </div></header>
+  <div class="wrap result" style="padding-top:0">
+    <div class="grid2" style="margin-top:6px">
+      <section class="panel">
+        <h3>Voteringen</h3>
+        <svg class="hemi" id="hemi2" viewBox="0 0 340 186" role="img" aria-label="Slik stemte Stortinget"></svg>
+        <p class="note" id="r-who"></p>
+      </section>
+      <section class="panel">
+        <h3>Poeng</h3>
+        <div class="score" id="r-score"></div>
+      </section>
+    </div>
+    <div class="next">
+      <button class="cta" id="next"></button>
+      <button class="ghost" id="share">Kopier resultatet</button>
+      <span class="toast" id="toast" hidden>Kopiert</span>
+    </div>
+    <p class="note" id="r-note"></p>
+  </div>
+</main>
+
+<!-- VALG -->
+<main id="v-end" hidden>
+  <header class="plate endhero" style="background-image:url(assets/regjeringen2/valg.webp)"><div class="wrap">
+    <span class="tag">Valgnatt</span>
+    <h2 id="e-title"></h2>
+  </div></header>
+  <div class="wrap result">
+    <div class="grid2">
+      <section class="panel">
+        <h3 id="e-party"></h3>
+        <div class="seats"><span class="a" id="e-a"></span><span class="b" id="e-b"></span><span class="d" id="e-d"></span></div>
+        <p class="note" id="e-text"></p>
+      </section>
+      <section class="panel">
+        <h3>Perioden din</h3>
+        <div class="hist" id="e-hist"></div>
+        <div class="score" style="margin-top:8px" id="e-score"></div>
+      </section>
+    </div>
+    <div class="next">
+      <button class="cta" id="again">Ny periode</button>
+      <button class="ghost" id="share2">Kopier resultatet</button>
+      <span class="toast" id="toast2" hidden>Kopiert</span>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ---------- Kjerne: data og regler, uten DOM ---------- */
+const R2 = (() => {
+  const MAJ = 85, TOTAL = 169, CAPITAL = 10, TOL = 1, MAXCONC = 2;
+  // Rekkefølge fra venstre til høyre i salen. Mandater: stortingsvalget 2025.
+  const PARTIES = [
+    { id: 'R',   name: 'Rødt',                short: 'R',   seats: 9,  color: '#a3123a', bloc: 'L', diff: 'Vanskelig' },
+    { id: 'SV',  name: 'SV',                  short: 'SV',  seats: 9,  color: '#ff7aa8', bloc: 'L', diff: 'Vanskelig' },
+    { id: 'Ap',  name: 'Arbeiderpartiet',     short: 'Ap',  seats: 53, color: '#e8232f', bloc: 'L', diff: 'Lett' },
+    { id: 'Sp',  name: 'Senterpartiet',       short: 'Sp',  seats: 9,  color: '#2f9e4f', bloc: 'L', diff: 'Middels' },
+    { id: 'MDG', name: 'MDG',                 short: 'MDG', seats: 8,  color: '#8fbf2f', bloc: 'L', diff: 'Vanskelig' },
+    { id: 'KrF', name: 'KrF',                 short: 'KrF', seats: 7,  color: '#f2b01e', bloc: 'H', diff: 'Lett' },
+    { id: 'V',   name: 'Venstre',             short: 'V',   seats: 3,  color: '#18a999', bloc: 'H', diff: 'Middels' },
+    { id: 'H',   name: 'Høyre',               short: 'H',   seats: 24, color: '#3d8bf2', bloc: 'H', diff: 'Lett' },
+    { id: 'Frp', name: 'Fremskrittspartiet',  short: 'Frp', seats: 47, color: '#6f7fd8', bloc: 'H', diff: 'Middels' }
+  ];
+  const P = Object.fromEntries(PARTIES.map(p => [p.id, p]));
+  // pos: partiets plassering på skalaen 0–4 (forenklet). Et parti stemmer for forslag innen ett steg.
+  const CASES = [
+    { id: 'skatt', img: 'skatt', title: 'Formuesskatten', q: 'Hva skal skje med formuesskatten?',
+      brief: 'Skatt var saken flest velgere nevnte i 2025. Kritikerne mener formuesskatten tapper norske eiere og bedrifter. Forsvarerne mener den er den viktigste skatten de rikeste faktisk betaler.',
+      opts: ['Øke satsen og fjerne verdsettelsesrabattene', 'Øke den litt for de største formuene', 'Beholde den som i dag', 'Frita arbeidende kapital i bedrifter', 'Fjerne hele formuesskatten'],
+      pos: { R: 0, SV: 0, MDG: 1, Ap: 1.75, Sp: 2.5, KrF: 3, V: 3, H: 3.5, Frp: 4 } },
+    { id: 'olje', img: 'olje', title: 'Oljeleting', q: 'Skal Norge fortsette å lete etter olje og gass?',
+      brief: 'Leting holder inntekter og arbeidsplasser oppe, og Europa etterspør norsk gass. Samtidig binder nye felt Norge til olje og gass i flere tiår til.',
+      opts: ['Sette sluttdato for norsk olje og gass', 'Stanse all ny leting', 'Bare lete nær eksisterende felt', 'Fortsette som i dag', 'Åpne nye områder, også i nord'],
+      pos: { MDG: 0, SV: 0.75, R: 1, V: 1.25, KrF: 2, Ap: 2.75, Sp: 3, H: 3.25, Frp: 4 } },
+    { id: 'forsvar', img: 'forsvar', title: 'Forsvaret', q: 'Hvor fort skal forsvarsbudsjettet opp?',
+      brief: 'I 2025 nevnte flere velgere forsvar og utenriks enn på flere tiår. Alle partier står bak langtidsplanen, men de er uenige om tempoet og om hva som må vike.',
+      opts: ['Bremse opptrappingen', 'Holde langtidsplanen, ikke mer', 'Framskynde langtidsplanen', 'Fem prosent av BNP innen 2035', 'Fem prosent innen 2030, betalt med kutt andre steder'],
+      pos: { R: 0.75, SV: 1, MDG: 1.75, Sp: 2.5, KrF: 2.5, Ap: 2.75, V: 3, H: 3.25, Frp: 3.25 } },
+    { id: 'asyl', img: 'grense', title: 'Asyl og innvandring', q: 'Hvor streng skal asylpolitikken være?',
+      brief: 'Innvandring var velgernes viktigste sak i 2017 og kommer stadig tilbake. Striden står om hvor mange Norge skal ta imot, og hvor midlertidig oppholdet skal være.',
+      opts: ['Ta imot flere og lette familiegjenforening', 'Litt mer liberalt enn i dag', 'Som i dag', 'Stramme inn: mer midlertidig opphold og strengere krav', 'Behandle asylsøknader utenfor Norge'],
+      pos: { MDG: 0.25, SV: 0.5, R: 0.75, V: 1, KrF: 1.25, Ap: 2.5, Sp: 2.75, H: 3, Frp: 4 } },
+    { id: 'helse', img: 'helse', title: 'Helsekøene', q: 'Hvordan skal ventetidene ned?',
+      brief: 'Helse var nest viktigst for velgerne i 2025. Alle vil ha kortere køer. Uenigheten handler om hvor mye av jobben private skal gjøre for offentlige penger.',
+      opts: ['Fase ut kommersielle aktører', 'Mer til offentlige sykehus, mindre innleie', 'Dagens blanding av offentlig og privat', 'Kjøpe mer kapasitet hos private', 'Fritt behandlingsvalg: pengene følger pasienten'],
+      pos: { R: 0.25, SV: 0.75, Ap: 1.5, Sp: 1.5, MDG: 1.5, KrF: 2.5, V: 3, H: 3.25, Frp: 3.75 } },
+    { id: 'strom', img: 'strom', title: 'Strømmen', q: 'Hvem skal styre norsk kraft?',
+      brief: 'Høye strømpriser har gjort kablene til utlandet til en av de bitreste stridene. Den ene siden vil ha nasjonal kontroll, den andre mener handel gir forsyningssikkerhet.',
+      opts: ['Kutte utenlandskablene og utfordre EØS', 'Ikke fornye de eldste kablene, makspris til folk', 'Fastpris til husholdningene og dagens kabler', 'Markedspris med målrettet støtte', 'Tettere kraftsamarbeid med EU og nye kabler'],
+      pos: { R: 0.25, Sp: 0.5, Frp: 0.75, SV: 1, KrF: 1.75, Ap: 2.25, H: 3, MDG: 3.25, V: 3.5 } },
+    { id: 'ulv', img: 'ulv', title: 'Ulven', q: 'Hvor mange ulver skal Norge ha?',
+      brief: 'Få saker splitter by og bygd like hardt. For noen handler det om beitedyr og trygghet, for andre om en truet art Norge har forpliktet seg til å ta vare på.',
+      opts: ['Ingen ynglende ulv i Norge', 'Lavere bestandsmål og mer felling', 'Dagens bestandsmål og ulvesone', 'Høyere bestandsmål', 'Full fredning'],
+      pos: { Sp: 0.25, Frp: 0.75, KrF: 1.25, H: 1.5, Ap: 1.75, R: 2.5, SV: 3, V: 3, MDG: 3.75 } }
+  ];
+
+  const dist = (c, id, p) => Math.abs(p - c.pos[id]);
+  // Hvor mange innrømmelser partiet trenger for å stemme for (0 = stemmer for alt nå)
+  const need = (c, id, p) => Math.max(0, Math.ceil(dist(c, id, p) - TOL - 1e-9));
+  const concCost = id => (P[id].seats >= 40 ? 3 : P[id].seats >= 20 ? 2 : 1);
+  function votes(c, me, p, conc) {
+    const yes = [];
+    PARTIES.forEach(pt => { if (pt.id === me || need(c, pt.id, p) <= (conc[pt.id] || 0)) yes.push(pt.id); });
+    const n = yes.reduce((a, id) => a + P[id].seats, 0);
+    return { yes, n, pass: n >= MAJ };
+  }
+  function spent(conc) { return Object.entries(conc).reduce((a, [id, k]) => a + k * concCost(id), 0); }
+  function score(c, me, p, conc) {
+    const v = votes(c, me, p, conc), d = dist(c, me, p);
+    const out = { pass: v.pass, n: v.n, yes: v.yes, d, base: 0, tight: 0, cross: 0, total: 0, spent: spent(conc) };
+    if (!v.pass) return out;
+    out.base = Math.max(10, Math.round(70 - 15 * d));
+    out.tight = v.n <= 89 ? 20 : v.n <= 99 ? 10 : 0;
+    const blocs = new Set(v.yes.map(id => P[id].bloc));
+    out.cross = blocs.size === 2 ? 10 : 0;
+    out.total = out.base + out.tight + out.cross;
+    return out;
+  }
+  // Valget: seire teller, og velgerne ser hvor langt fra programmet du la deg.
+  function election(me, results, capLeft) {
+    const wins = results.filter(r => r.pass).length;
+    const loyal = results.reduce((a, r) => a + (r.pass ? Math.max(0, 4 - r.d) : 0), 0);
+    const factor = 0.72 + 0.05 * wins + 0.012 * loyal;
+    const before = P[me].seats, after = Math.max(1, Math.round(before * factor));
+    const points = results.reduce((a, r) => a + r.total, 0), bonus = capLeft * 5;
+    const sum = points + bonus;
+    const title = sum >= 560 ? 'Statsministermateriale' : sum >= 440 ? 'Flertallsbygger' : sum >= 320 ? 'Hestehandler' : sum >= 180 ? 'Bakbenker' : 'Varamann';
+    return { wins, before, after, points, bonus, sum, title };
+  }
+  return { MAJ, TOTAL, CAPITAL, MAXCONC, PARTIES, P, CASES, dist, need, concCost, votes, spent, score, election };
+})();
+
+/* ---------- Spill ---------- */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const KEY = 'regjeringen2.v1';
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+    set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* lagring er valgfritt */ } },
+    clear() { try { localStorage.removeItem(KEY); } catch (e) { /* ok */ } }
+  };
+  const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  const N = R2.CASES.length;
+  let S = null;            // { me, cap, startDay, results:[], lastDay }
+  let pick = null;         // valgt parti på startskjermen
+  let prop = null, conc = {};
+
+  const views = ['v-start', 'v-case', 'v-result', 'v-end'];
+  function show(id) { views.forEach(v => { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+  const caseAt = k => R2.CASES[(((S.startDay + k) % N) + N) % N];
+  const total = () => S.results.reduce((a, r) => a + r.total, 0);
+
+  /* Salen: 169 seter i sju buer, fordelt på partiene fra venstre mot høyre */
+  const SEATS = (() => {
+    const cx = 170, cy = 178, radii = [62, 78, 94, 110, 126, 142, 158], sumR = radii.reduce((a, b) => a + b, 0);
+    let counts = radii.map(r => Math.round(R2.TOTAL * r / sumR));
+    counts[counts.length - 1] += R2.TOTAL - counts.reduce((a, b) => a + b, 0);
+    const pts = [];
+    radii.forEach((r, i) => { for (let j = 0; j < counts[i]; j++) { const t = Math.PI - (j + 0.5) / counts[i] * Math.PI; pts.push({ x: cx + r * Math.cos(t), y: cy - r * Math.sin(t), t, r }); } });
+    pts.sort((a, b) => b.t - a.t || a.r - b.r);
+    let k = 0;
+    R2.PARTIES.forEach(p => { for (let j = 0; j < p.seats; j++) pts[k++].party = p.id; });
+    return pts;
+  })();
+  function drawHemi(svg) {
+    svg.innerHTML = SEATS.map(s => `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="4.6" fill="${R2.P[s.party].color}" stroke="${R2.P[s.party].color}" stroke-width="1.2" fill-opacity=".1" stroke-opacity=".45" data-p="${s.party}"/>`).join('');
+  }
+  function lightHemi(svg, yes, stagger) {
+    const set = new Set(yes);
+    svg.querySelectorAll('circle').forEach((c, i) => {
+      const on = set.has(c.dataset.p);
+      const apply = () => { c.setAttribute('fill-opacity', on ? '1' : '.1'); c.setAttribute('stroke-opacity', on ? '1' : '.45'); };
+      if (stagger) setTimeout(apply, 250 + i * 9); else apply();
+    });
+  }
+
+  /* Start */
+  function buildStart() {
+    $('parties').innerHTML = R2.PARTIES.map(p => `<button class="pbtn" style="--pc:${p.color}" data-id="${p.id}" aria-pressed="false"><b>${p.name}</b><span class="seats">${p.seats} mandater</span><span class="diff">${p.diff}</span></button>`).join('');
+    $('parties').addEventListener('click', e => {
+      const b = e.target.closest('.pbtn'); if (!b) return;
+      pick = b.dataset.id;
+      $('parties').querySelectorAll('.pbtn').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      $('go').disabled = false; $('go').textContent = `Led ${R2.P[pick].name} →`;
+    });
+    $('go').addEventListener('click', () => {
+      S = { me: pick, cap: R2.CAPITAL, startDay: today(), results: [], lastDay: null };
+      store.set(S); openCase();
+    });
+  }
+
+  /* Sak */
+  function header(suffix) {
+    const p = R2.P[S.me];
+    $('me' + suffix).innerHTML = `<i style="--pc:${p.color}"></i><span>${p.name} · ${p.seats}</span>`;
+    $('cap-n' + suffix).textContent = S.cap;
+    if (suffix) $('tot' + suffix).textContent = total();
+  }
+  function openCase() {
+    const k = S.results.length, c = caseAt(k);
+    prop = null; conc = {};
+    header('');
+    $('banner').style.backgroundImage = `url(assets/regjeringen2/${c.img}.webp)`;
+    $('c-tag').textContent = `Sak ${k + 1} av ${N}`;
+    $('c-title').textContent = c.title; $('c-q').textContent = c.q; $('c-brief').textContent = c.brief;
+    const own = Math.round(c.pos[S.me]);
+    $('opts').innerHTML = c.opts.map((o, i) => `<button class="opt" role="radio" aria-checked="false" data-i="${i}"><span class="n">${i + 1}</span><span>${o}${i === own ? `<span class="own">Nærmest programmet til ${R2.P[S.me].short}</span>` : ''}</span></button>`).join('');
+    drawHemi($('hemi'));
+    renderCase(); show('v-case');
+  }
+  function renderCase() {
+    const c = caseAt(S.results.length), left = S.cap - R2.spent(conc);
+    $('cap-n').textContent = left;
+    $('cap-pips').innerHTML = Array.from({ length: R2.CAPITAL }, (_, i) => `<i class="${i < left ? '' : 'off'}"></i>`).join('');
+    $('opts').querySelectorAll('.opt').forEach(b => b.setAttribute('aria-checked', String(Number(b.dataset.i) === prop)));
+    if (prop === null) {
+      $('for-n').textContent = '0'; $('cnt').textContent = '0'; $('barfill').style.width = '0'; $('verdict').textContent = ''; $('verdict').className = 'verdict';
+      lightHemi($('hemi'), []);
+      $('plist').innerHTML = `<p class="note" style="margin:0">Velg et forslag for å se hvem som stemmer for.</p>`;
+      $('send').disabled = true; $('send').textContent = 'Velg et forslag'; return;
+    }
+    const v = R2.votes(c, S.me, prop, conc);
+    $('for-n').textContent = v.n; $('cnt').textContent = v.n; $('barfill').style.width = (v.n / R2.TOTAL * 100) + '%';
+    $('verdict').textContent = v.pass ? 'Flertall' : `Mangler ${R2.MAJ - v.n}`; $('verdict').className = 'verdict ' + (v.pass ? 'ok' : 'no');
+    lightHemi($('hemi'), v.yes);
+    $('plist').innerHTML = R2.PARTIES.map(p => {
+      const yes = v.yes.includes(p.id), given = conc[p.id] || 0, nd = R2.need(c, p.id, prop), cost = R2.concCost(p.id);
+      let why, act = '';
+      if (p.id === S.me) why = 'Ditt parti';
+      else if (yes) why = given ? `Stemmer for etter ${given === 1 ? 'en innrømmelse' : 'to innrømmelser'}` : 'Stemmer for';
+      else if (nd > R2.MAXCONC) why = 'Stemmer mot. For langt unna til å forhandle';
+      else why = `Stemmer mot. ${nd - given === 1 ? 'Ett steg' : 'To steg'} unna`;
+      if (p.id !== S.me) {
+        if (given) act += `<button class="mini undo" data-undo="${p.id}" aria-label="Trekk innrømmelse til ${p.name}">Angre</button>`;
+        if (!yes && nd <= R2.MAXCONC) act += `<button class="mini" data-give="${p.id}" ${left < cost ? 'disabled' : ''} aria-label="Gi ${p.name} en innrømmelse for ${cost} kapital">Innrøm −${cost}</button>`;
+      }
+      return `<div class="prow ${yes ? 'yes' : ''}" style="--pc:${p.color}"><i></i><div class="nm">${p.name}<span>${p.seats}</span><span class="why">${why}</span></div><div class="act">${act}</div></div>`;
+    }).join('');
+    $('send').disabled = false; $('send').textContent = 'Send til votering →';
+    $('send-hint').textContent = v.pass ? `Flertall med ${v.n} mandater. Hvert ubrukte kapitalpoeng er verdt 5 poeng ved valget.` : 'Forslaget har ikke flertall. Sender du det nå, faller det.';
+  }
+  function bindCase() {
+    $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; prop = Number(b.dataset.i); conc = {}; renderCase(); });
+    $('plist').addEventListener('click', e => {
+      const g = e.target.closest('[data-give]'), u = e.target.closest('[data-undo]');
+      if (g && !g.disabled) { const id = g.dataset.give; conc[id] = Math.min(R2.MAXCONC, (conc[id] || 0) + 1); renderCase(); }
+      if (u) { const id = u.dataset.undo; conc[id] = (conc[id] || 0) - 1; if (conc[id] <= 0) delete conc[id]; renderCase(); }
+    });
+    $('send').addEventListener('click', () => {
+      if (prop === null) return;
+      const k = S.results.length, c = caseAt(k), r = R2.score(c, S.me, prop, conc);
+      // Innrømmelser til partier som likevel stemte mot, er bortkastet, men brukt
+      S.cap -= r.spent;
+      S.results.push({ id: c.id, prop, pass: r.pass, n: r.n, yes: r.yes, d: r.d, base: r.base, tight: r.tight, cross: r.cross, total: r.total, spent: r.spent });
+      S.lastDay = today(); store.set(S); openResult(true);
+    });
+  }
+
+  /* Resultat */
+  function shareText(k) {
+    const r = S.results[k], c = R2.CASES.find(x => x.id === r.id);
+    return `Regjeringen 2 · sak ${k + 1}/${N}: ${c.title}\n${r.pass ? '🟩 Vedtatt' : '🟥 Falt'} ${r.n}–${R2.TOTAL - r.n} · ${r.total} poeng som ${R2.P[S.me].short}\nkristianhilberg.tech/regjeringen2`;
+  }
+  function copy(text, toast) {
+    const done = () => { $(toast).hidden = false; setTimeout(() => { $(toast).hidden = true; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
+  }
+  function openResult(animate) {
+    const k = S.results.length - 1, r = S.results[k], c = R2.CASES.find(x => x.id === r.id);
+    header('2');
+    $('r-tag').textContent = `Sak ${k + 1} av ${N} · ${c.title}`;
+    $('r-stamp').textContent = r.pass ? 'Vedtatt' : 'Falt'; $('r-stamp').className = 'stamp ' + (r.pass ? 'ok' : 'no');
+    $('r-tally').textContent = `${r.n} for · ${R2.TOTAL - r.n} mot · «${c.opts[r.prop]}»`;
+    drawHemi($('hemi2')); lightHemi($('hemi2'), r.yes, animate);
+    const names = ids => ids.map(id => R2.P[id].short).join(', ');
+    const no = R2.PARTIES.map(p => p.id).filter(id => !r.yes.includes(id));
+    $('r-who').textContent = `For: ${names(r.yes)}.${no.length ? ` Mot: ${names(no)}.` : ''}`;
+    const steps = r.d < 0.5 ? 'midt i programmet ditt' : r.d < 1.5 ? 'ett steg fra programmet ditt' : r.d < 2.5 ? 'to steg fra programmet ditt' : 'langt fra programmet ditt';
+    $('r-score').innerHTML = r.pass
+      ? `<div><span>Gjennomslag<small>Vedtaket ligger ${steps}</small></span><span>${r.base}</span></div>
+         <div><span>Knapt flertall<small>${r.tight ? 'Du brukte ikke flere stemmer enn du trengte' : 'Over 99 mandater gir ingen bonus'}</small></span><span>${r.tight}</span></div>
+         <div><span>Blokkbryter<small>${r.cross ? 'Flertall på tvers av blokkene' : 'Bare én blokk stemte for'}</small></span><span>${r.cross}</span></div>
+         <div class="sum"><span>Saken</span><span>${r.total}</span></div>`
+      : `<div><span>Ingen flertall<small>Forslaget fikk ${r.n} av 85 nødvendige mandater</small></span><span>0</span></div>
+         ${r.spent ? `<div><span>Kapital brukt uten resultat</span><span>−${r.spent}</span></div>` : ''}
+         <div class="sum"><span>Saken</span><span>0</span></div>`;
+    const done = S.results.length >= N;
+    $('next').textContent = done ? 'Til valgnatta →' : 'Neste sak →';
+    $('r-note').textContent = done ? 'Perioden er over. Nå avgjør velgerne.' : 'En ny sak åpner hver dag. Vil du ikke vente, kan du ta neste med en gang.';
+    show('v-result');
+  }
+  function bindResult() {
+    $('next').addEventListener('click', () => { if (S.results.length >= N) openEnd(); else openCase(); });
+    $('share').addEventListener('click', () => copy(shareText(S.results.length - 1), 'toast'));
+  }
+
+  /* Valg */
+  function openEnd() {
+    const e = R2.election(S.me, S.results, S.cap), p = R2.P[S.me], d = e.after - e.before;
+    $('e-title').textContent = e.title;
+    $('e-party').textContent = p.name;
+    $('e-a').textContent = e.before + ' →'; $('e-b').textContent = e.after;
+    $('e-d').textContent = d === 0 ? 'uendret' : (d > 0 ? '+' : '−') + Math.abs(d) + ' mandater'; $('e-d').style.color = d >= 0 ? 'var(--ja)' : 'var(--coral)';
+    $('e-text').textContent = `Du fikk flertall i ${e.wins} av ${N} saker. ${d > 0 ? 'Velgerne belønner gjennomslaget.' : d < 0 ? 'Velgerne så for lite igjen for stemmen sin.' : 'Velgerne ble der de var.'}`;
+    $('e-hist').innerHTML = S.results.map((r, i) => { const c = R2.CASES.find(x => x.id === r.id); return `<div><span>${r.pass ? '🟩' : '🟥'}</span><span>${c.title}</span><span class="p">${r.total}</span></div>`; }).join('');
+    $('e-score').innerHTML = `<div><span>Sakene</span><span>${e.points}</span></div><div><span>Ubrukt kapital<small>${S.cap} × 5</small></span><span>${e.bonus}</span></div><div class="sum"><span>Totalt</span><span>${e.sum}</span></div>`;
+    S.ended = true; store.set(S); show('v-end');
+  }
+  function bindEnd() {
+    $('again').addEventListener('click', () => { store.clear(); S = null; pick = null; $('go').disabled = true; $('go').textContent = 'Velg et parti'; $('parties').querySelectorAll('.pbtn').forEach(x => x.setAttribute('aria-pressed', 'false')); show('v-start'); });
+    $('share2').addEventListener('click', () => {
+      const e = R2.election(S.me, S.results, S.cap);
+      copy(`Regjeringen 2 · ${R2.P[S.me].name}\n${S.results.map(r => r.pass ? '🟩' : '🟥').join('')} · ${e.sum} poeng · ${e.title}\n${e.before} → ${e.after} mandater\nkristianhilberg.tech/regjeringen2`, 'toast2');
+    });
+  }
+
+  buildStart(); bindCase(); bindResult(); bindEnd();
+  const saved = store.get();
+  if (saved && saved.me && R2.P[saved.me] && Array.isArray(saved.results)) {
+    S = saved;
+    if (S.ended || S.results.length >= N) openEnd();
+    else if (S.results.length && S.lastDay === today()) openResult(false);
+    else openCase();
+  }
+})();
+</script>
+</body>
+</html>
