@@ -122,9 +122,9 @@ function render(snap){
   for(const [group,rows] of UNIT){const g=document.createElement('div');g.className='kpis';
     for(const [label,tag,name,unit,dec,spt] of rows){
       if(name==='*dew'){const td=dew(val('360.005-RT50'),val('360.005-RF50'));if(isFinite(td))g.append(card(fmt(td)+' °C',label,tag));continue}
-      if(name==='*face'){const sig=val('360.005-KA41AB_Pos');if(isFinite(sig)){const op=Math.max(0,Math.min(100,sig));g.append(card(op>=99.5?'Åpent':op<=0.5?'Stengt':fmt(op,0)+' % åpent',label,tag))}continue}
+      if(name==='*face'){const sig=val('360.005-KA41AB_Pos');if(isFinite(sig)){const op=Math.max(0,Math.min(100,sig));g.append(card(fmt(op,0)+' % åpent',label,tag))}continue}
       const p=byName(name);if(!p)continue;found++;const sp=spt?val(spt):NaN;
-      if(DAMP[tag]){const sig=num(p.value),op=Math.max(0,Math.min(100,DAMP[tag]>0?sig:100-sig));g.append(card(!isFinite(sig)?'–':op>=99.5?'Åpent':op<=0.5?'Stengt':fmt(op,0)+' % åpent',label,tag+' · signal '+fmt(sig,0)+' %',p.path));continue}
+      if(DAMP[tag]){const sig=num(p.value),op=Math.max(0,Math.min(100,DAMP[tag]>0?sig:100-sig));g.append(card(!isFinite(sig)?'–':fmt(op,0)+' % åpent',label,tag+' · signal '+fmt(sig,0)+' %',p.path));continue}
       g.append(card(fmt(num(p.value),dec)+' '+unit,label,tag+(isFinite(sp)?' · settpunkt '+fmt(sp,1):''),p.path))}
     if(g.children.length){const h=document.createElement('h3');h.textContent=group;u.append(h,g)}}
   $('unitnote').textContent=found?'Spjeldene vises som åpning, regnet fra styresignalet. Bypass: 0 % signal = full bypass, 100 % = stengt (står i Bracloud). Vekslerspjeldet sitter i samme plan og går motsatt vei. Omluft: 0 % = åpent (opplyst av Bravida). Inntak og avkast åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. Varmeventilen vises som styresignal.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» under.');

@@ -27,7 +27,8 @@ const binary=new Set(['JP40_Cmd','QD40','QD50','QD51','RY40']);
 const inverted=new Set(['KA42','KA41AB']);
 const dampers=new Set(['KA40','KA50','KA41AB','KA42']);
 function opening(tag){const v=readings[tag];if(v==null)return null;const p=Math.min(100,Math.max(0,v));return inverted.has(tag)?100-p:p}
-function openText(tag){const o=opening(tag);return o==null?'—':o>=99.5?'åpent':o<=0.5?'stengt':Math.round(o)+' % åpent'}
+const pct=o=>o==null?'—':Math.round(o)+' % åpent';
+function openText(tag){return pct(opening(tag))}
 let readings=Object.fromEntries(keys.map(k=>[k,null]));readings.YR_T=readings.YR_RH=null;
 function shown(key,digits,unit){
  const v=readings[key];
@@ -39,11 +40,12 @@ const groups={
  extract:{name:'Avtrekk',color:'#f2bc69',rows:[['Avtrekkstemperatur','RT50',1,'°C'],['Settpunkt','RT50_SP',1,'°C'],['Relativ fuktighet','RF50',0,'%'],['Karbondioksid','CO250',0,'ppm'],['Karbonmonoksid','CO50',1,'ppm'],['Avtrekksvifte','JV50',0,'Hz'],['Filtervakt MF501','QD50',0,'']]},
  exhaust:{name:'Avkast',color:'#ddb465',rows:[['Avkastspjeld','KA50',0,'%']]},
  heat:{name:'Vannkrets',color:'#d8b8fc',rows:[['Returtemperatur','RT55',1,'°C'],['Ventilpådrag','SB40',0,'%'],['Pumpens startsignal','JP40_Cmd',0,''],['Driftsindikering · ikke i bruk','JP40_Ri'],['Feilsignal · ikke i bruk','JP40_SumAlm'],['Varmebatteri','LV40']]},
- bypass:{name:'Bypass og omluft',color:'#8edbb3',rows:[['Bypass-spjeld','KA41AB',0,'%'],['Vekslerspjeld','KA41AB_FACE'],['Omluftspjeld','KA42',0,'%'],['Differansetrykkvakt LX01','QD51',0,'']]}
+ bypass:{name:'Bypass',color:'#67c6eb',rows:[['Bypass-spjeld','KA41AB',0,'%'],['Vekslerspjeld','KA41AB_FACE'],['Differansetrykkvakt LX01','QD51',0,'']]},
+ recirc:{name:'Omluft',color:'#8edbb3',rows:[['Omluftspjeld','KA42',0,'%']]}
 };
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function reading(row){return row.length<3?'':shown(row[1],row[2],row[3]).trim();}
-function rowHTML(row){if(row[1]==='KA41AB_FACE'){const o=opening('KA41AB'),f=o==null?null:100-o;return '<div class="metric"><span>'+row[0]+'<small>KA41AB · samme signal, motsatt vei</small></span><b>'+(f==null?'—':f>=99.5?'åpent':f<=0.5?'stengt':Math.round(f)+' % åpent')+'</b></div>'}const d=dampers.has(row[1]);return '<div class="metric"><span>'+row[0]+'<small>'+(d?row[1]+' · signal '+shown(row[1],0,'%'):(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt'))+'</small></span><b>'+safe(d?openText(row[1]):reading(row))+'</b></div>';}
+function rowHTML(row){if(row[1]==='KA41AB_FACE'){const o=opening('KA41AB'),f=o==null?null:100-o;return '<div class="metric"><span>'+row[0]+'<small>KA41AB · samme signal, motsatt vei</small></span><b>'+pct(f)+'</b></div>'}const d=dampers.has(row[1]);return '<div class="metric"><span>'+row[0]+'<small>'+(d?row[1]+' · signal '+shown(row[1],0,'%'):(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt'))+'</small></span><b>'+safe(d?openText(row[1]):reading(row))+'</b></div>';}
 function refresh(){draw();details();}
 function draw(){
  scene.replaceChildren();
@@ -87,9 +89,8 @@ function draw(){
      const N=7,step=(FL-180)/N,hw=step*.47,t=Math.PI*((open==null?50:open)/100)/2,a=hw*Math.cos(t),b=hw*Math.sin(t);
      for(let i=0;i<N;i++){const c=90+step*(i+.5);panel([P(c-a,off-b,z0+25),P(c+a,off+b,z0+25),P(c+a,off+b,z1-25),P(c-a,off-b,z1-25)],color,color,2.2)}
    }
-   const txt=o=>o==null?'—':o>=99.5?'åpent':o<=0.5?'stengt':Math.round(o)+' % åpent';
    const box=[P(70,off,140),P(FL-70,off,140),P(FL-70,off,2040),P(70,off,2040)].map(p=>project(p)),lx=(Math.min(...box.map(q=>q[0]))+Math.max(...box.map(q=>q[0])))/2,ly=Math.min(...box.map(q=>q[1]));
-   for(const [i,t] of [[0,'KA41AB · bypass '+txt(byp)],[1,'vekslerspjeld '+txt(byp==null?null:100-byp)]])el('text',{x:lx,y:ly-24+15*i,'text-anchor':'middle',fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},t);
+   for(const [i,t] of [[0,'KA41AB · vekslerspjeld '+pct(byp==null?null:100-byp)]])el('text',{x:lx,y:ly-10+15*i,'text-anchor':'middle',fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},t);
  }
  if(!faceFront)faceDampers();
  faces.sort((a,b)=>depth(b)-depth(a)).forEach(([points,fill])=>el('polygon',{points:points.map(p=>project(p).slice(0,2).join(',')).join(' '),fill,stroke:'#8abcb0'}));
@@ -137,14 +138,14 @@ function draw(){
    for(let i=1;i<points.length;i++)line(points[i-1],points[i],color,w);
  }
  route([[900,530,280],[1080,200,280],[2490,200,280],[2820,420,280],[3110,1630,280]],'#2581a0',4);
- route([[3350,570,740],[3350,1740,740]],'#8edbb3',4);
+ route([[3480,570,1090],[3480,1740,1090]],'#8edbb3',4);
  function panel(points,fill,edge,w=1.5){
    el('polygon',{points:points.map(p=>project(p).slice(0,2).join(',')).join(' '),fill,stroke:edge,'stroke-width':w});
  }
- function damper(tag,x,y,z,horizontal,color,k=1){
+ function damper(tag,x,y,z,horizontal,color,k=1,d=840){
    // Local u follows the duct and v spans the aperture.
    const pt=(u,v,d)=>horizontal?[x+v,y+u,z+d]:[x+u,y+v,z+d];
-   const a=-280*k,b=280*k,d=840;
+   const a=-280*k,b=280*k;
    const op=opening(tag);
    const angle=Math.PI*((op==null?50:op)/100)/2;
    const u=75*k*Math.sin(angle),vspan=68*k*Math.cos(angle);
@@ -159,11 +160,11 @@ function draw(){
    const [cx,cy]=project(pt(0,0,-60));
    el('rect',{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:'#35484a',stroke:'white'});
    el('text',{x:cx,y:cy+3,'text-anchor':'middle',fill:'white','font-size':9,style:'stroke:none'},'M');
-   el('text',{x:cx+12,y:cy-8,fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},tag+' · '+openText(tag));
+   el('text',{x:cx+12,y:cy-8,fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},tag==='KA42'?tag:tag+' · '+openText(tag));
  }
  damper('KA40',140,570,300,false,'#67c6eb');
  damper('KA50',140,1560,300,false,'#ddb465');
- damper('KA42',3350,1130,320,true,'#8edbb3',1.3);
+ damper('KA42',3480,1130,140,true,'#8edbb3',1.2,1900);
  const ret='#b77926',flow='#ae482c';
  route([[5070,1520,300],[5070,1200,-200],[5070,-260,-200]],ret,3);
  route([[5300,-260,-200],[5300,1200,-200],[5140,1520,300]],flow,3);
@@ -185,7 +186,7 @@ function draw(){
  const spots=[
  ['exhaust',[40,1770,520],-44,-22,'A2 · Avkast'],['intake',[360,540,650],-58,42,'T1 · '+shown('RT90',1,'°C')],
  ['supply',[6200,1560,850],0,-28,'T2 · '+shown('RT40',1,'°C')],['extract',[6200,550,850],0,38,'A1 · '+shown('RT50',1,'°C')],
- ['heat',[5300,20,-200],0,38,'SB40 · '+shown('SB40',0,'%')],['bypass',[3350,1130,320],-35,45,'Omluft / bypass']];
+ ['heat',[5300,20,-200],0,38,'SB40 · '+shown('SB40',0,'%')],['bypass',[FT[0]+fe[0]*FL/2+fn[0]*70,FT[1]+fe[1]*FL/2+fn[1]*70,390],-95,32,'Bypass · '+openText('KA41AB')],['recirc',[3480,1130,140],6,50,'Omluft · '+openText('KA42')]];
  for(const [key,pos,dx,dy,title] of spots){
    const [ax,ay]=project(pos),x=ax+dx,y=ay+dy,w=title.length*7.7+20,c=groups[key].color;
    el('line',{x1:ax,y1:ay,x2:x,y2:y,stroke:c});el('circle',{cx:ax,cy:ay,r:3,fill:c});
