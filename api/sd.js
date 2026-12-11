@@ -85,7 +85,7 @@ async function saveCreds(c) { await blobPut(EBO_BLOB, seal(c)); state.creds = c;
 function variants() {
   const c = state.creds;
   if (c.ok) return [c.ok];
-  const names = !c.domain || c.fmt === 'user' ? [c.user] : c.fmt === 'backslash' ? [c.domain + '\\' + c.user] : [c.domain + '/' + c.user];
+  const names = !c.domain || c.fmt === 'user' ? [c.user] : c.fmt === 'backslash' ? [c.domain + '\\' + c.user] : c.fmt === 'all' ? [c.user, c.domain + '/' + c.user, c.domain + '\\' + c.user, c.user + '@' + c.domain] : [c.domain + '/' + c.user];
   const out = [];
   for (const name of names) { out.push({ name, enc: 'utf8' }); if (!/^[\x00-\x7f]*$/.test(name + c.pass)) out.push({ name, enc: 'latin1' }); }
   return out;
@@ -211,7 +211,8 @@ async function ews(op, inner, { manual = false } = {}) {
   if (!state.creds) throw new Error('SD-innloggingen er ikke lagt inn ennå.');
   if (!manual && state.creds.blocked) throw new AuthError('Innloggingen til SD-anlegget ble avvist sist. Siden prøver ikke igjen av seg selv. Bruk «Bytt SD-innlogging» for å prøve på nytt.');
   let r;
-  for (const v of variants()) {
+  const variants0 = variants();
+  for (const v of variants0) {
     if (!state.digest) {
       r = await post(op, inner, {});
       if (r.status !== 401) return done(r, op);
@@ -233,10 +234,12 @@ async function ews(op, inner, { manual = false } = {}) {
     if (!state.digest) break;
   }
   state.authFailedAt = Date.now();
+  const ch = state.digest || {};
+  state.lastTry = 'Prøvd: ' + variants0.map((v) => v.name + ' (' + v.enc + ')').join(', ') + '. Serveren ba om: Digest' + (ch.algorithm ? ' ' + ch.algorithm : ' uten oppgitt algoritme (MD5)') + ', qop=' + (ch.qop || '-');
   state.digest = null;
   delete state.creds.ok; state.creds.blocked = Date.now();
   await saveCreds(state.creds).catch(() => {});
-  throw new AuthError('Innloggingen til SD-anlegget ble avvist (feil brukernavn/passord, eller brukeren har ikke EWS-tilgang).');
+  throw new AuthError('Innloggingen til SD-anlegget ble avvist (feil brukernavn/passord, eller brukeren har ikke EWS-tilgang). ' + state.lastTry);
 }
 function done(r, op) {
   if (r.status >= 400 || /<(?:\w+:)?Fault\b/.test(r.text)) {
@@ -444,7 +447,7 @@ module.exports = async (req, res) => {
       if (me !== admin()) return send(403, { error: 'Bare administrator kan legge inn SD-innloggingen' });
       const b = req.body && typeof req.body === 'object' ? req.body : {};
       const old = await loadCreds(true);
-      const c = { user: String(b.user || '').trim() || (old && old.user) || '', pass: String(b.pass || '') || (old && old.pass) || '', domain: String(b.domain || '').trim(), fmt: ['slash', 'user', 'backslash'].includes(b.fmt) ? b.fmt : 'slash' };
+      const c = { user: String(b.user || '').trim() || (old && old.user) || '', pass: String(b.pass || '') || (old && old.pass) || '', domain: String(b.domain || '').trim(), fmt: ['slash', 'user', 'backslash', 'all'].includes(b.fmt) ? b.fmt : 'slash' };
       if (!c.user || !c.pass) return send(400, { error: 'Brukernavn og passord må fylles ut' });
       await saveCreds(c);
       state.authFailedAt = 0; state.points = null; state.last = null;
@@ -459,4 +462,4 @@ module.exports = async (req, res) => {
     return send(e instanceof AuthError ? 502 : 500, { error: e.message, raw: e.raw });
   }
 };
-module.exports._test = { parseContainers, parseChallenge, state, ews };
+module.exports._test = { parseContainers, parseChallenge, state, ews, authHeader };
