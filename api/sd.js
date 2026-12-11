@@ -421,6 +421,73 @@ async function readValues(points, opt) {
   return { errs, raw, read };
 }
 
+// ---------- vær: varsel for Røa fra Meteorologisk institutt (samme data som Yr) ----------
+// Reglene til MET: kontaktinformasjon i User-Agent, ikke spør oftere enn Expires sier, bruk If-Modified-Since, maks 4 desimaler.
+const MET_URL = process.env.MET_URL || 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.947&lon=10.644&altitude=148';
+const MET_UA = 'kristianhilberg.tech/covent-live kristian@kristianhilberg.tech';
+const YR_LINK = 'https://www.yr.no/nb/v%C3%A6rvarsel/daglig-tabell/1-2261695/Norge/Oslo/Oslo/R%C3%B8a';
+const WX_BLOB = 'sd/weather.json';
+let wxInflight = null;
+function wxSlim(j) {
+  const pr = j.properties || {}, ts = pr.timeseries || [];
+  return { updated: pr.meta && pr.meta.updated_at, series: ts.slice(0, 90).map((e) => {
+    const d = e.data || {}, i = (d.instant || {}).details || {}, n1 = d.next_1_hours, n6 = d.next_6_hours, n = n1 || n6 || {};
+    return { t: e.time, T: i.air_temperature, rh: i.relative_humidity, w: i.wind_speed, p: n.details ? n.details.precipitation_amount : null, h: n1 ? 1 : n6 ? 6 : 0, s: n.summary ? n.summary.symbol_code : '' };
+  }) };
+}
+const WX_WORDS = [[/heavysnow/, 'kraftig snø'], [/lightsnow/, 'lett snø'], [/snow/, 'snø'], [/heavysleet/, 'kraftig sludd'], [/lightsleet/, 'lett sludd'], [/sleet/, 'sludd'], [/heavyrain/, 'kraftig regn'], [/lightrain/, 'lett regn'], [/rain/, 'regn'], [/fog/, 'tåke'], [/partlycloudy/, 'delvis skyet'], [/cloudy/, 'skyet'], [/fair/, 'lettskyet'], [/clearsky/, 'klarvær']];
+const wxWord = (s) => { const m = WX_WORDS.find(([re]) => re.test(s || '')); return m ? m[1] + (/showers/.test(s) ? 'byger' : '') : ''; };
+const wxWhen = (t) => { const d = new Date(t), f = (o) => new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', ...o }).format(d); return f({ weekday: 'long' }) + ' kl. ' + f({ hour: '2-digit' }).replace(/\D/g, '').padStart(2, '0'); };
+const wxDew = (T, rh) => { if (!(rh > 0)) return null; const g = Math.log(rh / 100) + 17.62 * T / (243.12 + T); return Math.round(2431.2 * g / (17.62 - g)) / 10; };
+const wxNum = (v) => (Math.round(v * 10) / 10).toLocaleString('nb-NO');
+// Lager oppsummeringen sidene viser: nå, laveste/høyeste de neste 48 timene, snø og regn, og korte meldinger om endringer.
+function wxSummary(w, nowMs = Date.now()) {
+  const all = (w.body.series || []).filter((e) => typeof e.T === 'number');
+  let i0 = 0; all.forEach((e, i) => { if (Date.parse(e.t) <= nowMs) i0 = i; });
+  const now = all[i0], win = all.slice(i0).filter((e) => Date.parse(e.t) <= nowMs + 48 * 3600e3);
+  if (!now) throw new Error('Værvarselet fra MET er tomt');
+  const min = win.reduce((a, e) => (e.T < a.T ? e : a), now), max = win.reduce((a, e) => (e.T > a.T ? e : a), now);
+  const isSnow = (e) => /snow|sleet/.test(e.s), wet = win.filter((e) => e.p > 0);
+  const snow = wet.filter(isSnow), rain = wet.filter((e) => !isSnow(e) && /rain/.test(e.s));
+  const sum = (l) => Math.round(l.reduce((a, e) => a + e.p, 0) * 10) / 10;
+  const notes = [];
+  if (min.T <= now.T - 4 || (now.T >= 0 && min.T < 0) || min.T <= -4) notes.push({ level: 'warn', text: (min.T <= now.T - 4 ? 'Kaldere' : min.T <= -4 ? 'Kaldt' : 'Frost') + ': ned til ' + wxNum(min.T) + ' °C ' + (min === now ? 'nå' : wxWhen(min.t)) + '.' });
+  if (max.T >= now.T + 5 || (now.T < 0 && max.T > 1)) notes.push({ level: 'info', text: 'Mildere: opp til ' + wxNum(max.T) + ' °C ' + wxWhen(max.t) + '.' });
+  if (sum(snow) >= 1) notes.push({ level: 'warn', text: 'Snø eller sludd: ca. ' + wxNum(sum(snow)) + ' mm nedbør, fra ' + (Date.parse(snow[0].t) <= nowMs ? 'nå' : wxWhen(snow[0].t)) + '.' });
+  if (sum(rain) >= 5) notes.push({ level: 'info', text: 'Regn: ca. ' + wxNum(sum(rain)) + ' mm, fra ' + (Date.parse(rain[0].t) <= nowMs ? 'nå' : wxWhen(rain[0].t)) + '.' });
+  const pt = (e) => ({ t: e.t, T: e.T });
+  return {
+    place: 'Røa', updated: w.body.updated, fetched: w.fetched, link: YR_LINK, credit: 'Meteorologisk institutt (MET Norway)',
+    now: { t: now.t, T: now.T, rh: now.rh, wind: now.w, dew: wxDew(now.T, now.rh), text: wxWord(now.s) },
+    min: pt(min), max: pt(max), snow: sum(snow), rain: sum(rain), notes,
+    hours: win.filter((e, i) => i % 3 === 0).slice(0, 9).map((e) => ({ t: e.t, T: e.T, text: wxWord(e.s) })),
+  };
+}
+async function wxFetch(old) {
+  const headers = { 'User-Agent': MET_UA, Accept: 'application/json' };
+  if (old && old.lastModified) headers['If-Modified-Since'] = old.lastModified;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(MET_URL, { headers, signal: ctl.signal });
+    const expires = Math.max(Date.parse(r.headers.get('expires') || '') || 0, Date.now() + 10 * 60000); // aldri oftere enn hvert 10. minutt
+    if (r.status === 304 && old) state.wx = { ...old, expires };
+    else if (r.ok) state.wx = { body: wxSlim(await r.json()), lastModified: r.headers.get('last-modified') || '', expires, fetched: Date.now() };
+    else throw new Error('MET svarte ' + r.status);
+    await blobPut(WX_BLOB, state.wx).catch(() => {});
+    return wxSummary(state.wx);
+  } catch (e) {
+    if (old && old.body) { state.wx = { ...old, expires: Date.now() + 5 * 60000 }; return { ...wxSummary(old), stale: true }; } // vis forrige varsel, prøv igjen om fem minutter
+    throw new Error('Får ikke hentet været: ' + (e.name === 'AbortError' ? 'tidsavbrudd mot MET' : e.message));
+  } finally { clearTimeout(timer); }
+}
+async function weather() {
+  if (state.wx === undefined) state.wx = (await blobGet(WX_BLOB).catch(() => null)) || null;
+  const w = state.wx;
+  if (w && w.body && Date.now() < w.expires) return wxSummary(w);
+  if (!wxInflight) wxInflight = wxFetch(w).finally(() => { wxInflight = null; });
+  return wxInflight;
+}
+
 const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA || 'lokal').slice(0, 7);
 // Flere sider kan spørre samtidig (oversikt, aggregat, modell). De deler én lesing mot anlegget.
 let inflight = null;
@@ -559,6 +626,7 @@ module.exports = async (req, res) => {
     await loadCreds();
     if (!state.creds) return send(409, { error: 'SD-innloggingen er ikke lagt inn ennå.', needSd: true });
     if (op === 'test') { if (state.creds.blocked) return send(409, { error: 'Innloggingen ble avvist sist. Bruk «Bytt SD-innlogging» for å prøve med annen skrivemåte.' }); return send(200, { steps: await diagnose() }); }
+    if (op === 'weather') { try { return send(200, await weather()); } catch (e) { return send(502, { error: e.message }); } }
     if (op === 'data') return send(200, await snapshot({ rediscover: req.query.rediscover === '1', fast: req.query.fast === '1' }));
     return send(404, { error: 'Ukjent operasjon' });
   } catch (e) {

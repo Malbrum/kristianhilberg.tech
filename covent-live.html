@@ -25,6 +25,10 @@ button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:
 .kpi{background:#fbfcfa;border:1px solid #dfe5e2;border-radius:6px;padding:8px 10px;min-width:0}
 .kpi b{display:block;font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{display:block;font-size:12.5px;color:#50676a}
 .wait{margin:0;grid-column:1/-1}
+#wx.warn{border-color:#d97a00;border-left:6px solid #d97a00}
+.wxnote{margin:0 0 8px;padding:9px 12px;border-radius:6px;background:#fff3e0;border:1px solid #e8a23d;color:#5a3600;font-weight:600}
+.wxnote.info{background:#eef5f3;border-color:#b5c2be;color:#20363a;font-weight:500}.wxnote.ok{background:none;border:0;padding:0;color:#50676a;font-weight:400}
+.wxstrip{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px}.wxstrip div{flex:0 0 auto;min-width:66px;text-align:center;border:1px solid #dfe5e2;border-radius:6px;padding:5px 6px;background:#fbfcfa;font-size:12.5px;color:#50676a}.wxstrip b{display:block;font-size:15px;color:#20363a}
 .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .room{display:block;text-decoration:none;color:inherit;background:#fbfcfa;border:1px solid #dfe5e2;border-left:5px solid var(--c,#8a9794);border-radius:6px;padding:8px 12px;min-width:0}
 .room:hover{background:#eef5f3;border-color:#b5c2be}
@@ -72,6 +76,8 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 
 <div id="dash" hidden>
 <div class="views"><a href="/covent-aggregat"><b>Aggregatet →</b><span>Dreibar skisse med vifter, spjeld og temperaturer, live.</span></a><a href="/covent"><b>Rom og luftveier →</b><span>3D-modell av U1 og U2 med romfølerne RM601–RM605, live.</span></a></div>
+<section class="card" id="wx" hidden><h2>Vær på Røa <a id="wxlink" target="_blank" rel="noopener">Se varselet på Yr →</a></h2>
+<div id="wxnotes"></div><div class="kpis" id="wxnow"></div><div class="wxstrip" id="wxhours"></div><p class="muted" id="wxcredit" style="margin-bottom:0"></p></section>
 <section class="card"><h2>Aggregat <a href="/covent-aggregat">Åpne aggregatet →</a></h2><div id="unit"><p class="muted wait">Leser verdier fra anlegget. Det tar vanligvis noen sekunder.</p></div><p class="muted" id="unitnote" style="margin-bottom:0"></p></section>
 <section class="card"><h2>Romfølere <a href="/covent">Åpne modellen →</a></h2><div class="rooms" id="rooms"><p class="muted wait">Leser romfølerne …</p></div>
 <p class="muted" style="margin-bottom:0">Duggpunkt og vanninnhold (g vann per kg luft) er regnet ut fra temperatur og RF. Luft kondenserer på alt som er kaldere enn duggpunktet. Fargen følger vanninnholdet, som i modellen. Trykk på en føler for å se hvor den står.</p></section>
@@ -125,6 +131,7 @@ function render(snap){
   const rb=$('rooms');rb.replaceChildren();
   for(const [tag,place] of ROOMS){const tv=val('560.001-'+tag+'_Tmp'),rv=val('560.001-'+tag+'_RH'),d=document.createElement('a');d.className='room';d.href='/covent?rom='+tag;d.title='Vis '+tag+' i modellen';d.style.setProperty('--c',col(gkg(tv,rv)));
     const n=document.createElement('span');n.className='name';n.textContent=tag+' · '+place;const b=document.createElement('b');b.textContent=fmt(tv)+' °C';const line=t=>{const e=document.createElement('span');e.textContent=t;return e};d.append(n,b,line(fmt(rv,0)+' % RF'),line('Duggpunkt '+fmt(dew(tv,rv))+' °C'),line(fmt(gkg(tv,rv))+' g/kg'));rb.append(d)}
+  if(lastWx)renderWx(lastWx);
   list();
 }
 function list(){
@@ -142,8 +149,21 @@ async function load(extra){
   catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}if(e.status===502){stop()}err(e.message+(e.raw?'\n\n'+e.raw:''))}
   finally{busy=false;stamp()}
 }
-function stop(){clearInterval(timer)}
-function start(){stop();load();timer=setInterval(()=>{if(!document.hidden)load();else stamp()},60000)}
+// Vær: varsel for Røa fra Meteorologisk institutt (samme som Yr), hentet via serveren
+let lastWx=null,wxTimer;
+const wxWhen=t=>new Date(t).toLocaleString('nb-NO',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+function renderWx(x){lastWx=x;show('wx',true);$('wxlink').href=x.link;
+  $('wx').classList.toggle('warn',x.notes.some(n=>n.level==='warn'));
+  const nb=$('wxnotes');nb.replaceChildren();
+  for(const n of (x.notes.length?x.notes:[{level:'ok',text:'Ingen større værendringer meldt de neste 48 timene.'}])){const p=document.createElement('p');p.className='wxnote '+(n.level==='warn'?'':n.level);p.textContent=(n.level==='warn'?'Meldt: ':'')+n.text;nb.append(p)}
+  const g=$('wxnow');g.replaceChildren(card(fmt(x.now.T)+' °C','Ute nå',x.now.text||''),card(fmt(x.now.rh,0)+' % RF','Luftfuktighet ute',x.now.dew==null?'':'duggpunkt '+fmt(x.now.dew)+' °C'));
+  const rt=val('360.005-RT90');if(isFinite(rt))g.append(card(fmt(rt)+' °C','Inntak RT90','målt i friskluftskanalen'));
+  g.append(card(fmt(x.min.T)+' °C','Laveste neste 48 t',wxWhen(x.min.t)),card(fmt(x.max.T)+' °C','Høyeste neste 48 t',wxWhen(x.max.t)));
+  const h=$('wxhours');h.replaceChildren();for(const e of x.hours){const d=document.createElement('div'),b=document.createElement('b');b.textContent=fmt(e.T,0)+'°';d.append(new Date(e.t).toLocaleString('nb-NO',{weekday:'short',hour:'2-digit'}).replace('.',''),b,e.text||'');h.append(d)}
+  $('wxcredit').textContent='Værdata fra '+x.credit+', samme varsel som Yr viser for Røa. Hentet kl. '+clock(x.fetched)+(x.stale?'. Får ikke kontakt med MET nå, viser forrige varsel.':'.')}
+async function loadWx(){try{renderWx(await api('weather'))}catch(e){if(e.status===401)return;show('wx',true);const p=document.createElement('p');p.className='wxnote ok';p.textContent=e.message;$('wxnotes').replaceChildren(p)}}
+function stop(){clearInterval(timer);clearInterval(wxTimer)}
+function start(){stop();load();loadWx();wxTimer=setInterval(()=>{if(!document.hidden)loadWx()},600000);timer=setInterval(()=>{if(!document.hidden)load();else stamp()},60000)}
 setInterval(stamp,15000);
 let isAdmin=false;
 function view(v){show('setup',v==='setup');show('login',v==='login');show('dash',v==='dash');show('sdsetup',v==='sd');show('sdnav',v==='dash'||v==='sd');show('refresh',v==='dash');show('logout',v==='dash'||v==='sd');if(v==='sd'){show('sdadmin',isAdmin);show('sdwait',!isAdmin)}show('conn',isAdmin)}

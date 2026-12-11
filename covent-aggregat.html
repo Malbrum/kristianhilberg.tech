@@ -5,6 +5,7 @@
 @media(max-width:600px){#sdnav{padding:6px 8px;gap:4px}#sdnav a{flex:1 1 0;text-align:center;padding:10px 4px;font-size:14px;white-space:nowrap}}
 #mode.live{color:#94e4cd}#mode.old{color:#f3bd6e}
 #gate{border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;background:#1b2e31}#gate a{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:6px;background:#cfefe5;color:#15332c;text-decoration:none;font-weight:600}
+#wxnote{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid #f3bd6e;background:#3a2c12;color:#ffdca3;font-weight:600}
 [hidden]{display:none!important}
 .toolbar>div{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:800px){.stage svg{width:820px;max-width:none;touch-action:auto;cursor:default}.swipe{display:block}header{flex-wrap:wrap}#readings{grid-template-columns:1fr!important}.metric span{min-width:0}}
@@ -12,13 +13,14 @@
 </head><body><nav id="sdnav" aria-label="Sider"><a href="/covent-live">Oversikt</a><a href="/covent-aggregat" aria-current="page">Aggregat</a><a href="/covent">Rom og luftveier</a></nav>
 <main><header><strong>RØABADET / TEKNISK DRIFT</strong><span id="mode">Henter verdier …</span></header><div class="titlebar"><div><div class="eyebrow">COVENT 360.005 · Parkeringsanlegg</div><h1>Driftsblikk</h1></div></div>
 <div id="gate" hidden><p id="gatetext"></p><a href="/covent-live?til=/covent-aggregat">Logg inn</a></div>
+<p id="wxnote" hidden></p>
 <div class="layout"><section class="stage"><div class="toolbar"><span class="eyebrow">Aggregat · 3D</span><div><button id="left" aria-label="Drei mot venstre">↺</button><button id="right" aria-label="Drei mot høyre">↻</button><button id="front">Front</button><button id="reset">Skråvisning</button></div></div><div class="scroller"><svg id="scene" viewBox="-15 28 1040 475" aria-label="Dreibart aggregat med valgbare målepunkter"></svg></div><p class="swipe">Sveip sideveis for å se hele aggregatet. Knappene over dreier det.</p></section><aside><div class="eyebrow">Valgt målepunkt</div><h2 id="groupTitle">Tilluft</h2><div id="readings"></div></aside></div><nav class="choices" id="choices" aria-label="Velg målepunkt"></nav><p class="note"></p><footer><span>360.005 / KUN LESING</span><span>Røa Bad · U1 / U2</span></footer></main><script>
 const scene=document.getElementById('scene'),ns='http://www.w3.org/2000/svg';
 let yaw=.3,pitch=.2,drag=null,selected='supply',moved=false;
 // Nøkkel i visningen -> punktnavn i SD-anlegget (slik de heter i Bracloud).
 const SOURCE={RT90:'360.005-RT90',RT40:'360.005-RT40',RT40_SP:'RT40_SptCalc',RT50:'360.005-RT50',RT50_SP:'RT50_SptCalc',RF50:'360.005-RF50',CO250:'360.005-CO250',CO50:'360.005-CO50',RY40:'360.005-RY40',JV40:'360.005-JV40_Pos',JV50:'360.005-JV50_Pos',RT55:'360.005-RT55',SB40:'360.005-SB40_Pos',KA40:'360.005-KA40_Pos',KA50:'360.005-KA50_Pos',KA41AB:'360.005-KA41AB_Pos',KA42:'360.005-KA42_Pos',JP40_Cmd:'360.005-JP40_Cmd',QD40:'360.005-QD40',QD50:'360.005-QD50',QD51:'360.005-QD51'};
 const keys=Object.keys(SOURCE);
-const outputTags={KA40:'KA40_Pos',KA50:'KA50_Pos',KA41AB:'KA41AB_Pos',KA42:'KA42_Pos',SB40:'SB40_Pos',JV40:'JV40_Pos',JV50:'JV50_Pos'};
+const outputTags={KA40:'KA40_Pos',KA50:'KA50_Pos',KA41AB:'KA41AB_Pos',KA42:'KA42_Pos',SB40:'SB40_Pos',JV40:'JV40_Pos',JV50:'JV50_Pos',YR_T:'varsel fra MET/Yr, Røa',YR_RH:'varsel fra MET/Yr, Røa'};
 const binary=new Set(['JP40_Cmd','QD40','QD50','QD51','RY40']);
 // Spjeldretning slik Bracloud selv tegner bladene (bilde 11.12.2026 kl. 15.32): KA40 og KA50 åpner med økende signal.
 // Omluft KA42 (også opplyst av Bravida) og bypass KA41AB (beskrivelsen i Bracloud: «0%=full bypass») stenger med økende signal.
@@ -26,13 +28,13 @@ const inverted=new Set(['KA42','KA41AB']);
 const dampers=new Set(['KA40','KA50','KA41AB','KA42']);
 function opening(tag){const v=readings[tag];if(v==null)return null;const p=Math.min(100,Math.max(0,v));return inverted.has(tag)?100-p:p}
 function openText(tag){const o=opening(tag);return o==null?'—':o>=99.5?'åpent':o<=0.5?'stengt':Math.round(o)+' % åpent'}
-let readings=Object.fromEntries(keys.map(k=>[k,null]));
+let readings=Object.fromEntries(keys.map(k=>[k,null]));readings.YR_T=readings.YR_RH=null;
 function shown(key,digits,unit){
  const v=readings[key];
  return v==null?'—':typeof v==='string'?v:v.toLocaleString('nb-NO',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' '+unit;
 }
 const groups={
- intake:{name:'Inntak',color:'#5cc8fa',rows:[['Inntakstemperatur','RT90',1,'°C'],['Inntaksspjeld','KA40',0,'%'],['Filtervakt MF401','QD40',0,'']]},
+ intake:{name:'Inntak',color:'#5cc8fa',rows:[['Inntakstemperatur · i kanalen','RT90',1,'°C'],['Ute nå','YR_T',1,'°C'],['Luftfuktighet ute','YR_RH',0,'%'],['Inntaksspjeld','KA40',0,'%'],['Filtervakt MF401','QD40',0,'']]},
  supply:{name:'Tilluft',color:'#ff9984',rows:[['Tilluftstemperatur','RT40',1,'°C'],['Settpunkt','RT40_SP',1,'°C'],['Tilluftsvifte','JV40',0,'Hz'],['Røykføler','RY40',0,'']]},
  extract:{name:'Avtrekk',color:'#f2bc69',rows:[['Avtrekkstemperatur','RT50',1,'°C'],['Settpunkt','RT50_SP',1,'°C'],['Relativ fuktighet','RF50',0,'%'],['Karbondioksid','CO250',0,'ppm'],['Karbonmonoksid','CO50',1,'ppm'],['Avtrekksvifte','JV50',0,'Hz'],['Filtervakt MF501','QD50',0,'']]},
  exhaust:{name:'Avkast',color:'#ddb465',rows:[['Avkastspjeld','KA50',0,'%']]},
@@ -208,7 +210,7 @@ document.querySelector('#front').onclick=()=>{yaw=0;pitch=0;draw()};
 document.querySelector('#reset').onclick=()=>{yaw=.3;pitch=.2;draw()};
 document.querySelector('#left').onclick=()=>{yaw-=.3;draw()};
 document.querySelector('#right').onclick=()=>{yaw+=.3;draw()};
-const NOTE='Spjeldene vises som åpning, regnet fra styresignalet. Bypass KA41AB: 0 % = full bypass, 100 % = stengt (står i Bracloud). Vekslerspjeldet sitter i samme plan og går motsatt vei. Omluft KA42: 0 % = åpent (opplyst av Bravida). Inntak KA40 og avkast KA50 åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. — betyr at avlesning mangler.';
+const NOTE='Spjeldene vises som åpning, regnet fra styresignalet. Bypass KA41AB: 0 % = full bypass, 100 % = stengt (står i Bracloud). Vekslerspjeldet sitter i samme plan og går motsatt vei. Omluft KA42: 0 % = åpent (opplyst av Bravida). Inntak KA40 og avkast KA50 åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. Været ute er varselet fra Meteorologisk institutt (MET Norway). — betyr at avlesning mangler.';
 document.querySelector('.note').textContent=NOTE;
 refresh();
 const sc=document.querySelector('.scroller');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
@@ -236,5 +238,9 @@ async function load(){
 }
 async function tick(){const r=await load();clearTimeout(timer);if(r!==false)timer=setTimeout(()=>{if(document.hidden)timer=setTimeout(tick,5000);else tick()},r==='snart'?4000:60000)}
 tick();
+// Været ute: varsel for Røa fra Meteorologisk institutt (samme som Yr). Meldte endringer vises øverst.
+async function weather(){try{const r=await fetch('/api/sd?op=weather',{credentials:'same-origin'});if(!r.ok)return;const x=await r.json();readings.YR_T=x.now.T;readings.YR_RH=x.now.rh;
+ const w=x.notes.filter(n=>n.level==='warn').map(n=>n.text).join(' '),el=document.getElementById('wxnote');el.textContent=w?'Meldt vær på Røa (Yr): '+w:'';el.hidden=!w;refresh()}catch(e){}}
+weather();setInterval(()=>{if(!document.hidden)weather()},600000);
 </script>
 </body></html>

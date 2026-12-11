@@ -79,3 +79,6 @@ Three pages share one menu (Oversikt · Aggregat · Rom og luftveier) and one re
 - The simulation and result panels on `/covent` are hidden for now. `/covent?sim=1` shows them (the front-page card links there).
 - Clicking the unit (or its label) in the 3D model opens `/covent-aggregat`; room cards on the overview open `/covent?rom=RM60x`.
 - The API returns `build` (commit). Open tabs reload themselves when it changes.
+- Weather: `/api/sd?op=weather` fetches the MET Norway locationforecast for Røa (same data as Yr) server-side with an identifying User-Agent, caches it until `Expires` (memory + Blob `sd/weather.json`) and returns now / min / max / snow plus short notes about forecast changes. Shown on the overview, at the fresh-air intake in the model and on the aggregate page.
+- Aggregate page: bypass and exchanger dampers (KA41AB) are drawn in one plane on the exchanger face and move inversely; fans are discs across the airflow whose spin period follows the frequency.
+- Model: the "Auto-rotering" button spins the model slowly, one turn per floor (U1, U2, both), until the user touches the model.
