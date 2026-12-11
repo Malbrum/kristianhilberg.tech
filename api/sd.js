@@ -88,6 +88,7 @@ function variants() {
   const names = !c.domain || c.fmt === 'user' ? [c.user] : c.fmt === 'backslash' ? [c.domain + '\\' + c.user] : c.fmt === 'all' ? [c.user, c.domain + '/' + c.user, c.domain + '\\' + c.user, c.user + '@' + c.domain] : [c.domain + '/' + c.user];
   const out = [];
   for (const name of names) { out.push({ name, enc: 'utf8' }); if (!/^[\x00-\x7f]*$/.test(name + c.pass)) out.push({ name, enc: 'latin1' }); }
+  if (c.fmt === 'all') out.splice(1, 0, { name: names[0], enc: 'utf8', alg: 'sha256' });
   return out;
 }
 const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(String(pw), salt, 64, (e, k) => (e ? no(e) : ok(k))));
@@ -127,7 +128,7 @@ function parseChallenge(h) {
 }
 function authHeader(v) {
   const d = state.digest, enc = v.enc;
-  const alg = /sha-256/i.test(d.algorithm || '') ? 'sha256' : 'md5';
+  const alg = v.alg || (/sha-256/i.test(d.algorithm || '') ? 'sha256' : 'md5');
   const md5 = (b) => crypto.createHash(alg).update(b).digest('hex');
   const user = Buffer.from(v.name, enc);
   const ha1 = md5(Buffer.concat([user, Buffer.from(':' + d.realm + ':', 'latin1'), Buffer.from(state.creds.pass, enc)]));
@@ -140,7 +141,7 @@ function authHeader(v) {
   let h = `Digest username="${user.toString('latin1').replace(/(["\\])/g, '\\$1')}", realm="${d.realm}", nonce="${d.nonce}", uri="${PATH}", response="${response}"`;
   if (qop) h += `, qop=${qop}, nc=${nc}, cnonce="${cnonce}"`;
   if (d.opaque) h += `, opaque="${d.opaque}"`;
-  if (d.algorithm) h += `, algorithm=${d.algorithm}`;
+  if (v.alg === 'sha256') h += ', algorithm=SHA-256'; else if (d.algorithm) h += `, algorithm=${d.algorithm}`;
   return h;
 }
 // Bracloud sender ikke med mellomsertifikatet sitt. Nettlesere henter det selv fra adressen som står
@@ -235,7 +236,7 @@ async function ews(op, inner, { manual = false } = {}) {
   }
   state.authFailedAt = Date.now();
   const ch = state.digest || {};
-  state.lastTry = 'Prøvd: ' + variants0.map((v) => v.name + ' (' + v.enc + ')').join(', ') + '. Serveren ba om: Digest' + (ch.algorithm ? ' ' + ch.algorithm : ' uten oppgitt algoritme (MD5)') + ', qop=' + (ch.qop || '-');
+  state.lastTry = 'Prøvd: ' + variants0.map((v) => v.name + ' (' + v.enc + (v.alg ? ', ' + v.alg : '') + ')').join(', ') + '. Serveren ba om: Digest' + (ch.algorithm ? ' ' + ch.algorithm : ' uten oppgitt algoritme (MD5)') + ', qop=' + (ch.qop || '-');
   state.digest = null;
   delete state.creds.ok; state.creds.blocked = Date.now();
   await saveCreds(state.creds).catch(() => {});
