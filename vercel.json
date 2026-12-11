@@ -27,7 +27,7 @@
   ],
   "functions": {
     "api/sd.js": {
-      "maxDuration": 60
+      "maxDuration": 120
     }
   },
   "regions": [

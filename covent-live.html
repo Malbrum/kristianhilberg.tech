@@ -53,7 +53,7 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 <section class="card"><h2>Aggregat</h2><div class="kpis" id="unit"></div><p class="muted" id="unitnote"></p></section>
 <section class="card"><h2>Rom</h2><div class="scroll"><table id="rooms"><thead><tr><th>Føler</th><th>Sted</th><th>Temp</th><th>RF</th><th>Duggpunkt</th><th>Vann i luften</th></tr></thead><tbody></tbody></table></div>
 <p class="muted">Duggpunkt og vann i luften er regnet ut fra temperatur og RF. Luft med høyt duggpunkt kondenserer på alt som er kaldere enn det.</p></section>
-<section class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">Alle verdier <span class="muted" id="count"></span></h2><input id="filter" placeholder="Søk, f.eks. RT90" aria-label="Søk i verdier"></div>
+<section class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">Alle verdier <span class="muted" id="count"></span></h2><span class="muted" id="prog"></span><input id="filter" placeholder="Søk, f.eks. RT90" aria-label="Søk i verdier"></div>
 <div class="scroll" style="margin-top:10px"><table id="all"><tbody></tbody></table></div></section>
 <section class="card"><div class="bar"><h2 style="margin:0">Tilkobling</h2><button id="test">Test tilkobling</button><button id="rediscover">Let etter punkter på nytt</button><button id="sdchange" hidden>Bytt SD-innlogging</button></div><div id="testout" style="margin-top:10px"></div></section>
 </div>
@@ -84,7 +84,7 @@ function pick(tag,kind){
 }
 function render(snap){
   pts=snap.points||[];
-  $('stamp').textContent='Lest '+new Date(snap.at).toLocaleTimeString('nb-NO');
+  $('stamp').textContent='Lest '+new Date(snap.at).toLocaleTimeString('nb-NO')+(snap.ms?' ('+(snap.ms/1000).toFixed(1)+' s)':'');
   const u=$('unit');u.replaceChildren();let found=0;
   for(const [tag,label,unit] of UNIT){const p=pick(tag);if(!p)continue;found++;const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=fmt(num(p.value))+' '+(p.unit||unit);const s=document.createElement('span');s.textContent=label+' · '+tag;d.title=p.path;d.append(b,s);u.append(d)}
   const t=pick('RT50'),r=pick('RF50');
@@ -101,7 +101,7 @@ function list(){
   for(const p of rows.slice(0,600)){const tr=tb.insertRow();const a=tr.insertCell();a.className='p';a.textContent=p.path;const b=tr.insertCell();b.className='v';b.textContent=(p.value??'–')+' '+(p.unit||'')}
 }
 async function load(extra){
-  try{const s=await api('data'+(extra||''));err('');render(s);if(s.note&&s.note.log&&s.note.log.length&&!pts.length)err('Fant ingen verdier.\n'+s.note.log.join('\n'))}
+  try{const s=await api('data'+(extra||''));err('');render(s);$('prog').textContent=s.progress?'Leter etter punkter … '+s.progress.found+' funnet, '+s.progress.left+' mapper igjen':'';if(s.progress)setTimeout(()=>load(),1500);if(s.log&&!pts.length)err('Fant ingen verdier.\n'+s.log.join('\n'))}
   catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}if(e.status===502){stop()}err(e.message+(e.raw?'\n\n'+e.raw:''))}
 }
 function stop(){clearInterval(timer)}

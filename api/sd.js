@@ -17,14 +17,12 @@ const crypto = require('crypto');
 const BASE = (process.env.EBO_URL || 'https://bracloud1.bravida.no').replace(/\/+$/, '');
 const PATH = '/EcoStruxure/DataExchange';
 const NS = 'http://www.schneider-electric.com/common/dataexchange/2011/05';
-const HINT = /r[øo]a|360\.?0?05/i;          // mapper vi går inn i
-const PASS_THROUGH = /^(servers|no|kunder|avd\.? ?oslo|es\d*)$/i; // mapper på veien dit
 const SKIP = /^(system|bacnet interface)$/i; // store systemmapper uten måleverdier
-const MAX_CALLS = 400, MAX_DEPTH = 10, BATCH = 60, MAX_MS = 40000;
+const MAX_CALLS = 500, MAX_DEPTH = 10, BATCH = 60;
 const AUTH_PAUSE_MS = 15 * 60 * 1000;
 
 const state = globalThis.__sd || (globalThis.__sd = {
-  digest: null, cas: null, creds: undefined, credsAt: 0, points: null, pointsAt: 0, last: null, lastAt: 0,
+  cas: null, creds: undefined, credsAt: 0, pts: null, last: null, lastAt: 0,
   authFailedAt: 0, logins: new Map(),
 });
 
@@ -338,62 +336,98 @@ async function getRoot(opt) {
 }
 
 // ---------- finn punktene ----------
-async function discover(opt) {
-  let calls = 0;
-  const t0 = Date.now();
-  const points = [], seen = new Set(), log = [];
-  const root = await getRoot(opt); calls++;
-  let queue = [];
-  const take = (node, path, inside, depth) => {
-    for (const v of node.values) if (v.id && !seen.has(v.id)) { seen.add(v.id); points.push({ id: v.id, path: path + '/' + v.name, unit: v.unit, type: v.type, value: v.value }); }
-    for (const c of node.containers) {
-      const p = path + '/' + c.name;
-      const hit = inside || HINT.test(c.name);
-      if (!/^00\//.test(c.id) || (inside && SKIP.test(c.name))) continue;
-      if ((hit || PASS_THROUGH.test(c.name) || depth === 0) && depth < MAX_DEPTH && c.id && !seen.has(c.id)) { seen.add(c.id); queue.push({ id: c.id, path: p, inside: hit, depth: depth + 1 }); }
-    }
-  };
-  for (const n of root.list) { log.push('rot: ' + (n.name || n.id)); take(n, n.name ? '/' + n.name : '', HINT.test(n.name), 0); }
-  while (queue.length && calls < MAX_CALLS && Date.now() - t0 < MAX_MS) {
-    const wave = queue.splice(0, 4);
-    const res = await Promise.all(wave.map((q) => getContainers([q.id], opt).then((r) => ({ q, r }), (e) => ({ q, e }))));
-    calls += wave.length;
-    for (const { q, r, e } of res) {
-      if (e) { if (e instanceof AuthError) throw e; log.push('feil i ' + q.path + ': ' + e.message); continue; }
-      for (const n of r.list) take(n, q.path, q.inside, q.depth);
-    }
+// Oppslag i treet går via ES1 og ut til undersentralen over mobilnett, og er trege.
+// Derfor letes det i små runder, og det som er funnet lagres, slik at leting ikke må gjøres på nytt.
+const PTS_BLOB = 'sd/points.json';
+async function loadPts() {
+  if (!state.pts) state.pts = (await blobGet(PTS_BLOB)) || { points: [], queue: null, seen: [], log: [], done: false };
+  return state.pts;
+}
+// Hvilke mapper vi går inn i: hele ventilasjonsserveren, og IO-bussen på hovedserveren (romfølerne).
+function wanted(path) {
+  const parts = path.split('/').filter(Boolean); // f.eks. ES1, Servers, NO Røa Bad, IO Bus, XZ003
+  if (parts.length > MAX_DEPTH) return false;
+  if (parts.length < 2) return true;
+  if (!/^servers$/i.test(parts[1])) return false;
+  if (parts.length === 2) return true;
+  if (!/r[øo]a/i.test(parts[2])) return false;
+  if (parts.length === 3) return true;
+  if (SKIP.test(parts[3])) return false;
+  if (/360\.?0?05/.test(parts[2])) return true;
+  return /^io bus$/i.test(parts[3]);
+}
+function take(P, node, path) {
+  const have = new Set(P.points.map((x) => x.id));
+  for (const v of node.values) {
+    if (!v.id || have.has(v.id)) continue;
+    if (node.name && v.name.startsWith(node.name + '-')) continue; // egenskaper ved selve mappen/modulen, ikke måleverdier
+    P.points.push({ id: v.id, path: path + '/' + v.name, unit: v.unit === 'none' ? '' : v.unit, type: v.type });
   }
-  if (queue.length) log.push(`stoppet etter ${calls} oppslag, ${queue.length} mapper ikke lest`);
-  return { points, calls, log, rootXml: root.xml.slice(0, 3000) };
+  for (const c of node.containers) {
+    const cp = path + '/' + c.name;
+    if (!/^00\//.test(c.id) || P.seen.includes(c.id) || !wanted(cp)) continue;
+    if (P.seen.length >= MAX_CALLS) { if (!P.log.includes('For mange mapper, resten er hoppet over')) P.log.push('For mange mapper, resten er hoppet over'); continue; }
+    P.seen.push(c.id);
+    P.queue.push({ id: c.id, path: cp, prio: /360\.?0?05/.test(cp) ? 2 : 1, seq: P.seen.length });
+  }
+}
+async function discoverStep(budget, opt) {
+  const P = await loadPts();
+  if (P.done || state.stepping) return P;
+  state.stepping = true;
+  try {
+    const t0 = Date.now();
+    if (!P.queue) {
+      const root = await getRoot(opt);
+      P.points = []; P.queue = []; P.seen = []; P.log = [];
+      for (const n of root.list) take(P, n, n.name ? '/' + n.name : '');
+    }
+    while (P.queue.length && Date.now() - t0 < budget) {
+      P.queue.sort((x, y) => y.prio - x.prio || x.seq - y.seq); // ventilasjonsserveren først
+      const wave = P.queue.splice(0, SLOTS);
+      const res = await Promise.all(wave.map((q) => getContainers([q.id], opt).then((r) => ({ q, r }), (e) => ({ q, e }))));
+      const auth = res.find((x) => x.e instanceof AuthError);
+      if (auth) { P.queue.unshift(...wave); throw auth.e; }
+      for (const { q, r, e } of res) {
+        if (e) { P.log.push('Feil i ' + q.path + ': ' + e.message); continue; }
+        for (const n of r.list) take(P, n, q.path);
+      }
+    }
+    if (!P.queue.length) P.done = true;
+    P.at = Date.now();
+    await blobPut(PTS_BLOB, P).catch(() => {});
+  } finally { state.stepping = false; }
+  return P;
 }
 
 async function readValues(points, opt) {
   const out = new Map();
-  for (let i = 0; i < points.length; i += BATCH) {
-    const ids = points.slice(i, i + BATCH).map((p) => p.id);
+  const batches = [];
+  for (let i = 0; i < points.length; i += BATCH) batches.push(points.slice(i, i + BATCH).map((p) => p.id));
+  let raw = '';
+  await Promise.all(batches.map(async (ids) => {
     const xml = await ews('GetValues', `<ns:GetValuesRequest>${idList('GetValuesIds', ids)}</ns:GetValuesRequest>`, opt);
+    if (!raw) raw = xml.slice(0, 1500);
     for (const v of parseValues(xml)) out.set(v.id, { value: v.value, state: v.state });
-  }
+  }));
+  out.raw = raw;
   return out;
 }
 
 async function snapshot(opt = {}) {
   const now = Date.now();
-  if (!opt.fresh && state.last && now - state.lastAt < 30000) return state.last;
-  let pts = state.points, viaDiscover = false;
-  if (!pts || opt.rediscover || now - state.pointsAt > 6 * 3600 * 1000) {
-    const d = await discover(opt);
-    pts = d.points.map(({ id, path, unit, type }) => ({ id, path, unit, type }));
-    if (pts.length) { state.points = pts; state.pointsAt = now; }
-    viaDiscover = d;
-  }
-  let vals;
-  if (viaDiscover) vals = new Map(viaDiscover.points.map((p) => [p.id, { value: p.value, state: '' }]));
-  else vals = await readValues(pts, opt);
+  if (!opt.rediscover && state.last && !state.last.progress && now - state.lastAt < 30000) return state.last;
+  if (opt.rediscover) { state.pts = { points: [], queue: null, seen: [], log: [], done: false }; state.last = null; }
+  let P = await loadPts();
+  if (!P.done) P = await discoverStep(20000, opt);
+  const t1 = Date.now();
+  const vals = P.points.length ? await readValues(P.points, opt) : new Map();
   const snap = {
     at: new Date().toISOString(),
-    points: pts.map((p) => ({ path: p.path, unit: p.unit, type: p.type, value: (vals.get(p.id) || {}).value ?? null, state: (vals.get(p.id) || {}).state || '' })),
-    note: viaDiscover ? { calls: viaDiscover.calls, log: viaDiscover.log } : undefined,
+    points: P.points.map((p) => ({ path: p.path, unit: p.unit, type: p.type, value: (vals.get(p.id) || {}).value ?? null, state: (vals.get(p.id) || {}).state || '' })),
+    progress: P.done ? null : { found: P.points.length, left: P.queue ? P.queue.length : 0 },
+    ms: Date.now() - t1,
+    log: P.log && P.log.length ? P.log.slice(-8) : undefined,
   };
   state.last = snap; state.lastAt = now;
   return snap;
@@ -409,18 +443,21 @@ async function diagnose() {
   const opt = { manual: true };
   if (!(await step('Kontakt og innlogging', async () => {
     const xml = await ews('GetWebServiceInformation', '<ns:GetWebServiceInformationRequest/>', opt);
-    return { info: 'innlogget som ' + (state.creds.ok ? label(state.creds.ok) : '?'), raw: xml.replace(/\s+/g, ' ').slice(0, 2600) };
+    const sys = /<(?:\w+:)?Name>([^<]*)<\/(?:\w+:)?Name>/.exec(xml);
+    return { info: 'innlogget som ' + (state.creds.ok ? label(state.creds.ok) : '?') + (sys ? ' på ' + sys[1] : '') };
   }))) return steps;
-  let d;
+  let P;
   await step('Finn punktene', async () => {
-    d = await discover(opt);
-    state.points = d.points.map(({ id, path, unit, type }) => ({ id, path, unit, type })); state.pointsAt = Date.now(); state.last = null;
-    return { info: `${d.points.length} verdier funnet med ${d.calls} oppslag`, log: d.log, sample: d.points.slice(0, 25).map((p) => `${p.path} = ${p.value} ${p.unit}`), raw: d.points.length ? undefined : d.rootXml };
+    P = await discoverStep(20000, opt);
+    return { info: `${P.points.length} verdier funnet` + (P.done ? '' : `, leter fortsatt (${P.queue.length} mapper igjen)`), log: P.log.slice(-5) };
   });
-  if (d && d.points.length) await step('Les verdier', async () => {
-    const m = await readValues(state.points.slice(0, 5), opt);
-    return { info: [...m.values()].map((v) => v.value).join(' · ') };
+  if (P && P.points.length) await step('Les verdier', async () => {
+    const some = P.points.slice(0, 8);
+    const m = await readValues(some, opt);
+    const got = some.map((p) => p.path.split('/').pop() + ' = ' + ((m.get(p.id) || {}).value ?? '?'));
+    return { info: `${m.size} av ${some.length} lest`, sample: got, raw: m.size ? undefined : m.raw };
   });
+  state.last = null;
   return steps;
 }
 
@@ -483,7 +520,7 @@ module.exports = async (req, res) => {
       const c = { user: String(b.user || '').trim() || (old && old.user) || '', pass: String(b.pass || '') || (old && old.pass) || '', domain: String(b.domain || '').trim(), fmt: ['slash', 'user', 'backslash', 'all'].includes(b.fmt) ? b.fmt : 'slash' };
       if (!c.user || !c.pass) return send(400, { error: 'Brukernavn og passord må fylles ut' });
       await saveCreds(c);
-      state.authFailedAt = 0; state.points = null; state.last = null;
+      state.authFailedAt = 0; state.last = null;
       return send(200, { steps: await diagnose() });
     }
     await loadCreds();
