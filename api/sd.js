@@ -2,11 +2,15 @@
 // Kun lesing: koden sender bare GetWebServiceInformation, GetContainerItems og GetValues.
 // Innlogging til SD-anlegget ligger i miljøvariabler på serveren og sendes aldri til nettleseren.
 //
-// Miljøvariabler (settes i Vercel):
-//   EBO_USER          brukernavn til Bracloud
-//   EBO_PASS          passord til Bracloud
-//   SD_VIEW_PASSWORD  passordet de som skal se siden skriver inn
-//   EBO_URL           (valgfri) standard https://bracloud1.bravida.no
+// Innloggingen til SD-anlegget legges inn i skjemaet på siden av administrator,
+// krypteres med SD_SECRET og lagres i en privat Blob. Den sendes aldri tilbake til nettleseren.
+//
+// Miljøvariabler (satt i Vercel):
+//   SD_SECRET        krypteringsnøkkel
+//   SD_USERS         e-postadresser med tilgang
+//   SD_ADMIN         e-postadressen som får legge inn SD-innloggingen
+//   SD_SETUP_CODE    oppstartskode for første innlogging
+//   BLOB_READ_WRITE_TOKEN  kommer fra Blob-lageret
 
 const crypto = require('crypto');
 
@@ -20,7 +24,7 @@ const MAX_CALLS = 160, MAX_DEPTH = 9, BATCH = 60, MAX_MS = 40000;
 const AUTH_PAUSE_MS = 15 * 60 * 1000;
 
 const state = globalThis.__sd || (globalThis.__sd = {
-  digest: null, enc: null, points: null, pointsAt: 0, last: null, lastAt: 0,
+  digest: null, creds: undefined, credsAt: 0, points: null, pointsAt: 0, last: null, lastAt: 0,
   authFailedAt: 0, logins: new Map(),
 });
 
@@ -29,34 +33,66 @@ const esc = (s) => String(s).replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&g
 const unesc = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, '&');
 
 function configured() {
-  const need = ['EBO_USER', 'EBO_PASS', 'SD_VIEW_PASSWORD', 'SD_USERS'];
+  const need = ['SD_SECRET', 'SD_USERS', 'SD_SETUP_CODE'];
   if (!process.env.SD_LOCAL_STORE) need.push('BLOB_READ_WRITE_TOKEN');
   return need.filter((k) => !process.env[k]);
 }
 
 // ---------- brukere som får se siden ----------
 // SD_USERS: e-postadresser med tilgang, adskilt med komma.
-// Første gang setter brukeren sitt eget passord. Da kreves oppstartskoden (SD_VIEW_PASSWORD),
+// Første gang setter brukeren sitt eget passord. Da kreves oppstartskoden (SD_SETUP_CODE),
 // slik at ingen andre kan ta kontoen bare ved å kjenne e-postadressen.
-const USERS_BLOB = 'sd/users.json';
+const USERS_BLOB = 'sd/users.json', EBO_BLOB = 'sd/ebo.json';
 const allowed = () => String(process.env.SD_USERS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
 const normEmail = (e) => String(e || '').trim().toLowerCase();
-async function loadUsers() {
-  if (process.env.SD_LOCAL_STORE) { try { return JSON.parse(require('fs').readFileSync(process.env.SD_LOCAL_STORE, 'utf8')); } catch { return {}; } }
+async function blobGet(name) {
+  if (process.env.SD_LOCAL_STORE) { try { return JSON.parse(require('fs').readFileSync(process.env.SD_LOCAL_STORE + '.' + name.replace(/\W/g, '_'), 'utf8')); } catch { return null; } }
   const { get } = require('@vercel/blob');
-  const r = await get(USERS_BLOB, { access: 'private' });
-  if (!r || r.statusCode !== 200) return {};
-  try { return JSON.parse(await new Response(r.stream).text()); } catch { return {}; }
+  const r = await get(name, { access: 'private' });
+  if (!r || r.statusCode !== 200) return null;
+  try { return JSON.parse(await new Response(r.stream).text()); } catch { return null; }
 }
-async function saveUsers(u) {
-  const body = JSON.stringify(u);
-  if (process.env.SD_LOCAL_STORE) return require('fs').writeFileSync(process.env.SD_LOCAL_STORE, body);
+async function blobPut(name, obj) {
+  const body = JSON.stringify(obj);
+  if (process.env.SD_LOCAL_STORE) return require('fs').writeFileSync(process.env.SD_LOCAL_STORE + '.' + name.replace(/\W/g, '_'), body);
   const { put } = require('@vercel/blob');
-  await put(USERS_BLOB, body, { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
+  await put(name, body, { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
+}
+const loadUsers = async () => (await blobGet(USERS_BLOB)) || {};
+const saveUsers = (u) => blobPut(USERS_BLOB, u);
+
+// SD-innloggingen, kryptert med AES-256-GCM
+const encKey = () => crypto.createHash('sha256').update('enc|' + process.env.SD_SECRET).digest();
+function seal(obj) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', encKey(), iv);
+  const data = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
+  return { v: 1, iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') };
+}
+function unseal(b) {
+  const d = crypto.createDecipheriv('aes-256-gcm', encKey(), Buffer.from(b.iv, 'base64'));
+  d.setAuthTag(Buffer.from(b.tag, 'base64'));
+  return JSON.parse(Buffer.concat([d.update(Buffer.from(b.data, 'base64')), d.final()]).toString('utf8'));
+}
+async function loadCreds(force) {
+  if (!force && state.creds !== undefined && Date.now() - state.credsAt < 60000) return state.creds;
+  let c = null;
+  try { const b = await blobGet(EBO_BLOB); if (b) c = unseal(b); } catch { c = null; }
+  state.creds = c; state.credsAt = Date.now();
+  return c;
+}
+async function saveCreds(c) { await blobPut(EBO_BLOB, seal(c)); state.creds = c; state.credsAt = Date.now(); }
+// Brukernavn slik EWS vil ha det: «domene/bruker» når brukeren ikke ligger i standarddomenet.
+function variants() {
+  const c = state.creds;
+  if (c.ok) return [c.ok];
+  const names = c.domain ? [c.domain + '/' + c.user] : [c.user];
+  const out = [];
+  for (const name of names) { out.push({ name, enc: 'utf8' }); if (!/^[\x00-\x7f]*$/.test(name + c.pass)) out.push({ name, enc: 'latin1' }); }
+  return out;
 }
 const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(String(pw), salt, 64, (e, k) => (e ? no(e) : ok(k))));
 function key() {
-  return crypto.createHash('sha256').update('sd|' + process.env.SD_VIEW_PASSWORD + '|' + process.env.EBO_PASS).digest();
+  return crypto.createHash('sha256').update('sd|' + process.env.SD_SECRET).digest();
 }
 function sign(email, exp) {
   const body = Buffer.from(email).toString('base64url') + '.' + exp;
@@ -74,7 +110,7 @@ function authed(req) {
 }
 function sameCode(given) {
   const a = crypto.createHash('sha256').update(String(given || '')).digest();
-  const b = crypto.createHash('sha256').update(process.env.SD_VIEW_PASSWORD).digest();
+  const b = crypto.createHash('sha256').update(process.env.SD_SETUP_CODE).digest();
   return crypto.timingSafeEqual(a, b);
 }
 function cookie(res, email) {
@@ -88,10 +124,12 @@ function parseChallenge(h) {
   String(h || '').replace(/(\w+)=(?:"([^"]*)"|([^,\s]+))/g, (_, k, a, b) => { o[k.toLowerCase()] = a !== undefined ? a : b; });
   return /^digest/i.test(String(h || '')) && o.nonce ? o : null;
 }
-function authHeader(enc) {
-  const d = state.digest;
-  const user = Buffer.from(process.env.EBO_USER, enc);
-  const ha1 = md5(Buffer.concat([user, Buffer.from(':' + d.realm + ':', 'latin1'), Buffer.from(process.env.EBO_PASS, enc)]));
+function authHeader(v) {
+  const d = state.digest, enc = v.enc;
+  const alg = /sha-256/i.test(d.algorithm || '') ? 'sha256' : 'md5';
+  const md5 = (b) => crypto.createHash(alg).update(b).digest('hex');
+  const user = Buffer.from(v.name, enc);
+  const ha1 = md5(Buffer.concat([user, Buffer.from(':' + d.realm + ':', 'latin1'), Buffer.from(state.creds.pass, enc)]));
   const ha2 = md5('POST:' + PATH);
   d.nc = (d.nc || 0) + 1;
   const nc = d.nc.toString(16).padStart(8, '0');
@@ -118,10 +156,9 @@ async function ews(op, inner, { manual = false } = {}) {
   if (!manual && state.authFailedAt && Date.now() - state.authFailedAt < AUTH_PAUSE_MS) {
     throw new AuthError('Innloggingen til SD-anlegget ble avvist. Nye forsøk er satt på vent i 15 minutter for ikke å låse brukeren.');
   }
-  const ascii = /^[\x00-\x7f]*$/.test(process.env.EBO_USER + process.env.EBO_PASS);
-  const encs = state.enc ? [state.enc] : ascii ? ['utf8'] : ['utf8', 'latin1'];
+  if (!state.creds) throw new Error('SD-innloggingen er ikke lagt inn ennå.');
   let r;
-  for (const enc of encs) {
+  for (const v of variants()) {
     if (!state.digest) {
       r = await post(op, inner, {});
       if (r.status !== 401) return done(r, op);
@@ -129,8 +166,12 @@ async function ews(op, inner, { manual = false } = {}) {
       if (!state.digest) throw new Error('Serveren ba om en innloggingsmetode jeg ikke støtter: ' + (r.www || 'ukjent'));
     }
     for (let i = 0; i < 2; i++) {
-      r = await post(op, inner, { Authorization: authHeader(enc) });
-      if (r.status !== 401) { state.enc = enc; state.authFailedAt = 0; return done(r, op); }
+      r = await post(op, inner, { Authorization: authHeader(v) });
+      if (r.status !== 401) {
+        state.authFailedAt = 0;
+        if (!state.creds.ok) { state.creds.ok = v; saveCreds(state.creds).catch(() => {}); }
+        return done(r, op);
+      }
       const c = parseChallenge(r.www);
       if (c && /true/i.test(c.stale || '')) { state.digest = c; continue; } // utløpt nonce, ikke feil passord
       state.digest = c;
@@ -139,7 +180,8 @@ async function ews(op, inner, { manual = false } = {}) {
     if (!state.digest) break;
   }
   state.authFailedAt = Date.now();
-  state.enc = null; state.digest = null;
+  state.digest = null;
+  if (state.creds.ok) { delete state.creds.ok; saveCreds(state.creds).catch(() => {}); }
   throw new AuthError('Innloggingen til SD-anlegget ble avvist (feil brukernavn/passord, eller brukeren har ikke EWS-tilgang).');
 }
 function done(r, op) {
@@ -273,11 +315,11 @@ async function diagnose() {
     try { const r = await fn(); steps.push({ name, ok: true, ms: Date.now() - t, ...r }); return true; }
     catch (e) { steps.push({ name, ok: false, ms: Date.now() - t, error: e.message, raw: e.raw }); return !(e instanceof AuthError); }
   };
-  state.digest = null; state.enc = null;
+  state.digest = null;
   const opt = { manual: true };
   if (!(await step('Kontakt og innlogging', async () => {
     const xml = await ews('GetWebServiceInformation', '<ns:GetWebServiceInformationRequest/>', opt);
-    return { info: 'tegnsett ' + state.enc, raw: xml.replace(/\s+/g, ' ').slice(0, 900) };
+    return { info: 'innlogget som ' + (state.creds.ok ? state.creds.ok.name.replace(/[^/]+$/, '…') + ' (' + state.creds.ok.enc + ')' : '?'), raw: xml.replace(/\s+/g, ' ').slice(0, 900) };
   }))) return steps;
   let d;
   await step('Finn punktene', async () => {
@@ -300,7 +342,11 @@ module.exports = async (req, res) => {
   const op = (req.query && req.query.op) || 'data';
   const missing = configured();
 
-  if (op === 'status') return send(200, { configured: !missing.length, missing, user: missing.length ? null : authed(req) });
+  const admin = () => normEmail(process.env.SD_ADMIN || allowed()[0]);
+  if (op === 'status') {
+    const user = missing.length ? null : authed(req);
+    return send(200, { configured: !missing.length, missing, user, admin: !!user && user === admin(), sd: user ? !!(await loadCreds()) : undefined });
+  }
   if (missing.length) return send(503, { error: 'Ikke satt opp ennå. Mangler: ' + missing.join(', ') });
 
   if (op === 'login' || op === 'setup') {
@@ -336,9 +382,22 @@ module.exports = async (req, res) => {
     res.setHeader('Set-Cookie', 'sd=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict');
     return send(200, { ok: true });
   }
-  if (!authed(req)) return send(401, { error: 'Ikke innlogget' });
+  const me = authed(req);
+  if (!me) return send(401, { error: 'Ikke innlogget' });
 
   try {
+    if (op === 'sd-save') {
+      if (req.method !== 'POST') return send(405, { error: 'Bruk POST' });
+      if (me !== admin()) return send(403, { error: 'Bare administrator kan legge inn SD-innloggingen' });
+      const b = req.body && typeof req.body === 'object' ? req.body : {};
+      const c = { user: String(b.user || '').trim(), pass: String(b.pass || ''), domain: String(b.domain || '').trim() };
+      if (!c.user || !c.pass) return send(400, { error: 'Brukernavn og passord må fylles ut' });
+      await saveCreds(c);
+      state.authFailedAt = 0; state.points = null; state.last = null;
+      return send(200, { steps: await diagnose() });
+    }
+    await loadCreds();
+    if (!state.creds) return send(409, { error: 'SD-innloggingen er ikke lagt inn ennå.', needSd: true });
     if (op === 'test') return send(200, { steps: await diagnose() });
     if (op === 'data') return send(200, await snapshot({ rediscover: req.query.rediscover === '1' }));
     return send(404, { error: 'Ukjent operasjon' });

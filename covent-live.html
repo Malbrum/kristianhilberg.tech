@@ -41,13 +41,21 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 <p class="muted">Siden viser måleverdier fra ventilasjonsaggregatet i garasjen på Røa Bad. Den kan bare lese, ikke styre.</p>
 </section>
 
+<section class="card" id="sdsetup" hidden>
+<h2>Koble til SD-anlegget</h2>
+<div id="sdadmin" hidden><p>Skriv innloggingen du bruker i Bracloud. Den krypteres og lagres på serveren, og vises aldri igjen.</p>
+<form id="sdform" class="stack"><input id="sduser" placeholder="Brukernavn" autocomplete="off" required aria-label="Brukernavn"><input type="password" id="sdpass" placeholder="Passord" autocomplete="off" required aria-label="Passord"><input id="sddomain" placeholder="Domene" value="NO Røa Bad" autocomplete="off" aria-label="Domene"><button class="primary" id="sdbtn">Lagre og test</button></form></div>
+<p id="sdwait" hidden>SD-anlegget er ikke koblet til ennå. Administrator må logge inn og legge inn tilkoblingen.</p>
+<div id="sdout" style="margin-top:10px"></div>
+</section>
+
 <div id="dash" hidden>
 <section class="card"><h2>Aggregat</h2><div class="kpis" id="unit"></div><p class="muted" id="unitnote"></p></section>
 <section class="card"><h2>Rom</h2><div class="scroll"><table id="rooms"><thead><tr><th>Føler</th><th>Sted</th><th>Temp</th><th>RF</th><th>Duggpunkt</th><th>Vann i luften</th></tr></thead><tbody></tbody></table></div>
 <p class="muted">Duggpunkt og vann i luften er regnet ut fra temperatur og RF. Luft med høyt duggpunkt kondenserer på alt som er kaldere enn det.</p></section>
 <section class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">Alle verdier <span class="muted" id="count"></span></h2><input id="filter" placeholder="Søk, f.eks. RT90" aria-label="Søk i verdier"></div>
 <div class="scroll" style="margin-top:10px"><table id="all"><tbody></tbody></table></div></section>
-<section class="card"><div class="bar"><h2 style="margin:0">Tilkobling</h2><button id="test">Test tilkobling</button><button id="rediscover">Let etter punkter på nytt</button></div><div id="testout" style="margin-top:10px"></div></section>
+<section class="card"><div class="bar"><h2 style="margin:0">Tilkobling</h2><button id="test">Test tilkobling</button><button id="rediscover">Let etter punkter på nytt</button><button id="sdchange" hidden>Bytt SD-innlogging</button></div><div id="testout" style="margin-top:10px"></div></section>
 </div>
 </main>
 <script>
@@ -94,13 +102,14 @@ function list(){
 }
 async function load(extra){
   try{const s=await api('data'+(extra||''));err('');render(s);if(s.note&&s.note.log&&s.note.log.length&&!pts.length)err('Fant ingen verdier.\n'+s.note.log.join('\n'))}
-  catch(e){if(e.status===401){stop();view('login');return}err(e.message+(e.raw?'\n\n'+e.raw:''))}
+  catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}err(e.message+(e.raw?'\n\n'+e.raw:''))}
 }
 function stop(){clearInterval(timer)}
 function start(){stop();load();timer=setInterval(()=>{if(!document.hidden)load()},60000)}
-function view(v){show('setup',v==='setup');show('login',v==='login');show('dash',v==='dash');show('refresh',v==='dash');show('logout',v==='dash')}
+let isAdmin=false;
+function view(v){show('setup',v==='setup');show('login',v==='login');show('dash',v==='dash');show('sdsetup',v==='sd');show('refresh',v==='dash');show('logout',v==='dash'||v==='sd');if(v==='sd'){show('sdadmin',isAdmin);show('sdwait',!isAdmin)}show('sdchange',isAdmin)}
 async function init(){
-  try{const s=await api('status');if(!s.configured){$('missing').textContent=s.missing.join(', ');view('setup')}else if(s.user){view('dash');start()}else view('login')}
+  try{const s=await api('status');if(!s.configured){$('missing').textContent=s.missing.join(', ');view('setup')}else if(s.user){isAdmin=!!s.admin;if(s.sd){view('dash');start()}else view('sd')}else view('login')}
   catch(e){err('Får ikke kontakt med serveren: '+e.message)}
 }
 const post=(op,body)=>api(op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -108,15 +117,19 @@ $('loginform').onsubmit=async e=>{e.preventDefault();const email=$('em').value;
   try{let r;
     if($('first').hidden){r=await post('login',{email,password:$('pw').value});if(r.needsSetup){show('first',true);$('pw').hidden=true;$('np').required=$('code').required=true;err('');$('np').focus();return}}
     else r=await post('setup',{email,password:$('np').value,code:$('code').value});
-    for(const i of ['pw','np','code'])$(i).value='';show('first',false);$('pw').hidden=false;$('np').required=$('code').required=false;err('');view('dash');start()}
+    for(const i of ['pw','np','code'])$(i).value='';show('first',false);$('pw').hidden=false;$('np').required=$('code').required=false;err('');init()}
   catch(x){err(x.message)}};
 $('logout').onclick=async()=>{stop();await api('logout').catch(()=>{});view('login')};
 $('refresh').onclick=()=>load();
 $('rediscover').onclick=()=>load('&rediscover=1');
 $('filter').oninput=list;
+function steps(o,list){o.replaceChildren();for(const s of list){const d=document.createElement('div');const hd=document.createElement('p');const m=document.createElement('span');m.className=s.ok?'ok':'bad';m.textContent=s.ok?'OK':'FEIL';hd.append(m,' · '+s.name+' ('+s.ms+' ms)'+(s.info?' · '+s.info:'')+(s.error?' · '+s.error:''));d.append(hd);const extra=[...(s.log||[]),...(s.sample||[]),s.raw||''].filter(Boolean).join('\n');if(extra){const p=document.createElement('pre');p.textContent=extra;d.append(p)}o.append(d)}return list.length&&list.every(s=>s.ok)}
 $('test').onclick=async()=>{const o=$('testout');o.textContent='Tester …';$('test').disabled=true;
-  try{const r=await api('test');o.replaceChildren();for(const s of r.steps){const d=document.createElement('div');const h=document.createElement('p');const m=document.createElement('span');m.className=s.ok?'ok':'bad';m.textContent=s.ok?'OK':'FEIL';h.append(m,' · '+s.name+' ('+s.ms+' ms)'+(s.info?' · '+s.info:'')+(s.error?' · '+s.error:''));d.append(h);const extra=[...(s.log||[]),...(s.sample||[]),s.raw||''].filter(Boolean).join('\n');if(extra){const p=document.createElement('pre');p.textContent=extra;d.append(p)}o.append(d)}load()}
-  catch(e){o.textContent=e.message}finally{$('test').disabled=false}};
+  try{const r=await api('test');steps(o,r.steps);load()}catch(e){o.textContent=e.message}finally{$('test').disabled=false}};
+$('sdchange').onclick=()=>{stop();$('sdout').replaceChildren();view('sd')};
+$('sdform').onsubmit=async e=>{e.preventDefault();const o=$('sdout');o.textContent='Lagrer og tester. Det kan ta et halvt minutt …';$('sdbtn').disabled=true;
+  try{const r=await post('sd-save',{user:$('sduser').value,pass:$('sdpass').value,domain:$('sddomain').value});$('sdpass').value='';const ok=steps(o,r.steps);if(ok){err('');view('dash');start();steps($('testout'),r.steps)}}
+  catch(x){o.textContent=x.message}finally{$('sdbtn').disabled=false}};
 init();
 </script>
 </html>
