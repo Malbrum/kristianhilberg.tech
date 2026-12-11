@@ -14,7 +14,7 @@
 <div id="gate" hidden><p id="gatetext"></p><a href="/covent-live?til=/covent-aggregat">Logg inn</a></div>
 <div class="layout"><section class="stage"><div class="toolbar"><span class="eyebrow">Aggregat · 3D</span><div><button id="left" aria-label="Drei mot venstre">↺</button><button id="right" aria-label="Drei mot høyre">↻</button><button id="front">Front</button><button id="reset">Skråvisning</button></div></div><div class="scroller"><svg id="scene" viewBox="-15 28 1040 475" aria-label="Dreibart aggregat med valgbare målepunkter"></svg></div><p class="swipe">Sveip sideveis for å se hele aggregatet. Knappene over dreier det.</p></section><aside><div class="eyebrow">Valgt målepunkt</div><h2 id="groupTitle">Tilluft</h2><div id="readings"></div></aside></div><nav class="choices" id="choices" aria-label="Velg målepunkt"></nav><p class="note"></p><footer><span>360.005 / KUN LESING</span><span>Røa Bad · U1 / U2</span></footer></main><script>
 const scene=document.getElementById('scene'),ns='http://www.w3.org/2000/svg';
-let yaw=-.27,pitch=.15,drag=null,selected='supply',moved=false;
+let yaw=.3,pitch=.2,drag=null,selected='supply',moved=false;
 // Nøkkel i visningen -> punktnavn i SD-anlegget (slik de heter i Bracloud).
 const SOURCE={RT90:'360.005-RT90',RT40:'360.005-RT40',RT40_SP:'RT40_SptCalc',RT50:'360.005-RT50',RT50_SP:'RT50_SptCalc',RF50:'360.005-RF50',CO250:'360.005-CO250',CO50:'360.005-CO50',RY40:'360.005-RY40',JV40:'360.005-JV40_Pos',JV50:'360.005-JV50_Pos',RT55:'360.005-RT55',SB40:'360.005-SB40_Pos',KA40:'360.005-KA40_Pos',KA50:'360.005-KA50_Pos',KA41AB:'360.005-KA41AB_Pos',KA42:'360.005-KA42_Pos',JP40_Cmd:'360.005-JP40_Cmd',QD40:'360.005-QD40',QD50:'360.005-QD50',QD51:'360.005-QD51'};
 const keys=Object.keys(SOURCE);
@@ -37,11 +37,11 @@ const groups={
  extract:{name:'Avtrekk',color:'#f2bc69',rows:[['Avtrekkstemperatur','RT50',1,'°C'],['Settpunkt','RT50_SP',1,'°C'],['Relativ fuktighet','RF50',0,'%'],['Karbondioksid','CO250',0,'ppm'],['Karbonmonoksid','CO50',1,'ppm'],['Avtrekksvifte','JV50',0,'Hz'],['Filtervakt MF501','QD50',0,'']]},
  exhaust:{name:'Avkast',color:'#ddb465',rows:[['Avkastspjeld','KA50',0,'%']]},
  heat:{name:'Vannkrets',color:'#d8b8fc',rows:[['Returtemperatur','RT55',1,'°C'],['Ventilpådrag','SB40',0,'%'],['Pumpens startsignal','JP40_Cmd',0,''],['Driftsindikering · ikke i bruk','JP40_Ri'],['Feilsignal · ikke i bruk','JP40_SumAlm'],['Varmebatteri','LV40']]},
- bypass:{name:'Bypass og omluft',color:'#8edbb3',rows:[['Bypass-spjeld','KA41AB',0,'%'],['Omluftspjeld','KA42',0,'%'],['Differansetrykkvakt LX01','QD51',0,'']]}
+ bypass:{name:'Bypass og omluft',color:'#8edbb3',rows:[['Bypass-spjeld','KA41AB',0,'%'],['Vekslerspjeld','KA41AB_FACE'],['Omluftspjeld','KA42',0,'%'],['Differansetrykkvakt LX01','QD51',0,'']]}
 };
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function reading(row){return row.length<3?'':shown(row[1],row[2],row[3]).trim();}
-function rowHTML(row){const d=dampers.has(row[1]);return '<div class="metric"><span>'+row[0]+'<small>'+(d?row[1]+' · signal '+shown(row[1],0,'%'):(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt'))+'</small></span><b>'+safe(d?openText(row[1]):reading(row))+'</b></div>';}
+function rowHTML(row){if(row[1]==='KA41AB_FACE'){const o=opening('KA41AB'),f=o==null?null:100-o;return '<div class="metric"><span>'+row[0]+'<small>KA41AB · samme signal, motsatt vei</small></span><b>'+(f==null?'—':f>=99.5?'åpent':f<=0.5?'stengt':Math.round(f)+' % åpent')+'</b></div>'}const d=dampers.has(row[1]);return '<div class="metric"><span>'+row[0]+'<small>'+(d?row[1]+' · signal '+shown(row[1],0,'%'):(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt'))+'</small></span><b>'+safe(d?openText(row[1]):reading(row))+'</b></div>';}
 function refresh(){draw();details();}
 function draw(){
  scene.replaceChildren();
@@ -74,9 +74,26 @@ function draw(){
  const faces=[[near,'#315e60'],[far,'#315e60']];
  for(let i=0;i<4;i++){const j=(i+1)%4;faces.push([[near[i],near[j],far[j],far[i]],i<2?'#477b79':'#224749'])}
  const depth=f=>f[0].reduce((s,p)=>s+project(p)[2],0)/4;
+ // Flaten mot tilluften (øvre høyre). Vender den bort fra betrakteren, tegnes spjeldene før veksleren så de skjules av den.
+ const FT=[2040,2130],FR=[3000,1140],FL=Math.hypot(FR[0]-FT[0],FR[1]-FT[1]),fe=[(FR[0]-FT[0])/FL,(FR[1]-FT[1])/FL],fn=[-fe[1],fe[0]];
+ const faceFront=(-fn[0]*sy)*cp-fn[1]*sp<0;
+ function faceDampers(){
+   const P=(s,q,z)=>[FT[0]+fe[0]*s+fn[0]*q,FT[1]+fe[1]*s+fn[1]*q,z],off=70,byp=opening('KA41AB');
+   // [z fra, z til, åpning i %, farge]: smal bypass foran, vekslerspjeldet dekker resten av flaten
+   for(const [z0,z1,open,color] of [[140,640,byp,'#67c6eb'],[700,2040,byp==null?null:100-byp,'#ff9c89']]){
+     el('polygon',{points:[P(70,off,z0),P(FL-70,off,z0),P(FL-70,off,z1),P(70,off,z1)].map(p=>project(p).slice(0,2).join(',')).join(' '),fill:'#0f2124','fill-opacity':.8,stroke:'#ecf1f0','stroke-width':1.6});
+     const N=7,step=(FL-180)/N,hw=step*.47,t=Math.PI*((open==null?50:open)/100)/2,a=hw*Math.cos(t),b=hw*Math.sin(t);
+     for(let i=0;i<N;i++){const c=90+step*(i+.5);panel([P(c-a,off-b,z0+25),P(c+a,off+b,z0+25),P(c+a,off+b,z1-25),P(c-a,off-b,z1-25)],color,color,2.2)}
+   }
+   const txt=o=>o==null?'—':o>=99.5?'åpent':o<=0.5?'stengt':Math.round(o)+' % åpent';
+   const box=[P(70,off,140),P(FL-70,off,140),P(FL-70,off,2040),P(70,off,2040)].map(p=>project(p)),lx=(Math.min(...box.map(q=>q[0]))+Math.max(...box.map(q=>q[0])))/2,ly=Math.min(...box.map(q=>q[1]));
+   for(const [i,t] of [[0,'KA41AB · bypass '+txt(byp)],[1,'vekslerspjeld '+txt(byp==null?null:100-byp)]])el('text',{x:lx,y:ly-24+15*i,'text-anchor':'middle',fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},t);
+ }
+ if(!faceFront)faceDampers();
  faces.sort((a,b)=>depth(b)-depth(a)).forEach(([points,fill])=>el('polygon',{points:points.map(p=>project(p).slice(0,2).join(',')).join(' '),fill,stroke:'#8abcb0'}));
  function label(p,s,color,size){const [x,y]=project(p);el('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',fill:color,'font-size':size},s)}
  label([2040,1120,100],'LX01','#d9ffff',17);
+ if(faceFront)faceDampers();
  const ports=[
  [0,1550,-1,'A2 · Avkast','#ddb465'],[0,600,1,'T1 · Inntak','#67c6eb'],
  [5924,1550,1,'T2 · Tilluft','#ff9c89'],[5924,600,-1,'A1 · Avtrekk','#f3bd6e']];
@@ -93,13 +110,20 @@ function draw(){
  function symbol(x,y,kind,col){
    const z=850;
    if(kind==='fan'){
-     const [cx,cy]=project([x,y,z]);el('circle',{cx,cy,r:19,fill:'#fff',stroke:col,'stroke-width':2});
-     const tag=y>1060?'JV40':'JV50',hz=readings[tag];
-     const hub=el('g',{transform:'translate('+cx+' '+cy+')'});
-     const rotor=el('g',hz>0?{class:'rotor',style:'animation-duration:'+(80/hz)+'s'}:{});
+     // Viftehjulet står på tvers av luftstrømmen: fra siden ses det som en strek, forfra som en propell.
+     const R=400,zc=1040,[fx,fy]=project([x,y,zc]),tag=y>1060?'JV40':'JV50',hz=readings[tag];
+     const rim=[];for(let i=0;i<40;i++){const t=i*Math.PI/20;rim.push(project([x,y+R*Math.cos(t),zc+R*Math.sin(t)]).slice(0,2).join(','))}
+     el('polygon',{points:rim.join(' '),fill:'#fff','fill-opacity':.92,stroke:col,'stroke-width':3,'stroke-linejoin':'round'});
+     const s=.119,hub=el('g',{transform:'matrix('+[0,-s*cp,s*sy,-s*cy*sp,fx,fy].join(' ')+')'});
+     // Omdreiningstiden følger frekvensen: 50 Hz = 2,0 s per omdreining, 44 Hz = 2,3 s. Ett blad er mørkere, så farten er lett å følge.
+     const rotor=el('g',hz>0?{class:'rotor',style:'animation-duration:'+(100/hz)+'s'}:{});
      hub.appendChild(rotor);
-     for(let k=0;k<3;k++)rotor.appendChild(el('path',{d:'M 0 0 Q -13 -9 -4 -15 Q 7 -13 0 0',fill:col,transform:'rotate('+(k*120)+')'}));
-     el('text',{x:cx,y:tag==='JV50'?cy+38:cy-28,'text-anchor':'middle',fill:col,'font-size':16},tag+' · '+shown(tag,0,'Hz'));
+     for(let k=0;k<3;k++)rotor.appendChild(el('path',{d:'M 0 0 Q -13 -9 -4 -15 Q 7 -13 0 0',fill:col,'fill-opacity':k?.55:1,transform:'rotate('+(k*120)+') scale('+(R/16)+')'}));
+     rotor.appendChild(el('circle',{cx:0,cy:0,r:R*.13,fill:col}));
+     const half=R*s*Math.max(Math.abs(cp),.35);
+     const lab=tag+' · '+shown(tag,0,'Hz'),ty=tag==='JV50'?fy+half+26:fy-half-14,tw=lab.length*8.6+18;
+     el('rect',{x:fx-tw/2,y:ty-16,width:tw,height:23,rx:6,fill:'#15292c',stroke:col,'stroke-width':1});
+     el('text',{x:fx,y:ty,'text-anchor':'middle',fill:col,'font-size':15},lab);
    }else{
      const pts=[[x,y-345,330],[x,y+345,330],[x,y+345,1750],[x,y-345,1750]];
      el('polygon',{points:pts.map(p=>project(p).slice(0,2).join(',')).join(' '),fill:'#fff','fill-opacity':.8,stroke:col,'stroke-width':2});
@@ -111,20 +135,23 @@ function draw(){
    for(let i=1;i<points.length;i++)line(points[i-1],points[i],color,w);
  }
  route([[900,530,280],[1080,200,280],[2490,200,280],[2820,420,280],[3110,1630,280]],'#2581a0',4);
- route([[3350,570,550],[3350,1740,550]],'#467453',5);
- function panel(points,fill,edge){
-   el('polygon',{points:points.map(p=>project(p).slice(0,2).join(',')).join(' '),fill,stroke:edge,'stroke-width':1.5});
+ route([[3350,570,740],[3350,1740,740]],'#8edbb3',4);
+ function panel(points,fill,edge,w=1.5){
+   el('polygon',{points:points.map(p=>project(p).slice(0,2).join(',')).join(' '),fill,stroke:edge,'stroke-width':w});
  }
- function damper(tag,x,y,z,horizontal,color){
+ function damper(tag,x,y,z,horizontal,color,k=1){
    // Local u follows the duct and v spans the aperture.
    const pt=(u,v,d)=>horizontal?[x+v,y+u,z+d]:[x+u,y+v,z+d];
-   const a=-280,b=280,d=840;
+   const a=-280*k,b=280*k,d=840;
    const op=opening(tag);
    const angle=Math.PI*((op==null?50:op)/100)/2;
-   const u=75*Math.sin(angle),vspan=68*Math.cos(angle);
-   panel([pt(-65,a,0),pt(-65,b,0),pt(-65,b,d),pt(-65,a,d)],'#ecf1f0',color);
-   for(const v of [-200,-65,70,205]){
-     panel([pt(-u,v-vspan,0),pt(u,v+vspan,0),pt(u,v+vspan,d),pt(-u,v-vspan,d)],color,'#243e42');
+   const u=75*k*Math.sin(angle),vspan=68*k*Math.cos(angle);
+   if(horizontal){ // kanalstuss rundt spjeldet, så det synes fra alle kanter
+     const h=95*k,c=uu=>[pt(uu,a,0),pt(uu,b,0),pt(uu,b,d),pt(uu,a,d)],lo=c(-h),hi=c(h);
+     for(let i=0;i<4;i++){line(lo[i],lo[(i+1)%4],'#cfe9df',1.3);line(hi[i],hi[(i+1)%4],'#cfe9df',1.3);line(lo[i],hi[i],'#cfe9df',1.3)}
+   }else el('polygon',{points:[pt(-65,a,0),pt(-65,b,0),pt(-65,b,d),pt(-65,a,d)].map(p=>project(p).slice(0,2).join(',')).join(' '),fill:'#0f2124','fill-opacity':.75,stroke:'#ecf1f0','stroke-width':1.5});
+   for(const v0 of [-200,-65,70,205]){const v=v0*k;
+     panel([pt(-u,v-vspan,0),pt(u,v+vspan,0),pt(u,v+vspan,d),pt(-u,v-vspan,d)],color,color,2.4);
    }
    panel([pt(-78,a,0),pt(78,a,0),pt(78,a+42,0),pt(-78,a+42,0)],'#364e50',color);
    const [cx,cy]=project(pt(0,0,-60));
@@ -132,10 +159,9 @@ function draw(){
    el('text',{x:cx,y:cy+3,'text-anchor':'middle',fill:'white','font-size':9,style:'stroke:none'},'M');
    el('text',{x:cx+12,y:cy-8,fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},tag+' · '+openText(tag));
  }
- damper('KA40',140,570,300,false,'#146f91');
- damper('KA50',140,1560,300,false,'#875523');
- damper('KA41AB',1920,200,250,false,'#146f91');
- damper('KA42',3350,1130,320,true,'#467453');
+ damper('KA40',140,570,300,false,'#67c6eb');
+ damper('KA50',140,1560,300,false,'#ddb465');
+ damper('KA42',3350,1130,320,true,'#8edbb3',1.3);
  const ret='#b77926',flow='#ae482c';
  route([[5070,1520,300],[5070,1200,-200],[5070,-260,-200]],ret,3);
  route([[5300,-260,-200],[5300,1200,-200],[5140,1520,300]],flow,3);
@@ -179,10 +205,10 @@ scene.onpointerdown=e=>{moved=false;if(e.target.closest('.spot'))return;if(e.poi
 scene.onpointermove=e=>{if(!drag)return;moved=true;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-.65,Math.min(.65,pitch+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY];draw()};
 scene.onlostpointercapture=()=>drag=null;
 document.querySelector('#front').onclick=()=>{yaw=0;pitch=0;draw()};
-document.querySelector('#reset').onclick=()=>{yaw=-.27;pitch=.15;draw()};
+document.querySelector('#reset').onclick=()=>{yaw=.3;pitch=.2;draw()};
 document.querySelector('#left').onclick=()=>{yaw-=.3;draw()};
 document.querySelector('#right').onclick=()=>{yaw+=.3;draw()};
-const NOTE='Spjeldene vises som åpning, regnet fra styresignalet. Bypass KA41AB: 0 % = full bypass, 100 % = stengt (står i Bracloud). Omluft KA42: 0 % = åpent (opplyst av Bravida). Inntak KA40 og avkast KA50 åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. — betyr at avlesning mangler.';
+const NOTE='Spjeldene vises som åpning, regnet fra styresignalet. Bypass KA41AB: 0 % = full bypass, 100 % = stengt (står i Bracloud). Vekslerspjeldet sitter i samme plan og går motsatt vei. Omluft KA42: 0 % = åpent (opplyst av Bravida). Inntak KA40 og avkast KA50 åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. — betyr at avlesning mangler.';
 document.querySelector('.note').textContent=NOTE;
 refresh();
 const sc=document.querySelector('.scroller');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;

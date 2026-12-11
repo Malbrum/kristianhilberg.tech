@@ -98,7 +98,7 @@ const col=x=>{if(!isFinite(x))return'#8a9794';const t=Math.max(0,Math.min(1,(x-6
 // Kortene: [gruppe, [tekst, tagg, punktnavn i SD-anlegget, enhet, desimaler, settpunkt-navn]]
 const UNIT=[['Luft',[['Inntak','RT90','360.005-RT90','°C',1],['Tilluft','RT40','360.005-RT40','°C',1,'RT40_SptCalc'],['Avtrekk','RT50','360.005-RT50','°C',1,'RT50_SptCalc'],['Fukt avtrekk','RF50','360.005-RF50','% RF',0],['Duggpunkt avtrekk','beregnet','*dew','°C',1]]],
 ['Vifter',[['Tilluftsvifte','JV40','360.005-JV40_Pos','Hz',0],['Avtrekksvifte','JV50','360.005-JV50_Pos','Hz',0]]],
-['Spjeld og varme',[['Inntaksspjeld','KA40','360.005-KA40_Pos','%',0],['Omluftspjeld','KA42','360.005-KA42_Pos','%',0],['Bypass-spjeld','KA41AB','360.005-KA41AB_Pos','%',0],['Avkastspjeld','KA50','360.005-KA50_Pos','%',0],['Varmeventil','SB40','360.005-SB40_Pos','%',0],['Retur varmebatteri','RT55','360.005-RT55','°C',1]]],
+['Spjeld og varme',[['Inntaksspjeld','KA40','360.005-KA40_Pos','%',0],['Omluftspjeld','KA42','360.005-KA42_Pos','%',0],['Bypass-spjeld','KA41AB','360.005-KA41AB_Pos','%',0],['Vekslerspjeld','KA41AB · motsatt av bypass','*face','%',0],['Avkastspjeld','KA50','360.005-KA50_Pos','%',0],['Varmeventil','SB40','360.005-SB40_Pos','%',0],['Retur varmebatteri','RT55','360.005-RT55','°C',1]]],
 ['Luftkvalitet',[['CO₂','CO250','360.005-CO250','ppm',0],['CO','CO50','360.005-CO50','ppm',1]]]];
 // Spjeldretning slik Bracloud tegner bladene (bilde 11.12.2026 kl. 15.32): +1 åpner med økende signal, -1 stenger
 const DAMP={KA40:1,KA50:1,KA42:-1,KA41AB:-1};
@@ -116,11 +116,12 @@ function render(snap){
   for(const [group,rows] of UNIT){const g=document.createElement('div');g.className='kpis';
     for(const [label,tag,name,unit,dec,spt] of rows){
       if(name==='*dew'){const td=dew(val('360.005-RT50'),val('360.005-RF50'));if(isFinite(td))g.append(card(fmt(td)+' °C',label,tag));continue}
+      if(name==='*face'){const sig=val('360.005-KA41AB_Pos');if(isFinite(sig)){const op=Math.max(0,Math.min(100,sig));g.append(card(op>=99.5?'Åpent':op<=0.5?'Stengt':fmt(op,0)+' % åpent',label,tag))}continue}
       const p=byName(name);if(!p)continue;found++;const sp=spt?val(spt):NaN;
       if(DAMP[tag]){const sig=num(p.value),op=Math.max(0,Math.min(100,DAMP[tag]>0?sig:100-sig));g.append(card(!isFinite(sig)?'–':op>=99.5?'Åpent':op<=0.5?'Stengt':fmt(op,0)+' % åpent',label,tag+' · signal '+fmt(sig,0)+' %',p.path));continue}
       g.append(card(fmt(num(p.value),dec)+' '+unit,label,tag+(isFinite(sp)?' · settpunkt '+fmt(sp,1):''),p.path))}
     if(g.children.length){const h=document.createElement('h3');h.textContent=group;u.append(h,g)}}
-  $('unitnote').textContent=found?'Spjeldene vises som åpning, regnet fra styresignalet. Bypass: 0 % signal = full bypass, 100 % = stengt (står i Bracloud). Omluft: 0 % = åpent (opplyst av Bravida). Inntak og avkast åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. Varmeventilen vises som styresignal.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» under.');
+  $('unitnote').textContent=found?'Spjeldene vises som åpning, regnet fra styresignalet. Bypass: 0 % signal = full bypass, 100 % = stengt (står i Bracloud). Vekslerspjeldet sitter i samme plan og går motsatt vei. Omluft: 0 % = åpent (opplyst av Bravida). Inntak og avkast åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. Varmeventilen vises som styresignal.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» under.');
   const rb=$('rooms');rb.replaceChildren();
   for(const [tag,place] of ROOMS){const tv=val('560.001-'+tag+'_Tmp'),rv=val('560.001-'+tag+'_RH'),d=document.createElement('a');d.className='room';d.href='/covent?rom='+tag;d.title='Vis '+tag+' i modellen';d.style.setProperty('--c',col(gkg(tv,rv)));
     const n=document.createElement('span');n.className='name';n.textContent=tag+' · '+place;const b=document.createElement('b');b.textContent=fmt(tv)+' °C';const line=t=>{const e=document.createElement('span');e.textContent=t;return e};d.append(n,b,line(fmt(rv,0)+' % RF'),line('Duggpunkt '+fmt(dew(tv,rv))+' °C'),line(fmt(gkg(tv,rv))+' g/kg'));rb.append(d)}
