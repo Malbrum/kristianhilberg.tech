@@ -497,8 +497,18 @@ async function loadHist() {
     const h = await blobGet(HIST_BLOB).catch(() => null);
     state.hist = h && Array.isArray(h.t) && JSON.stringify(h.keys) === JSON.stringify(HIST_KEYS) ? h : { keys: HIST_KEYS, t: [], v: [] };
     state.histSaved = Date.now() - HIST_SAVE + 10 * 60000; // første lagring ti minutter etter oppstart, deretter hver halvtime
+    // Loggingen startet 11.12.2026 kl. 16.30. Avlesningen fra kl. 14.29 samme dag legges først, så «endring siden» får et lengre spenn.
+    const H = state.hist;
+    if (Date.now() - HIST_SEED.t < HIST_KEEP && (!H.t.length || H.t[0] > HIST_SEED.t)) { H.t.unshift(HIST_SEED.t); H.v.unshift(HIST_SEED.v); }
   }
   return state.hist;
+}
+// Lest via EWS 11.12.2026 kl. 14.29 (avrundet slik den ble notert), i samme rekkefølge som HIST_KEYS.
+const HIST_SEED = { t: Date.parse('2026-12-11T14:29:00+01:00'), v: [8.6, 20.6, 17.5, 59, 24.2, 402, 0.3, 35, 35, 100, 100, 4, 44, 50, 18.6, 48, 19.4, 45, 26.2, 30, 19.4, 55, 29.3, 33] };
+// Eldste måling det siste døgnet: grunnlaget for «endring siden …» på oversikten.
+async function histRef(hours = 24) {
+  const H = await loadHist(), from = Date.now() - hours * 3600e3, i = H.t.findIndex((t) => t >= from);
+  return i < 0 ? null : { t: H.t[i], s: Object.fromEntries(HIST_KEYS.map((k, j) => [k, H.v[i][j]])) };
 }
 async function histSample(P, at) {
   const H = await loadHist();
@@ -657,7 +667,7 @@ module.exports = async (req, res) => {
     if (op === 'weather') { try { return send(200, await weather()); } catch (e) { return send(502, { error: e.message }); } }
     if (op === 'data') {
       const snap = await snapshot({ rediscover: req.query.rediscover === '1', fast: req.query.fast === '1' });
-      return send(200, req.query.trend === '1' ? { ...snap, trend: await histRecent().catch(() => undefined) } : snap);
+      return send(200, req.query.trend === '1' ? { ...snap, trend: await histRecent().catch(() => undefined), ref: await histRef().catch(() => undefined) } : snap);
     }
     return send(404, { error: 'Ukjent operasjon' });
   } catch (e) {

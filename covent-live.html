@@ -27,6 +27,14 @@ button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:
 .wait{margin:0;grid-column:1/-1}
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 .st{border:1px solid #dfe5e2;border-radius:8px;padding:12px 14px;background:#fbfcfa;min-width:0}.st.worse{border-color:#b3261e;background:#fdf1ef}
+.st.wide{grid-column:1/-1}.st.wide b.big{font-size:24px}
+.cap{height:10px;border-radius:5px;background:#e6efed;overflow:hidden;margin:8px 0 3px}.cap i{display:block;height:100%;border-radius:5px;background:#1768ba}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto 4.6em;gap:3px 10px;align-items:baseline;padding:7px 0 8px;border-top:1px solid #e3e8e5;text-decoration:none;color:inherit}
+.rrow:hover{background:#eef5f3}.st .rrow span{margin:0}.st .rrow .rn{font-size:14px;color:#20363a;overflow-wrap:anywhere}.st .rrow .rn small{color:#50676a;font-size:12px}
+.st .rrow .rv{font-size:14px;font-weight:600;color:#20363a;font-variant-numeric:tabular-nums;white-space:nowrap}.st .rrow .tr{font-size:14px;text-align:right;white-space:nowrap}
+.st .rrow .rb{grid-column:1/-1;position:relative;height:6px;border-radius:3px;background:#e6efed}
+.rb::before{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#8a9794}
+.rb i{position:absolute;top:0;bottom:0;border-radius:3px}.rb i.up{left:50%;background:#b3261e}.rb i.down{right:50%;background:#0b6b3a}
 .st .lab{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:#50676a}
 .st b.big{display:block;font-size:30px;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums}.st span{display:block;font-size:13px;color:#50676a}.st .tr{font-size:15px;margin:6px 0 2px}
 .drops{position:relative;height:26px;margin:8px 0;border-radius:13px;background:#e6efed;overflow:hidden}
@@ -36,7 +44,7 @@ button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:
 .split>div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0;background-image:repeating-linear-gradient(110deg,#ffffff2e 0 8px,transparent 8px 16px);background-size:34px 100%;animation:stripes linear infinite}
 .split .fresh{background-color:#1768ba}.split .rec{background-color:#3f9c78}.split .hx{background-color:#b9573f}.split .by{background-color:#5b6f73}
 @keyframes stripes{to{background-position:34px 0}}
-@media(prefers-reduced-motion:reduce){.drops i,.split>div{animation:none}}
+@media(prefers-reduced-motion:reduce){.drops{display:none}.split>div{animation:none}}
 .tr{display:block;font-size:12.5px;font-weight:600;margin-top:3px;color:#50676a;font-variant-numeric:tabular-nums}.tr.good{color:#0b6b3a}.tr.bad{color:#b3261e}.tr.flat,.tr.neutral,.tr.wait{font-weight:500}
 .room .tr{display:inline;margin:0 0 0 6px}
 .kpi.worse,.room.worse{border-color:#b3261e;background:#fdf1ef}
@@ -62,7 +70,7 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 .ok{color:#0b6b3a;font-weight:600}.bad{color:#a02f08;font-weight:600}
 .stack{display:grid;gap:8px;max-width:340px}label{display:grid;gap:3px;font-size:13px;color:#50676a}label input{font-size:15px}
 [hidden]{display:none!important}
-@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}.rooms{grid-template-columns:1fr 1fr}.room b{font-size:22px}header span{display:none}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}.rooms{grid-template-columns:1fr 1fr}.room b{font-size:22px}header span{display:none}.rrow .rn small{display:none}}
 </style>
 <header><div><div class="eyebrow">Røa Bad · teknisk drift</div><h1>Garasjeventilasjon 360.005</h1></div><span>Live fra SD-anlegget · kun lesing</span></header>
 <nav id="sdnav" hidden aria-label="Sider"><a href="/covent-live" aria-current="page">Oversikt</a><a href="/covent-aggregat">Aggregat</a><a href="/covent">Rom og luftveier</a>
@@ -94,7 +102,7 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 
 <div id="dash" hidden>
 <div class="views"><a href="/covent-aggregat"><b>Aggregatet →</b><span>Dreibar skisse med vifter, spjeld og temperaturer, live.</span></a><a href="/covent"><b>Rom og luftveier →</b><span>3D-modell av U1 og U2 med romfølerne RM601–RM605, live.</span></a></div>
-<section class="card" id="status" hidden><h2>Status nå</h2><div class="stat"><div class="st" id="stdry"></div><div class="st" id="stair"></div></div><p class="muted" id="stnote" style="margin:10px 0 0"></p></section>
+<section class="card" id="status" hidden><h2>Status nå</h2><div class="stat"><div class="st" id="stdry"></div><div class="st" id="stair"></div><div class="st wide" id="strooms"></div></div><p class="muted" id="stnote" style="margin:10px 0 0"></p></section>
 <section class="card" id="wx" hidden><h2>Vær på Røa <a id="wxlink" target="_blank" rel="noopener">Se varselet på Yr →</a></h2>
 <div id="wxnotes"></div><div class="kpis" id="wxnow"></div><div class="wxstrip" id="wxhours"></div><p class="muted" id="wxcredit" style="margin-bottom:0"></p></section>
 <section class="card"><h2>Aggregat <a href="/covent-aggregat">Åpne aggregatet →</a></h2><div id="unit"><p class="muted wait">Leser verdier fra anlegget. Det tar vanligvis noen sekunder.</p></div><p class="muted" id="unitnote" style="margin-bottom:0"></p></section>
@@ -128,7 +136,7 @@ const UNIT=[['Luft',[['Inntak','RT90','360.005-RT90','°C',1],['Tilluft','RT40',
 // Spjeldretning slik Bracloud tegner bladene (bilde 11.12.2026 kl. 15.32): +1 åpner med økende signal, -1 stenger
 const DAMP={KA40:1,KA50:1,KA42:-1,KA41AB:-1};
 const ROOMS=[['RM601','Større bodareal'],['RM602','Mindre bodareal'],['RM603','Bod ved bassengteknisk'],['RM604','Garasje U2'],['RM605','Bassengteknisk rom']];
-let pts=[],timer,lastAt=0,busy=false,tries=0,build='',shown=false,trend=null;
+let pts=[],timer,lastAt=0,busy=false,tries=0,build='',shown=false,trend=null,ref=null;
 // Trender: [terskel, dårlig retning]. +1 = opp er dårlig (fukt, duggpunkt, CO₂, CO), -1 = ned er dårlig (inntak, retur), 0 = nøytral.
 const TR={'360.005-RT90':[1,-1],'360.005-RT40':[1,0],'360.005-RT50':[1,0],'360.005-RF50':[2,1],'*dew':[.5,1],'360.005-JV40_Pos':[2,0],'360.005-JV50_Pos':[2,0],
 '360.005-KA40_Pos':[5,0],'360.005-KA42_Pos':[5,0],'360.005-KA41AB_Pos':[5,0],'360.005-KA50_Pos':[5,0],'*face':[5,0],'360.005-SB40_Pos':[5,0],'360.005-RT55':[2,-1],'360.005-CO250':[50,1],'360.005-CO50':[1,1]};
@@ -169,7 +177,7 @@ const val=n=>{const p=byName(n);return p?num(p.value):NaN};
 function card(big,small,sub,title){const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=big;const s=document.createElement('span');s.textContent=small;d.append(b,s);if(sub){const t=document.createElement('span');t.textContent=sub;d.append(t)}if(title)d.title=title;return d}
 function stamp(){const s=$('stamp');s.replaceChildren();if(busy&&!lastAt){s.textContent='Leser …';return}if(!lastAt)return;const old=Date.now()-lastAt>150000;s.className=old?'old':'';const b=document.createElement('b');b.textContent=old?'● Forsinket':'● Live';s.append(b,' · lest kl. '+clock(lastAt)+(busy?' · leser …':''))}
 function render(snap){
-  pts=snap.points||[];if(snap.trend)trend=mergeTrend(snap.trend);
+  pts=snap.points||[];if(snap.trend)trend=mergeTrend(snap.trend);if(snap.ref)ref=snap.ref;
   if(!shown&&!pts.some(p=>p.value!=null)&&(snap.progress||pts.length))return; // første gang: la «Leser …» stå til verdiene er kommet
   shown=true;
   const u=$('unit');u.replaceChildren();let found=0;
@@ -229,7 +237,9 @@ function renderStatus(){if(!pts.length)return;const el=(t,c,x)=>{const e=documen
   // avfukting
   const d=$('stdry');d.replaceChildren(el('span','lab','Avfukting'));d.classList.remove('worse');
   if(isFinite(rate)){const r5=Math.round(rate/5)*5;d.append(el('b','big',rate>2?'ca. '+r5+' liter i timen':'Ingen avfukting nå'),el('span','',rate>2?'vann fraktet ut med avkastluften (overslag)':'luften ute er like fuktig som luften i garasjen'));
-    const tr=el('div','drops');for(let i=0,n=Math.max(0,Math.min(9,Math.round(rate/6)));i<n;i++){const k=el('i');k.style.animationDelay=(-3.2*i/n).toFixed(2)+'s';tr.append(k)}d.append(tr);if(rate<=2)d.classList.add('worse')}
+    const tr=el('div','drops');for(let i=0,n=Math.max(0,Math.min(9,Math.round(rate/6)));i<n;i++){const k=el('i');k.style.animationDelay=(-3.2*i/n).toFixed(2)+'s';tr.append(k)}d.append(tr);if(rate<=2)d.classList.add('worse');
+    const cap=15000*1.2*(x-xo)/1000;if(rate>2&&cap>=rate){const use=Math.round(rate/cap*100),g=el('div','cap'),f=el('i');f.style.width=use+'%';g.append(f);g.title='Brukt '+use+' % av kapasiteten';
+      d.append(g,el('span','','Kapasitet med uteluften nå: ca. '+Math.round(cap/5)*5+' liter i timen ved full friskluft. Nå brukes '+use+' %.'))}}
   else d.append(el('b','big','–'),el('span','',isFinite(x)?'venter på været ute fra Yr':'venter på målinger'));
   const ti=trendInfo('*x',x,.15,1);
   if(ti&&!ti.wait){const perH=ti.d/ti.mins*60,t=el('span','tr '+ti.cls+(ti.cls==='bad'?' blink':''));
@@ -242,7 +252,24 @@ function renderStatus(){if(!pts.length)return;const el=(t,c,x)=>{const e=documen
   if(isFinite(fresh)){a.append(bar('',[['fresh',fresh,'Friskluft '+fmt(fresh*100,0)+' %'],['rec',1-fresh,'Omluft '+fmt((1-fresh)*100,0)+' %']],hz40),el('span','','etter spjeldåpning · tilluft '+fmt(hz40,0)+' Hz, avtrekk '+fmt(hz50,0)+' Hz'))}
   else a.append(el('b','big','–'));
   if(isFinite(hx)){const g=Math.max(0,Math.min(100,hx))/100;a.append(bar(' thin',[['hx',g,'Gjennom gjenvinneren '+fmt(g*100,0)+' %'],['by',1-g,'Bypass '+fmt((1-g)*100,0)+' %']],hz40))}
-  $('stnote').textContent=isFinite(exh)?'Overslaget regner 15 000 m³/h ved 50 Hz og at luften fordeles etter spjeldåpningen. Det gir ca. '+fmt(Math.round(exh/100)*100,0)+' m³/h avkastluft nå. Tallet er ikke målt.':'';}
+  // fukt i rommene: vanninnhold nå, og endring fra eldste måling det siste døgnet
+  const rr=$('strooms');rr.replaceChildren();rr.classList.remove('worse');
+  const g2=(t,rh)=>t==null||rh==null?NaN:gkg(t,rh),age=ref?Date.now()-ref.t:0,ok=age>=30*60000,rt=ok?new Date(ref.t):null;
+  const when=!ok?'':age>=23*3600e3?'det siste døgnet':'siden '+(rt.toDateString()===new Date().toDateString()?'':'i går ')+'kl. '+rt.toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'});
+  const rows=ROOMS.map(([tag,place])=>({tag,place,href:'/covent?rom='+tag,x:gkg(val('560.001-'+tag+'_Tmp'),val('560.001-'+tag+'_RH')),x0:ok?g2(ref.s['560.001-'+tag+'_Tmp'],ref.s['560.001-'+tag+'_RH']):NaN}));
+  rows.push({tag:'RF50',place:'Avtrekket (blandet luft)',href:'/covent-aggregat',x,x0:ok?g2(ref.s['360.005-RT50'],ref.s['360.005-RF50']):NaN,mix:true});
+  for(const r of rows){r.d=isFinite(r.x)&&isFinite(r.x0)?Math.round((r.x-r.x0)*10)/10:NaN;r.dir=!isFinite(r.d)||Math.abs(r.d)<.2?0:r.d>0?1:-1}
+  const up=rows.filter(r=>!r.mix&&r.dir>0).length,down=rows.filter(r=>!r.mix&&r.dir<0).length;
+  rr.append(el('span','lab','Fukt i rommene'+(ok?' · endring '+when:'')));
+  if(ok){rr.append(el('b','big',up?'Fuktigere i '+up+' av '+ROOMS.length+' rom'+(down?', tørrere i '+down:''):down?'Tørrere i '+down+' av '+ROOMS.length+' rom':'Uendret i alle rom'));if(up)rr.classList.add('worse');
+    rows.sort((a,b)=>(isFinite(b.d)?b.d:-9)-(isFinite(a.d)?a.d:-9))}
+  else rr.append(el('span','','Endringen vises når det er logget en halvtime.'));
+  for(const r of rows){if(!isFinite(r.x))continue;const a=el('a','rrow');a.href=r.href;const n=el('span','rn',r.place+' ');n.append(el('small','',r.tag));
+    const t=el('span','tr '+(r.dir>0?'bad blink':r.dir<0?'good':'flat'),!isFinite(r.d)?'':(r.dir>0?'▲ +':r.dir<0?'▼ −':r.d>0?'→ +':r.d<0?'→ −':'→ ')+fmt(Math.abs(r.d),1));
+    const b=el('span','rb');if(r.dir){const i=el('i',r.dir>0?'up':'down');i.style.width=Math.min(50,Math.abs(r.d)*50).toFixed(0)+'%';b.append(i)}
+    a.append(n,el('span','rv',fmt(r.x)+' g/kg'),t,b);rr.append(a)}
+  rr.append(el('span','','Gram vann per kg luft. Endring under 0,2 regnes som uendret. Rød strek mot høyre er fuktigere, grønn mot venstre er tørrere.'));
+  $('stnote').textContent=isFinite(exh)?'Overslaget regner 15 000 m³/h ved 50 Hz og at luften fordeles etter spjeldåpningen. Det gir ca. '+fmt(Math.round(exh/100)*100,0)+' m³/h avkastluft nå. Kapasiteten er samme regnestykke med inntaket helt åpent og omluften stengt. Tallene er ikke målt.':'';}
 function stop(){clearInterval(timer);clearInterval(wxTimer)}
 function start(){stop();load();loadWx();wxTimer=setInterval(()=>{if(!document.hidden)loadWx()},600000);timer=setInterval(()=>{if(!document.hidden)load();else stamp()},60000)}
 setInterval(stamp,15000);
