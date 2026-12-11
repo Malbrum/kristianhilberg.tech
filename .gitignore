@@ -9,3 +9,6 @@ Thumbs.db
 
 # Vercel CLI link metadata
 .vercel
+
+# dependencies
+node_modules

@@ -21,6 +21,7 @@ td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-
 #err{background:#fdf3ec;border:1px solid #bc4c0c;color:#7a2f06;border-radius:6px;padding:10px 12px;margin-bottom:16px;white-space:pre-wrap}
 pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:auto;max-height:260px;white-space:pre-wrap;word-break:break-word}
 .ok{color:#0b6b3a;font-weight:600}.bad{color:#a02f08;font-weight:600}
+.stack{display:grid;gap:8px;max-width:340px}
 [hidden]{display:none!important}
 </style>
 <header><div><a class="back" href="/covent">← Modellen</a><h1>360.005 · Live</h1></div><div class="bar"><span class="muted" id="stamp"></span><button id="refresh" hidden>Oppdater</button><button id="logout" hidden>Logg ut</button></div></header>
@@ -34,7 +35,9 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 
 <section class="card" id="login" hidden>
 <h2>Logg inn</h2>
-<form class="bar" id="loginform"><input type="password" id="pw" placeholder="Passord" autocomplete="current-password" required aria-label="Passord"><button class="primary">Logg inn</button></form>
+<form id="loginform" class="stack"><input type="email" id="em" placeholder="E-post" autocomplete="username" required aria-label="E-post"><input type="password" id="pw" placeholder="Passord" autocomplete="current-password" aria-label="Passord">
+<div id="first" hidden class="stack"><p style="margin:0"><b>Første innlogging.</b> Velg ditt eget passord (minst 10 tegn) og skriv oppstartskoden du har fått.</p><input type="password" id="np" placeholder="Nytt passord" autocomplete="new-password" minlength="10" aria-label="Nytt passord"><input type="password" id="code" placeholder="Oppstartskode" autocomplete="off" aria-label="Oppstartskode"></div>
+<button class="primary">Logg inn</button></form>
 <p class="muted">Siden viser måleverdier fra ventilasjonsaggregatet i garasjen på Røa Bad. Den kan bare lese, ikke styre.</p>
 </section>
 
@@ -97,10 +100,16 @@ function stop(){clearInterval(timer)}
 function start(){stop();load();timer=setInterval(()=>{if(!document.hidden)load()},60000)}
 function view(v){show('setup',v==='setup');show('login',v==='login');show('dash',v==='dash');show('refresh',v==='dash');show('logout',v==='dash')}
 async function init(){
-  try{const s=await api('status');if(!s.configured){$('missing').textContent=s.missing.join(', ');view('setup')}else if(s.loggedIn){view('dash');start()}else view('login')}
+  try{const s=await api('status');if(!s.configured){$('missing').textContent=s.missing.join(', ');view('setup')}else if(s.user){view('dash');start()}else view('login')}
   catch(e){err('Får ikke kontakt med serveren: '+e.message)}
 }
-$('loginform').onsubmit=async e=>{e.preventDefault();try{await api('login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});$('pw').value='';err('');view('dash');start()}catch(x){err(x.message)}};
+const post=(op,body)=>api(op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+$('loginform').onsubmit=async e=>{e.preventDefault();const email=$('em').value;
+  try{let r;
+    if($('first').hidden){r=await post('login',{email,password:$('pw').value});if(r.needsSetup){show('first',true);$('pw').hidden=true;$('np').required=$('code').required=true;err('');$('np').focus();return}}
+    else r=await post('setup',{email,password:$('np').value,code:$('code').value});
+    for(const i of ['pw','np','code'])$(i).value='';show('first',false);$('pw').hidden=false;$('np').required=$('code').required=false;err('');view('dash');start()}
+  catch(x){err(x.message)}};
 $('logout').onclick=async()=>{stop();await api('logout').catch(()=>{});view('login')};
 $('refresh').onclick=()=>load();
 $('rediscover').onclick=()=>load('&rediscover=1');

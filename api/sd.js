@@ -29,28 +29,57 @@ const esc = (s) => String(s).replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&g
 const unesc = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, '&');
 
 function configured() {
-  return ['EBO_USER', 'EBO_PASS', 'SD_VIEW_PASSWORD'].filter((k) => !process.env[k]);
+  const need = ['EBO_USER', 'EBO_PASS', 'SD_VIEW_PASSWORD', 'SD_USERS'];
+  if (!process.env.SD_LOCAL_STORE) need.push('BLOB_READ_WRITE_TOKEN');
+  return need.filter((k) => !process.env[k]);
 }
 
-// ---------- innlogging for de som ser på siden ----------
+// ---------- brukere som får se siden ----------
+// SD_USERS: e-postadresser med tilgang, adskilt med komma.
+// Første gang setter brukeren sitt eget passord. Da kreves oppstartskoden (SD_VIEW_PASSWORD),
+// slik at ingen andre kan ta kontoen bare ved å kjenne e-postadressen.
+const USERS_BLOB = 'sd/users.json';
+const allowed = () => String(process.env.SD_USERS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+const normEmail = (e) => String(e || '').trim().toLowerCase();
+async function loadUsers() {
+  if (process.env.SD_LOCAL_STORE) { try { return JSON.parse(require('fs').readFileSync(process.env.SD_LOCAL_STORE, 'utf8')); } catch { return {}; } }
+  const { get } = require('@vercel/blob');
+  const r = await get(USERS_BLOB, { access: 'private' });
+  if (!r || r.statusCode !== 200) return {};
+  try { return JSON.parse(await new Response(r.stream).text()); } catch { return {}; }
+}
+async function saveUsers(u) {
+  const body = JSON.stringify(u);
+  if (process.env.SD_LOCAL_STORE) return require('fs').writeFileSync(process.env.SD_LOCAL_STORE, body);
+  const { put } = require('@vercel/blob');
+  await put(USERS_BLOB, body, { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
+}
+const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(String(pw), salt, 64, (e, k) => (e ? no(e) : ok(k))));
 function key() {
   return crypto.createHash('sha256').update('sd|' + process.env.SD_VIEW_PASSWORD + '|' + process.env.EBO_PASS).digest();
 }
-function sign(exp) {
-  return exp + '.' + crypto.createHmac('sha256', key()).update(String(exp)).digest('hex');
+function sign(email, exp) {
+  const body = Buffer.from(email).toString('base64url') + '.' + exp;
+  return body + '.' + crypto.createHmac('sha256', key()).update(body).digest('hex');
 }
 function authed(req) {
   const m = /(?:^|;\s*)sd=([^;]+)/.exec(req.headers.cookie || '');
-  if (!m) return false;
-  const [exp, mac] = m[1].split('.');
-  if (!exp || !mac || +exp < Date.now()) return false;
-  const good = sign(exp).split('.')[1];
-  return mac.length === good.length && crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(good));
+  if (!m) return null;
+  const [e, exp, mac] = m[1].split('.');
+  if (!e || !exp || !mac || +exp < Date.now()) return null;
+  const email = Buffer.from(e, 'base64url').toString();
+  const good = sign(email, exp).split('.')[2];
+  if (mac.length !== good.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(good))) return null;
+  return allowed().includes(email) ? email : null;
 }
-function samePassword(given) {
+function sameCode(given) {
   const a = crypto.createHash('sha256').update(String(given || '')).digest();
   const b = crypto.createHash('sha256').update(process.env.SD_VIEW_PASSWORD).digest();
   return crypto.timingSafeEqual(a, b);
+}
+function cookie(res, email) {
+  const exp = Date.now() + 30 * 24 * 3600 * 1000;
+  res.setHeader('Set-Cookie', `sd=${sign(email, exp)}; Path=/; Max-Age=${30 * 24 * 3600}; HttpOnly; Secure; SameSite=Strict`);
 }
 
 // ---------- EWS med digest ----------
@@ -271,25 +300,37 @@ module.exports = async (req, res) => {
   const op = (req.query && req.query.op) || 'data';
   const missing = configured();
 
-  if (op === 'status') return send(200, { configured: !missing.length, missing, loggedIn: !missing.length && authed(req) });
+  if (op === 'status') return send(200, { configured: !missing.length, missing, user: missing.length ? null : authed(req) });
   if (missing.length) return send(503, { error: 'Ikke satt opp ennå. Mangler: ' + missing.join(', ') });
 
-  if (op === 'login') {
+  if (op === 'login' || op === 'setup') {
     if (req.method !== 'POST') return send(405, { error: 'Bruk POST' });
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukjent';
     const rec = state.logins.get(ip) || { n: 0, at: 0 };
     if (Date.now() - rec.at > 10 * 60 * 1000) rec.n = 0;
     if (rec.n >= 8) return send(429, { error: 'For mange forsøk. Vent ti minutter.' });
-    const pw = req.body && typeof req.body === 'object' ? req.body.password : '';
-    if (!samePassword(pw)) {
-      rec.n++; rec.at = Date.now(); state.logins.set(ip, rec);
-      await new Promise((r) => setTimeout(r, 800));
-      return send(401, { error: 'Feil passord' });
+    const fail = async (msg) => { rec.n++; rec.at = Date.now(); state.logins.set(ip, rec); await new Promise((r) => setTimeout(r, 800)); return send(401, { error: msg }); };
+    const b = req.body && typeof req.body === 'object' ? req.body : {};
+    const email = normEmail(b.email);
+    if (!allowed().includes(email)) return fail('Feil e-post eller passord');
+    const users = await loadUsers();
+    const u = users[email];
+    if (op === 'login') {
+      if (!u) return send(200, { needsSetup: true });
+      const k = await scrypt(b.password, Buffer.from(u.salt, 'hex'));
+      const good = Buffer.from(u.hash, 'hex');
+      if (k.length !== good.length || !crypto.timingSafeEqual(k, good)) return fail('Feil e-post eller passord');
+    } else {
+      if (u) return fail('Passord er allerede satt for denne brukeren');
+      if (!sameCode(b.code)) return fail('Feil oppstartskode');
+      if (String(b.password || '').length < 10) return send(400, { error: 'Passordet må ha minst 10 tegn' });
+      const salt = crypto.randomBytes(16);
+      users[email] = { salt: salt.toString('hex'), hash: (await scrypt(b.password, salt)).toString('hex'), setAt: new Date().toISOString() };
+      await saveUsers(users);
     }
     state.logins.delete(ip);
-    const exp = Date.now() + 30 * 24 * 3600 * 1000;
-    res.setHeader('Set-Cookie', `sd=${sign(exp)}; Path=/; Max-Age=${30 * 24 * 3600}; HttpOnly; Secure; SameSite=Strict`);
-    return send(200, { ok: true });
+    cookie(res, email);
+    return send(200, { ok: true, user: email });
   }
   if (op === 'logout') {
     res.setHeader('Set-Cookie', 'sd=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict');
