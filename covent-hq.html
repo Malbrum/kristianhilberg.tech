@@ -340,14 +340,14 @@ const tgt=k=>{const q=P3[k]||P3.all,a=q.at||q.p;return[a[0],a[1]+(q.u1?cam.lift:
 // ---------- regissøren: bestemmer hva kameraet ser på ----------
 let shots=[],si=-1,cur=null,from=null,goal=null,tShot=0,lock=0,nowT=0,paused=false,tr=TR;
 const lit=n=>Math.round(n/5)*5;
-function playlist(){const L=[];if(!D)return[{k:'all',kick:'Oversikt',title:'Garasjen U1 og U2',poi:'all',hold:11,get:()=>null}];
-  L.push({k:'all',kick:'Oversikt',title:'Garasjen U1 og U2',poi:'all',hold:11,get:()=>({big:fin(D.rate)&&D.rate>2?'ca. '+lit(D.rate)+' l/t':fin(D.rate)?'0 l/t':'–',cap:'vann ut med avkastluften akkurat nå (overslag)',lines:[fin(D.fresh)?'Tilluften er '+fmt(D.fresh*100,0)+' % friskluft og '+fmt((1-D.fresh)*100,0)+' % omluft.':'',wx?'Ute '+fmt(wx.now.T)+' °C. Inntaket holder '+fmt(D.T90)+' °C.':'']})});
-  for(const t of todo.slice(0,4))L.push({k:'todo:'+t.id,kick:t.lvl>1?'Må håndteres':'Følg med',lvl:t.lvl,title:t.title,poi:t.poi,hold:10,get:()=>{const q=todo.find(x=>x.id===t.id);return q?{big:q.val,lines:[q.detail],spark:q.spark,now:q.now,unit:q.unit,dec:q.dec}:null}});
-  L.push({k:'unit',kick:'Aggregatet',title:'Luften gjennom aggregatet',poi:'unit',hold:12,get:()=>({big:fmt(D.T40)+' °C',cap:'tilluft'+(fin(D.sp40)?' · settpunkt '+fmt(D.sp40)+' °C':''),lines:['Viftene går på '+fmt(D.hz40,0)+' og '+fmt(D.hz50,0)+' Hz. '+fmt(D.face,0)+' % av friskluften går gjennom gjenvinneren.','Varmeventilen står på '+fmt(D.sb,0)+' %.']})});
-  const seen=new Set(L.map(s=>s.poi));
-  for(const c of chg.filter(c=>!seen.has(c.poi)).slice(0,4)){seen.add(c.poi);L.push({k:'chg:'+c.key,kick:'Endret',lvl:c.cls==='bad'?1:null,title:c.label,poi:c.poi,hold:9,get:()=>{const q=chg.find(x=>x.key===c.key);return q?{big:fmt(q.now,q.dec)+' '+q.unit,cap:(q.dir>0?'opp ':'ned ')+fmt(Math.abs(q.d),q.dec)+' '+q.unit+' på '+q.mins+' minutter',spark:q.spark,now:q.now,unit:q.unit,dec:q.dec}:null}})}
-  if(L.length<4)L.push({k:'u2',kick:'Rommene',title:'Fukt i rommene i U2',poi:'u2',hold:11,get:()=>{const r=D.rooms.filter(r=>fin(r.xa)).sort((a,b)=>b.xa-a.xa);return r.length?{big:fmt(r[0].xa)+' g/kg',cap:'høyest: '+r[0].place,lines:[r.slice(1).map(q=>q.place+' '+fmt(q.xa)).join(', ')+' g/kg.']}:null}});
-  return L}
+function playlist(){const all={k:'all',kick:'Oversikt',title:'Garasjen U1 og U2',poi:'all',hold:11,get:()=>D?{big:fin(D.rate)&&D.rate>2?'ca. '+lit(D.rate)+' l/t':fin(D.rate)?'0 l/t':'–',cap:'vann ut med avkastluften akkurat nå (overslag)',lines:[fin(D.fresh)?'Tilluften er '+fmt(D.fresh*100,0)+' % friskluft og '+fmt((1-D.fresh)*100,0)+' % omluft.':'',wx?'Ute '+fmt(wx.now.T)+' °C. Inntaket holder '+fmt(D.T90)+' °C.':'']}:null};
+  if(!D)return[all];
+  const B=[],U=[],put=s=>(s.poi==='all'||s.poi==='u2'||ZONE[s.poi]?B:U).push(s),seen=new Set(['all','unit']);
+  for(const t of todo.slice(0,4)){seen.add(t.poi);put({k:'todo:'+t.id,kick:t.lvl>1?'Må håndteres':'Følg med',lvl:t.lvl,title:t.title,poi:t.poi,hold:10,get:()=>{const q=todo.find(x=>x.id===t.id);return q?{big:q.val,lines:[q.detail],spark:q.spark,now:q.now,unit:q.unit,dec:q.dec}:null}})}
+  for(const c of chg.filter(c=>!seen.has(c.poi)).slice(0,4)){if(seen.has(c.poi))continue;seen.add(c.poi);put({k:'chg:'+c.key,kick:'Endret',lvl:c.cls==='bad'?1:null,title:c.label,poi:c.poi,hold:9,get:()=>{const q=chg.find(x=>x.key===c.key);return q?{big:fmt(q.now,q.dec)+' '+q.unit,cap:(q.dir>0?'opp ':'ned ')+fmt(Math.abs(q.d),q.dec)+' '+q.unit+' på '+q.mins+' minutter',spark:q.spark,now:q.now,unit:q.unit,dec:q.dec}:null}})}
+  if(B.length+U.length<2)B.push({k:'u2',kick:'Rommene',title:'Fukt i rommene i U2',poi:'u2',hold:11,get:()=>{const r=D.rooms.filter(r=>fin(r.xa)).sort((a,b)=>b.xa-a.xa);return r.length?{big:fmt(r[0].xa)+' g/kg',cap:'høyest: '+r[0].place,lines:[r.slice(1).map(q=>q.place+' '+fmt(q.xa)).join(', ')+' g/kg.']}:null}});
+  const unit={k:'unit',kick:'Aggregatet',title:'Luften gjennom aggregatet',poi:'unit',hold:12,get:()=>({big:fmt(D.T40)+' °C',cap:'tilluft'+(fin(D.sp40)?' · settpunkt '+fmt(D.sp40)+' °C':''),lines:['Viftene går på '+fmt(D.hz40,0)+' og '+fmt(D.hz50,0)+' Hz. '+fmt(D.face,0)+' % av friskluften går gjennom gjenvinneren.','Varmeventilen står på '+fmt(D.sb,0)+' %.']})};
+  return[all,...B,unit,...U]}
 function camFor(s){const q=P3[s.poi]||P3.all,as=W/H,ds=q.u1||q.ret?Math.max(1,1.25/as):Math.max(1,1.3/as);
   return{tx:q.p[0],ty:q.p[1]+(q.u1?q.lift:0),tz:q.p[2],yaw:q.yaw,pitch:q.pitch,dist:q.d*ds,lift:q.lift,d0:q.f===1?.16:1,d1:q.f===0?.22:q.f===2?.85:1,drift:RM?0:q.drift==null?.16:q.drift}}
 let segDirty=true;
@@ -459,10 +459,10 @@ function particles(T,ly,k0,A){if(!D||!parts.length)return;for(const b of buckets
 function text(s,x,y,size,align,a,color,w){if(!s||a<=.01)return;ctx.save();ctx.globalCompositeOperation='source-over';ctx.font=(w||500)+' '+size.toFixed(1)+'px "Barlow SC","Bahnschrift","Arial Narrow",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.globalAlpha=a;ctx.strokeStyle='rgba(4,17,26,.9)';ctx.lineWidth=size*.32;ctx.strokeText(s,x,y);ctx.fillStyle=color||ICE;ctx.fillText(s,x,y);ctx.restore()}
 // Verdier skrevet inn i aggregatet: [sted i modellen, festepunkt i mm, tekst]
 const ULAB=[['ute',[-2600,600,1040],[-2600,1420,1040],()=>wx?'Ute '+fmt(wx.now.T)+' °C · '+fmt(wx.now.rh,0)+' % RF':'Friskluft'],['intake',[-600,600,1040],[-900,-240,1040],()=>'Inntak RT90  '+fmt(D.T90)+' °C'],
-  ['ka40',[140,290,300],[520,-520,300],()=>'KA40  '+fmt(D.o40,0)+' % åpent'],['ka50',[140,1840,300],[-250,2560,300],()=>'Avkast KA50  '+fmt(D.o50,0)+' % åpent'],
-  ['lx01',[2040,2130,120],[1950,2700,120],()=>'Gjenvinner LX01 · bypass '+fmt(D.byp,0)+' % åpen'],['ka42',[3480,1130,140],[3250,3000,140],()=>'Omluft KA42  '+fmt(D.o42,0)+' % åpent'],
-  ['jv40',[4090,2140,1040],[4250,2760,1040],()=>'Tilluftsvifte JV40  '+fmt(D.hz40,0)+' Hz'],['jv50',[4090,170,1040],[3900,-330,1040],()=>'Avtrekksvifte JV50  '+fmt(D.hz50,0)+' Hz'],
-  ['coil',[5100,1955,1040],[5250,2480,1040],()=>'Varmebatteri  '+fmt(D.sb,0)+' %'],['supply',[6484,1550,1040],[7150,1900,1040],()=>'Tilluft RT40  '+fmt(D.T40)+' °C'],['extract',[6484,600,1040],[7150,240,1040],()=>'Avtrekk RT50  '+fmt(D.T50)+' °C · '+fmt(D.RF,0)+' % RF']];
+  ['ka40',[140,290,300],[520,-520,300],()=>'KA40  '+fmt(D.o40,0)+' % åpent'],['ka50',[140,1840,300],[-750,2380,300],()=>'Avkast KA50  '+fmt(D.o50,0)+' % åpent'],
+  ['lx01',[2040,2130,120],[1900,2950,120],()=>'Gjenvinner LX01 · bypass '+fmt(D.byp,0)+' % åpen'],['ka42',[3480,1130,140],[3450,3350,140],()=>'Omluft KA42  '+fmt(D.o42,0)+' % åpent'],
+  ['jv40',[4090,2140,1040],[4550,2900,1040],()=>'Tilluftsvifte JV40  '+fmt(D.hz40,0)+' Hz'],['jv50',[4090,170,1040],[3900,-330,1040],()=>'Avtrekksvifte JV50  '+fmt(D.hz50,0)+' Hz'],
+  ['coil',[5100,1955,1040],[5500,2400,1040],()=>'Varmebatteri  '+fmt(D.sb,0)+' %'],['supply',[6484,1550,1040],[7150,1900,1040],()=>'Tilluft RT40  '+fmt(D.T40)+' °C'],['extract',[6484,600,1040],[7150,240,1040],()=>'Avtrekk RT50  '+fmt(D.T50)+' °C · '+fmt(D.RF,0)+' % RF']];
 function ulabels(ly,A){if(!D)return;const size=REM*.86,focus=cur&&P3[cur.poi]&&P3[cur.poi].ret?cur.poi:null;
   for(const [key,a,b,fn] of ULAB){const on=!focus||focus===key;if(narrow&&!on)continue;const p=up(a[0],a[1],a[2]),q=up(b[0],b[1],b[2]),pa=P(p[0],p[1]+ly,p[2]),pb=P(q[0],q[1]+ly,q[2]);if(!pa||!pb)continue;const al=(on?1:.3)*A;
     ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.strokeStyle=HOLO;ctx.globalAlpha=.5*al;ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(pa[0],pa[1],2.2,0,7);ctx.fillStyle=ICE;ctx.globalAlpha=.9*al;ctx.fill();
@@ -480,13 +480,14 @@ function tethers(){if(cam.lift<4||cam.dist<60)return;ctx.save();ctx.setLineDash(
 // Ringer under bygningen, så dreiningen er lett å lese
 function rings(){const y=-.8;ctx.beginPath();for(const r of [50,82]){for(let i=0;i<96;i++){const a=i/96*2*Math.PI,b=(i+1)/96*2*Math.PI;seg(r*1.28*Math.cos(a),y,r*.9*Math.sin(a),r*1.28*Math.cos(b),y,r*.9*Math.sin(b))}}
   for(let i=0;i<72;i++){const a=i/72*2*Math.PI,r0=82,r1=i%6?84:88;seg(r0*1.28*Math.cos(a),y,r0*.9*Math.sin(a),r1*1.28*Math.cos(a),y,r1*.9*Math.sin(a))}glow(HOLO,1,.2*Math.max(cam.d1,.4))}
-function nodes(T){if(!D)return;const A=cam.d1,far=cam.dist>30;if(A<.3)return;
+function nodes(T){if(!D)return;const A=cam.d1,far=cam.dist>30,boxes=[];if(A<.3)return;
   for(const r of D.rooms){const z=ZONE[r.zone],a=P(z[0],.05,z[1]),b=P(z[0],4.2,z[1]);if(!a||!b||!fin(r.xa))continue;const col=r.dir>0?WARN:ICE;
     ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);glow(col,1.1,.75*A);
     if(r.dir>0&&!RM){const f=(T/2.6+z[0]*.01)%1,R=.8+f*5.2;ctx.beginPath();for(let i=0;i<28;i++){const p=i/28*2*Math.PI,q=(i+1)/28*2*Math.PI;seg(z[0]+R*Math.cos(p),.05,z[1]+R*Math.sin(p),z[0]+R*Math.cos(q),.05,z[1]+R*Math.sin(q))}glow(WARN,1.2,(1-f)*.8*A)}
     ctx.beginPath();ctx.arc(b[0],b[1],clamp(b[2]*.45,3,7),0,7);ctx.fillStyle=col;ctx.globalAlpha=A;ctx.fill();
-    if(far){const s=REM*(narrow?.8:.88),x=b[0]+s*.75,ty=b[1]-s*.05;let tx=x;if(r.dir){ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=A;ctx.fillStyle=r.dir>0?WARN:GOOD;ctx.beginPath();const h=s*.36;if(r.dir>0){ctx.moveTo(x+h,ty-h);ctx.lineTo(x+2*h,ty+h*.8);ctx.lineTo(x,ty+h*.8)}else{ctx.moveTo(x+h,ty+h);ctx.lineTo(x+2*h,ty-h*.8);ctx.lineTo(x,ty-h*.8)}ctx.fill();ctx.restore();tx=x+s*1.0}
-      text((narrow?r.tag:r.place)+'  '+fmt(r.xa)+(narrow?'':' g/kg'),tx,ty,s,'left',.95*A)}}
+    if(far){const s=REM*(narrow?.8:.88),x=b[0]+s*.75,lab=(narrow?r.tag:r.place)+'  '+fmt(r.xa)+(narrow?'':' g/kg'),wl=lab.length*s*.5+s*1.2;let ty=b[1]-s*.05,tx=x;
+      for(let n=0;n<4&&boxes.some(q=>x<q[0]+q[2]&&x+wl>q[0]&&Math.abs(ty-q[1])<s*1.15);n++)ty-=s*1.2;boxes.push([x,ty,wl]);if(r.dir){ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=A;ctx.fillStyle=r.dir>0?WARN:GOOD;ctx.beginPath();const h=s*.36;if(r.dir>0){ctx.moveTo(x+h,ty-h);ctx.lineTo(x+2*h,ty+h*.8);ctx.lineTo(x,ty+h*.8)}else{ctx.moveTo(x+h,ty+h);ctx.lineTo(x+2*h,ty-h*.8);ctx.lineTo(x,ty-h*.8)}ctx.fill();ctx.restore();tx=x+s*1.0}
+      text(lab,tx,ty,s,'left',.95*A)}}
   if(far&&A>.5){const p=P(56,0,37);if(p)text('U2',p[0],p[1],REM*.9,'left',.6*A,MIST);const q=P(56,2.9+cam.lift,37);if(q&&cam.d0>.5)text('U1',q[0],q[1],REM*.9,'left',.6*cam.d0,MIST)}}
 // Siktet som låser seg på det kameraet har gått til, med strek bort til utropet
 function reticle(T){const q3=cur&&P3[cur.poi];if(!q3||!q3.ret||lock<=0)return;const t=tgt(cur.poi),q=P(t[0],t[1],t[2]);if(!q)return;
