@@ -17,7 +17,7 @@
 .card{border:1px solid #ced7d4;border-radius:8px;padding:14px;min-width:0;background:#fbfcfa}
 .hint{font-size:12.5px;color:#50676a;margin:4px 0 10px}
 #sens{width:100%;border-collapse:collapse;font-size:13px}#sens td,#sens th{padding:3px 4px;text-align:left;border-bottom:1px solid #e3e8e5}
-#sens input{width:66px;font:inherit;padding:3px 4px;border:1px solid #b5c2be;border-radius:4px}#sens select{padding:3px 4px;font-size:12.5px;width:100%;min-width:120px}
+#sens input{width:66px;font:inherit;padding:3px 4px;border:1px solid #b5c2be;border-radius:4px}
 .row{display:grid;grid-template-columns:1fr 74px;gap:2px 8px;align-items:center;margin:7px 0;font-size:13.5px}.row input[type=range]{grid-column:1/3;width:100%;margin:0}.row output{text-align:right;font-weight:600}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi{background:#fff;border:1px solid #dfe5e2;border-radius:6px;padding:8px 10px}.kpi b{display:block;font-size:21px;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:#50676a}
 .kpi.warn{border-color:#c0392b;background:#fdf3f1}.kpi.warn b{color:#a32a1d}
@@ -69,11 +69,14 @@ const zones={u1:['Felles parkering U1',0,[21.87,5.4,22.58]],u2o:['Offentlig park
 let sensors=[['RM601',18.72,53.32,'bv','Større bodareal'],['RM602',19.58,49.86,'bn','Mindre bodareal'],['RM603',26.77,32.8,'bt','Bod ved bassengteknisk'],['RM604',19.39,60.95,'u2p','Garasje U2'],['RM605',29.38,37.93,'t19','Bassengteknisk rom'],['Avtrekk RF50',17.9,63,'agg','målt i aggregatet']];
 const LIVE=[['560.001-RM601_Tmp','560.001-RM601_RH'],['560.001-RM602_Tmp','560.001-RM602_RH'],['560.001-RM603_Tmp','560.001-RM603_RH'],['560.001-RM604_Tmp','560.001-RM604_RH'],['560.001-RM605_Tmp','560.001-RM605_RH'],['360.005-RT50','360.005-RF50']];
 let liveVals=null,liveAt=null,signedIn=false,build='';
+const SIM=new URLSearchParams(location.search).has('sim');
+// Slik Bravida beskriver plasseringen (e-post 06.05.2026)
+const PLACE=['Større bodareal','Mindre bodareal','Bodareal utenfor bassengteknisk rom','Garasje U2','Bassengteknisk rom','Aggregatet, avtrekksluft'];
 const cur=i=>liveVals?liveVals[i]:[sensors[i][1],sensors[i][2]];
 const P=[['tu','Utetemperatur',-25,15,1,'°C',-4],['rfu','Uteluft, fukt',30,100,5,'% RF',80],['jv50','Avtrekksvifte JV50',0,50,1,'Hz',50],['jv40','Tilluftsvifte JV40',0,50,1,'Hz',50],['ka40','Inntaksspjeld KA40',0,100,5,'%',40],['pre','Forvarming før gjenvinner',-25,15,1,'°C',-25],['area','Våt gulvflate',0,2000,50,'m²',500],['depth','Vanndybde på gulvet',0,10,.5,'mm',3],['pool','Fukt fra bassengteknisk',0,600,20,'l/døgn',240],['tg','Garasjetemperatur',10,24,1,'°C',20]];
 const presets=[['Normal vinterdrift',{tu:-4,jv50:50,jv40:50,ka40:40,pre:-25,port:false}],['Nødløsning 10.12.',{tu:-4,jv50:50,jv40:25,ka40:0,pre:-25,port:true}],['Med forvarming 8 °C',{tu:-4,jv50:50,jv40:50,ka40:40,pre:8,port:false}],['Sprengkulde −25 °C',{tu:-25,jv50:50,jv40:50,ka40:40,pre:-25,port:false}]];
 let s={port:false};P.forEach(p=>s[p[0]]=p[6]);let mode='m',view=null,res=null;
-try{const a=JSON.parse(localStorage.getItem('covent360-lab2')||'null');if(a&&Array.isArray(a.sensors)&&a.sensors.length===sensors.length)sensors=a.sensors.map((r,i)=>[sensors[i][0],+r[1],+r[2],zones[r[3]]?r[3]:sensors[i][3],sensors[i][4]]);if(a&&a.s)for(const k in s)if(typeof a.s[k]===typeof s[k])s[k]=a.s[k]}catch(e){}
+try{const a=JSON.parse(localStorage.getItem('covent360-lab2')||'null');if(a&&Array.isArray(a.sensors)&&a.sensors.length===sensors.length)sensors=a.sensors.map((r,i)=>[sensors[i][0],+r[1],+r[2],sensors[i][3],sensors[i][4]]);if(a&&a.s)for(const k in s)if(typeof a.s[k]===typeof s[k])s[k]=a.s[k]}catch(e){}
 const save=()=>{try{localStorage.setItem('covent360-lab2',JSON.stringify({sensors,s}))}catch(e){}};
 function sim(s){const Qn=15000,Tg=s.tg,Qe=Qn*s.jv50/50,Qs=Qn*s.jv40/50,Qint=Qs*s.ka40/100;let Qport=Math.max(0,Qe-Qs);if(!s.port)Qport=Math.min(Qport,1500);
 const Qf=Qint+Qport,m=Qf*1.2,xo=X(s.tu,s.rfu),xs=X(Tg-3,100),xsat=X(Tg,100),c=27.9*s.area/1000,S=s.pool/24;
@@ -115,11 +118,11 @@ for(const [k,v] of Object.entries({cx:x,cy:y,r:4.5,fill:it.c,stroke:'#fff','stro
 window.__overlay=v=>{view=v;place()};
 function hint(){const p=$('senshint');if(!p)return;p.replaceChildren();
 if(liveVals)p.append('Live fra SD-anlegget, lest kl. '+liveAt.toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+'. Oppdateres hvert minutt. ');
-else{p.append('Avlest i Building Operation 10.12.2026 kl. 15.27. Verdiene kan overskrives. ');if(!signedIn){const a=document.createElement('a');a.href='/covent-live';a.textContent='Logg inn for live verdier.';p.append(a,' ')}}
-p.append('Plassering etter Bravidas liste 06.05.2026. Hvilket bodareal som er størst, og hvor i garasjen RM604 henger, er antatt og kan endres i listen.');
+else{p.append('Avlest i Building Operation 10.12.2026 kl. 15.27. '+(SIM?'Verdiene kan overskrives. ':''));if(!signedIn){const a=document.createElement('a');a.href='/covent-live';a.textContent='Logg inn for live verdier.';p.append(a,' ')}}
+p.append('Plassering etter Bravidas liste 06.05.2026. Hvor merkene for RM601, RM602 og RM604 står i modellen er antatt.');
 const lb=$('livebadge');if(lb){lb.replaceChildren();if(liveVals){const b=document.createElement('b');b.textContent='● Live';lb.append(b,' · lest kl. '+liveAt.toLocaleTimeString('nb-NO'))}}}
-function sensTable(){const tb=$('sens').tBodies[0];tb.replaceChildren();sensors.forEach((r,i)=>{const tr=tb.insertRow(),v=cur(i),x=v?X(v[0],v[1]):NaN;const n=tr.insertCell();n.textContent=r[0];n.title=r[4];const sel=document.createElement('select');for(const k in zones)sel.add(new Option(zones[k][0],k));sel.value=r[3];sel.setAttribute('aria-label',r[0]+' plassering');sel.onchange=()=>{r[3]=sel.value;save();place()};tr.insertCell().append(sel);
-[1,2].forEach(j=>{const td=tr.insertCell();if(liveVals){td.className='ro';td.textContent=v?(j===1?f1(v[0]):f0(v[1])):'–';return}const inp=document.createElement('input');inp.type='number';inp.step='0.1';inp.value=r[j];inp.setAttribute('aria-label',r[0]+(j===1?' temperatur':' fukt'));inp.onchange=()=>{const q=parseFloat(inp.value);if(isFinite(q)&&(j===1?q>-30&&q<60:q>0&&q<=100)){r[j]=q;save();sensTable();place()}else inp.value=r[j]};td.append(inp)});
+function sensTable(){const tb=$('sens').tBodies[0];tb.replaceChildren();sensors.forEach((r,i)=>{const tr=tb.insertRow(),v=cur(i),x=v?X(v[0],v[1]):NaN;const n=tr.insertCell();n.textContent=r[0];n.title=r[4];tr.insertCell().textContent=PLACE[i];
+[1,2].forEach(j=>{const td=tr.insertCell();if(liveVals||!SIM){td.className='ro';td.textContent=v?(j===1?f1(v[0]):f0(v[1])):'–';return}const inp=document.createElement('input');inp.type='number';inp.step='0.1';inp.value=r[j];inp.setAttribute('aria-label',r[0]+(j===1?' temperatur':' fukt'));inp.onchange=()=>{const q=parseFloat(inp.value);if(isFinite(q)&&(j===1?q>-30&&q<60:q>0&&q<=100)){r[j]=q;save();sensTable();place()}else inp.value=r[j]};td.append(inp)});
 const g=tr.insertCell();g.textContent=v?f1(x):'–';g.style.fontWeight='600';if(v)g.style.color=col(x);tr.insertCell().textContent=v?f1(dew(x))+' °C':'–'})}
 // Innloggede får romfølerne og avtrekket live fra SD-anlegget. Andre ser avlesningen fra 10.12.
 async function live(){try{const r=await fetch('/api/sd?op=data&fast=1',{credentials:'same-origin'});if(!r.ok)return r.status!==401&&r.status!==409;const j=await r.json(),num=n=>{const p=(j.points||[]).find(p=>p.path.endsWith('/'+n));return p&&p.value!=null&&p.value!==''?parseFloat(p.value):NaN};
@@ -147,7 +150,7 @@ function focusZone(k){const z=zones[k];if(!z)return;const fl=document.querySelec
 const want=new URLSearchParams(location.search).get('rom'),hit=want&&sensors.find(r=>r[0]===want);
 if(hit){const t=setInterval(()=>{if(document.body.dataset.ready==='true'){clearInterval(t);focusZone(hit[3])}},200)}
 // Simuleringen er skjult inntil videre. Den vises med ?sim=1 i adressen.
-if(new URLSearchParams(location.search).has('sim')){$('mode').hidden=$('simcard').hidden=$('rescard').hidden=false;$('labgrid').classList.remove('solo');$('labtitle').textContent='Fukt og drift'}
+if(SIM){$('mode').hidden=$('simcard').hidden=$('rescard').hidden=false;$('labgrid').classList.remove('solo');$('labtitle').textContent='Fukt og drift'}
 sensTable();controls();run();goLive();
 })();
 </script></html>
