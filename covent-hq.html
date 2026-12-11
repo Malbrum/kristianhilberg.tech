@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#04111a">
+<title>360.005 · HQ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Crect x='-12' y='-12' width='24' height='24' rx='5' fill='%2304111a'/%3E%3Cg fill='%23dff1fb'%3E%3Cpath d='M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z'/%3E%3Cpath d='M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z' transform='rotate(120)'/%3E%3Cpath d='M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z' transform='rotate(240)'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/barlow-semi-condensed-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Michroma";src:url(/assets/fonts/michroma-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow SC";src:url(/assets/fonts/barlow-semi-condensed-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow SC";src:url(/assets/fonts/barlow-semi-condensed-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Barlow SC";src:url(/assets/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--ink:#04111a;--ice:#dff1fb;--mist:#86a9bd;--dim:#5d7f92;--holo:#6fc3ea;--hair:rgba(190,228,250,.2);--hair2:rgba(190,228,250,.1);--glass:rgba(7,26,38,.62);
+--cold:#3f9cff;--warm:#ea7636;--ok:#22c46b;--warn:#fbb315;--crit:#f0514d;--s:var(--mist);
+--disp:"Michroma","Eurostile","Bank Gothic",sans-serif;--ui:"Barlow SC","Bahnschrift","DIN Alternate","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html{font-size:clamp(13px,.94vw,38px);background:var(--ink)}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:var(--ice);font:400 1rem/1.35 var(--ui);display:grid;grid-template-columns:minmax(17rem,21.5rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+background:radial-gradient(115% 95% at 58% 44%,#0c2a3b 0%,#071b29 42%,#04111a 80%)}
+body.idle{cursor:none}
+[hidden]{display:none!important}
+[data-l="2"]{--s:var(--crit)}[data-l="1"]{--s:var(--warn)}[data-l="0"]{--s:var(--ok)}
+h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+.ico{display:inline-grid;flex:none;width:1.15rem;height:1.15rem}.ico svg{width:100%;height:100%;display:block}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+
+/* meny */
+#bar{grid-column:1/-1;position:relative;z-index:6;display:flex;align-items:center;gap:1.5rem;padding:.5rem 1.4rem;background:linear-gradient(#04111a,#04111ad0)}
+#bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--hair) 8%,rgba(190,228,250,.45) 50%,var(--hair) 92%,transparent)}
+.brand{display:flex;align-items:center;gap:.7rem;color:var(--ice);text-decoration:none}
+.brand svg{width:1.9rem;height:1.9rem;color:var(--ice)}
+.brand b{font:400 .86rem var(--disp);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.brand i{font:500 .8rem var(--ui);font-style:normal;color:var(--mist);border:1px solid var(--hair);border-radius:.25rem;padding:.02rem .42rem}
+#rotorg{transform-origin:0 0;animation:spin linear infinite;animation-duration:0s}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav{display:flex;gap:.2rem;margin-left:.8rem}
+nav a{position:relative;padding:.55rem 1rem;color:var(--mist);text-decoration:none;font-weight:500;font-size:1.02rem;letter-spacing:.03em;white-space:nowrap;transition:color .2s}
+nav a::after{content:"";position:absolute;left:50%;right:50%;bottom:.12rem;height:2px;border-radius:1px;background:var(--ice);box-shadow:0 0 .7rem .05rem var(--holo);transition:left .25s,right .25s}
+nav a:hover{color:var(--ice)}nav a:hover::after{left:34%;right:34%}
+nav a[aria-current]{color:#fff;font-weight:600}nav a[aria-current]::after{left:1rem;right:1rem}
+.sys{margin-left:auto;display:flex;align-items:center;gap:1.1rem;font-size:.92rem;color:var(--mist);white-space:nowrap}
+#live{display:flex;align-items:center;gap:.45rem}#live i{width:.55rem;height:.55rem;border-radius:50%;background:var(--mist)}
+#live[data-s="ok"] i{background:var(--ok);box-shadow:0 0 0 0 rgba(34,196,107,.6);animation:ping 2.4s ease-out infinite}#live[data-s="old"] i{background:var(--warn)}#live b{color:var(--ice);font-weight:600}
+@keyframes ping{70%{box-shadow:0 0 0 .5rem rgba(34,196,107,0)}100%{box-shadow:0 0 0 0 rgba(34,196,107,0)}}
+#clock{font:400 .92rem var(--disp);letter-spacing:.1em;color:var(--ice)}
+button{font:inherit;color:var(--mist);background:none;border:1px solid var(--hair);border-radius:.3rem;padding:.32rem .5rem;cursor:pointer;display:grid;place-items:center}
+button:hover{color:var(--ice);border-color:rgba(190,228,250,.5)}button svg{width:1.05rem;height:1.05rem;display:block}
+
+/* scene */
+#stage{grid-column:1/-1;grid-row:2;position:relative;min-height:0;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--hair2) 1px,transparent 1px) 0 0/100% 4.5rem,linear-gradient(90deg,var(--hair2) 1px,transparent 1px) 0 0/4.5rem 100%;-webkit-mask-image:radial-gradient(75% 80% at 58% 48%,#000 0,transparent 78%);mask-image:radial-gradient(75% 80% at 58% 48%,#000 0,transparent 78%);opacity:.5}
+#stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5.5rem;background:linear-gradient(transparent,rgba(4,17,26,.82));pointer-events:none}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mist);font-size:1rem;text-align:center;max-width:26rem}
+
+/* venstre: tilstand og liste */
+.glass{background:var(--glass);border:1px solid var(--hair);border-radius:.35rem;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#rail{grid-column:1;grid-row:2;z-index:3;margin:1.1rem 0 1.1rem 1.4rem;display:flex;flex-direction:column;gap:.8rem;min-height:0;overflow:hidden}
+#state{display:flex;gap:.8rem;align-items:center;padding:.85rem 1rem .9rem;border-left:.3rem solid var(--s)}
+#state .ico{width:2rem;height:2rem}
+#state h1{font:400 1.32rem/1.15 var(--disp);letter-spacing:.07em;text-transform:uppercase}
+#state p{color:var(--mist);font-size:.92rem;margin-top:.2rem}
+#todo{display:flex;flex-direction:column;gap:.45rem;flex:0 1 auto;min-height:0;overflow:hidden}#state,#chgbox{flex:none}
+#todo li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.1rem .65rem;align-items:start;padding:.6rem .8rem .65rem;cursor:pointer;overflow:hidden}
+#todo li .ico{margin-top:.12rem}
+#todo b{font-weight:600;font-size:1.02rem;line-height:1.2}
+#todo em{font-style:normal;font-weight:600;font-size:1.02rem;white-space:nowrap}
+#todo span.d{display:none;grid-column:2/-1;color:var(--mist);font-size:.86rem;line-height:1.3}#todo li.on span.d,#todo li[data-l="2"] span.d{display:block}
+#todo li::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--s)}
+#todo li.on{border-color:var(--s);background:rgba(16,48,66,.78)}
+#todo li.on::after{width:calc(var(--p,0)*100%)}
+#chgbox{padding:.7rem .9rem .75rem}
+#chgbox h2,.lab{font:500 .82rem var(--ui);color:var(--mist);letter-spacing:.02em}
+#chg li{display:flex;justify-content:space-between;gap:.8rem;padding:.28rem 0;border-top:1px solid var(--hair2);font-size:.95rem}
+#chg li:first-child{border-top:0;margin-top:.25rem}
+#chg em{font-style:normal;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:.35rem}
+.tri{width:.62rem;height:.62rem;flex:none}.tri.bad{fill:var(--warn)}.tri.good{fill:var(--ok)}.tri.neutral{fill:var(--mist)}
+
+/* utrop for det kameraet ser på */
+#call{grid-column:2;grid-row:2;z-index:3;justify-self:end;align-self:start;margin:1.3rem 1.6rem 0 0;width:min(21rem,36vw);padding:.85rem 1.05rem 1rem;border-top:.18rem solid var(--s);opacity:0}
+#call[data-l="-1"]{--s:var(--holo)}
+#call .kick{display:flex;align-items:center;gap:.45rem;font:500 .84rem var(--ui);color:var(--mist)}
+#call .kick .ico{width:.95rem;height:.95rem}
+#call h2{font:600 1.22rem/1.2 var(--ui);margin:.3rem 0 .1rem}
+#call .big{display:block;font:600 2.7rem/1.05 var(--ui);letter-spacing:-.01em}
+#call .cap{display:block;color:var(--mist);font-size:.88rem}
+#call p{color:var(--mist);font-size:.92rem;margin-top:.4rem;line-height:1.35}
+#call p b{color:var(--ice);font-weight:600}
+svg.spark{display:block;width:100%;height:2rem;margin-top:.5rem;overflow:visible}
+svg.spark polyline{fill:none;stroke:var(--dim);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+svg.spark circle{fill:var(--ice)}
+.sparkl{display:flex;justify-content:space-between;color:var(--dim);font-size:.74rem;margin-top:.15rem}
+
+/* hva kameraet ser på nå */
+#now{grid-column:2;grid-row:2;z-index:3;align-self:end;justify-self:start;margin:0 0 .9rem 1.3rem;display:flex;align-items:center;gap:.9rem;color:var(--mist);font-size:.88rem;max-width:calc(100% - 2.6rem)}
+#now b{color:var(--ice);font-weight:600}
+#segs{display:flex;gap:.28rem}
+#segs button{width:1.7rem;height:.9rem;padding:0;border:0;border-radius:0;background:none;position:relative}
+#segs button::before,#segs button::after{content:"";position:absolute;left:0;top:50%;height:2px;margin-top:-1px;border-radius:1px}
+#segs button::before{right:0;background:rgba(190,228,250,.22)}#segs button[data-l="2"]::before{background:rgba(240,81,77,.45)}#segs button[data-l="1"]::before{background:rgba(251,179,21,.4)}
+#segs button::after{width:0;background:var(--ice)}#segs button.done::after{width:100%;opacity:.55}
+#segs button.on::after{width:calc(var(--p,0)*100%)}
+
+/* instrumentrekken */
+#strip{grid-column:1/-1;grid-row:3;position:relative;z-index:4;display:grid;grid-template-columns:1.05fr 1.15fr 1.2fr .95fr 1.35fr 1.05fr;background:linear-gradient(#04111acc,#04111a)}
+#strip::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--hair) 8%,rgba(190,228,250,.45) 50%,var(--hair) 92%,transparent)}
+.ins{padding:.7rem 1.1rem .8rem;border-left:1px solid var(--hair2);min-width:0;display:flex;flex-direction:column;gap:.18rem}.ins:first-child{border-left:0}
+.lab small{color:var(--dim);font-size:.76rem;margin-left:.3rem}
+.val{font:600 1.75rem/1.1 var(--ui);display:flex;align-items:baseline;gap:.3rem;white-space:nowrap}.val small{font:500 .86rem var(--ui);color:var(--mist)}
+.val .ico{align-self:center;width:1.2rem;height:1.2rem;margin-right:.15rem}
+.sub{color:var(--mist);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:.42rem;border-radius:.21rem;background:rgba(190,228,250,.13);overflow:hidden;margin:.28rem 0 .12rem}.meter i{display:block;height:100%;width:0;border-radius:.21rem;background:var(--ice);transition:width .8s}
+.zero{position:relative;height:.42rem;border-radius:.21rem;margin:.28rem 0 .12rem;background:linear-gradient(90deg,rgba(240,81,77,.3),rgba(251,179,21,.22) 49.6%,var(--ink) 49.6%,var(--ink) 50.4%,rgba(190,228,250,.14) 50.4%)}
+.zero i{position:absolute;top:50%;left:50%;width:.72rem;height:.72rem;margin:-.36rem 0 0 -.36rem;border-radius:50%;background:var(--ice);box-shadow:0 0 0 2px var(--ink);transition:left .8s}
+.split{display:flex;gap:2px;height:1.05rem;margin:.35rem 0 .2rem}.split i{display:block;border-radius:.16rem;min-width:2px;flex:1;transition:flex .8s}.split .c{background:var(--cold)}.split .w{background:var(--warm)}
+.two{display:flex;gap:1.1rem;overflow:visible}.two b{color:var(--ice);font-weight:600;font-size:1.05rem}.key{display:inline-block;width:.6rem;height:.6rem;border-radius:.12rem;margin-right:.35rem}.key.c{background:var(--cold)}.key.w{background:var(--warm)}
+.fans{display:flex;gap:1.2rem;margin-top:.25rem}.fans>span{display:flex;align-items:center;gap:.5rem;white-space:nowrap}.fans>span>span{display:flex;flex-direction:column}.fans b{font:600 1.5rem/1.1 var(--ui)}.fans small{color:var(--mist);font-size:.8rem}
+.rot{width:1.7rem;height:1.7rem;color:var(--ice);flex:none}.rot g{transform-origin:0 0;animation:spin linear infinite;animation-duration:0s}
+.temps{display:grid;grid-template-columns:repeat(4,auto);gap:.1rem 1rem;justify-content:start;margin-top:.15rem}.temps span{display:flex;flex-direction:column}.temps small{color:var(--mist);font-size:.8rem}.temps b{font:600 1.5rem/1.1 var(--ui);white-space:nowrap}
+#strip svg.spark{height:1.35rem;margin-top:.15rem}
+#foot{grid-column:1/-1;padding:.25rem 1.1rem .4rem;color:var(--dim);font-size:.72rem;border-top:1px solid var(--hair2)}
+
+/* innlogging */
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(4,17,26,.9);padding:1.5rem}
+#gate div{max-width:24rem;text-align:center;padding:1.6rem 1.8rem}
+#gate h2{font:400 1.1rem var(--disp);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem}
+#gate p{color:var(--mist);margin-bottom:1.1rem}
+#gate a{display:inline-block;color:var(--ink);background:var(--ice);text-decoration:none;font-weight:600;padding:.6rem 1.2rem;border-radius:.3rem}
+
+@media(max-width:820px){
+html{font-size:15px}
+body{display:block;height:auto;min-height:100dvh;overflow:auto}
+#bar{position:sticky;top:0;flex-wrap:wrap;gap:.35rem .8rem;padding:.5rem .8rem .2rem}
+nav{order:3;flex-basis:100%;margin:0 -.8rem;padding:0 .4rem;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{padding:.5rem .75rem}nav a[aria-current]::after{left:.75rem;right:.75rem}
+#clock,#fs{display:none}
+#stage{height:min(54vh,30rem);min-height:19rem}
+#stage::before{-webkit-mask-image:radial-gradient(90% 80% at 50% 48%,#000 0,transparent 80%);mask-image:radial-gradient(90% 80% at 50% 48%,#000 0,transparent 80%)}
+#now{margin:.7rem .8rem 0;max-width:none;flex-wrap:wrap;gap:.4rem .8rem;justify-self:auto}
+#call{margin:.7rem .8rem 0;width:auto;transform:none;justify-self:auto}
+#rail{margin:.7rem .8rem 0;overflow:visible}
+#strip{grid-template-columns:1fr 1fr;margin-top:.8rem}.ins{border-left:0;border-top:1px solid var(--hair2)}.ins:nth-child(even){border-left:1px solid var(--hair2)}
+.ins.wide{grid-column:1/-1}.sub{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){#rotorg,.rot g,#live i{animation:none!important}}
+body.film #live i{animation:none}
+</style>
+</head>
+<body>
+<header id="bar">
+<a class="brand" href="/covent-hq" aria-label="Røa Bad 360.005, HQ"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10.6" fill="none" stroke="currentColor" stroke-width=".8" opacity=".5"/><g id="rotorg"><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor"/><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor" opacity=".55" transform="rotate(120)"/><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor" opacity=".55" transform="rotate(240)"/></g><circle r="1.7" fill="#04111a" stroke="currentColor" stroke-width=".8"/></svg><b>Røa Bad</b><i>360.005</i></a>
+<nav aria-label="Sider"><a href="/covent-hq" aria-current="page">HQ</a><a href="/covent-live">Oversikt</a><a href="/covent-aggregat">Aggregat</a><a href="/covent">Rom og luftveier</a></nav>
+<div class="sys"><span id="live" data-s="wait"><i></i><span id="livet">Kobler til</span></span><time id="clock"></time><button id="fs" type="button" aria-label="Fullskjerm" title="Fullskjerm"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/></svg></button></div>
+</header>
+<main id="stage" aria-label="Garasjen og aggregatet i 3D"><canvas id="gl"></canvas><canvas id="fx"></canvas><p id="msg" hidden></p></main>
+<div id="now" hidden><span>Kameraet ser på <b id="nowt"></b></span><div id="segs"></div><span id="nowc"></span></div>
+<article id="call" class="glass" data-l="-1" hidden></article>
+<aside id="rail">
+<section id="state" class="glass" data-l="w"><span class="ico" id="stateico"></span><div><h1 id="statew">Kobler til</h1><p id="states">Henter verdier fra anlegget</p></div></section>
+<ol id="todo" aria-label="Ting å håndtere"></ol>
+<section id="chgbox" class="glass" hidden><h2>Endret den siste timen</h2><ul id="chg"></ul></section>
+</aside>
+<footer id="strip">
+<div class="ins"><span class="lab">Avfukting<small>overslag</small></span><b class="val"><span id="dryv">–</span><small>liter i timen</small></b><div class="meter" id="drym"><i></i></div><span class="sub" id="drys">&nbsp;</span></div>
+<div class="ins" id="insm"><span class="lab">Kondensmargin i inntaket</span><b class="val"><span class="ico" id="mico" hidden></span><span id="mv">–</span><small>°C</small></b><div class="zero" id="mz" title="Til venstre for midten er inntaket kaldere enn duggpunktet"><i></i></div><span class="sub" id="ms">&nbsp;</span></div>
+<div class="ins wide"><span class="lab">Tilluften består av<small>etter spjeldåpning</small></span><div class="split" id="split"><i class="c"></i><i class="w"></i></div><span class="sub two"><span><i class="key c"></i><b id="fr">–</b> friskluft</span><span><i class="key w"></i><b id="re">–</b> omluft</span></span></div>
+<div class="ins wide"><span class="lab">Vifter</span><div class="fans"><span><svg class="rot" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10.6" fill="none" stroke="currentColor" stroke-width=".8" opacity=".5"/><g id="r40"><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor"/><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor" opacity=".55" transform="rotate(120)"/><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor" opacity=".55" transform="rotate(240)"/></g></svg><span><b id="hz40">–</b><small>tilluft</small></span></span><span><svg class="rot" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10.6" fill="none" stroke="currentColor" stroke-width=".8" opacity=".5"/><g id="r50"><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor"/><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor" opacity=".55" transform="rotate(120)"/><path d="M0 0C-3.2-2-4.2-6-1-9.6 3.2-7 3.2-3 0 0Z" fill="currentColor" opacity=".55" transform="rotate(240)"/></g></svg><span><b id="hz50">–</b><small>avtrekk</small></span></span></div></div>
+<div class="ins wide"><span class="lab">Temperaturer</span><div class="temps"><span><small>Ute</small><b id="tu">–</b></span><span><small>Inntak</small><b id="ti">–</b></span><span><small>Tilluft</small><b id="tt">–</b></span><span><small>Avtrekk</small><b id="ta">–</b></span></div></div>
+<div class="ins wide"><span class="lab">Fukt i avtrekket</span><b class="val"><span id="hv">–</span><small>g/kg</small><small id="hrf"></small></b><svg class="spark" id="hsp" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"></svg><span class="sub" id="hs">&nbsp;</span></div>
+<p id="foot">Alle tall er lest fra SD-anlegget eller regnet ut fra dem. Overslagene regner 15 000 m³/h ved 50 Hz og at luften fordeles etter spjeldåpningen. <span id="cred"></span></p>
+</footer>
+<div id="gate" hidden><div class="glass"><h2>HQ</h2><p id="gatet">Logg inn for å se anlegget.</p><a href="/covent-live?til=/covent-hq">Logg inn</a></div></div>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const fin=Number.isFinite;
+const fmt=(n,d=1)=>fin(n)?n.toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/^-/,'−'):'–';
+const sgn=(n,d=1)=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),d);
+const dew=(t,rh)=>{if(!fin(t)||!fin(rh)||rh<=0)return NaN;const g=Math.log(rh/100)+17.62*t/(243.12+t);return 243.12*g/(17.62-g)};
+const gkg=(t,rh)=>{if(t==null||rh==null||!fin(t)||!fin(rh))return NaN;const e=rh/100*6.112*Math.exp(17.62*t/(243.12+t));return 622*e/(1013.25-e)};
+const hm=t=>new Date(t).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'}),hms=t=>new Date(t).toLocaleTimeString('nb-NO');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ICE='#dff1fb',HOLO='#6fc3ea',WARN='#fbb315',CRIT='#f0514d',GOOD='#22c46b',MIST='#86a9bd';
+// Tilstand vises alltid med både form og tekst, aldri bare farge.
+const ICO={2:'<svg viewBox="0 0 20 20"><path d="M10 1.6 19.2 17.8H.8Z" fill="#f0514d"/><path d="M10 7.2v5M10 14.9v.2" stroke="#04111a" stroke-width="2.1" stroke-linecap="round"/></svg>',
+1:'<svg viewBox="0 0 20 20"><path d="M10 1.2 18.8 10 10 18.8 1.2 10Z" fill="#fbb315"/><path d="M10 5.8v5M10 13.6v.2" stroke="#04111a" stroke-width="2.1" stroke-linecap="round"/></svg>',
+0:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="#22c46b"/><path d="m5.9 10.3 2.8 2.8 5.5-5.7" fill="none" stroke="#04111a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+w:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.6" fill="none" stroke="#86a9bd" stroke-width="2" stroke-dasharray="4 4"/></svg>',
+'-1':'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.2" fill="#6fc3ea"/><circle cx="10" cy="10" r="7.8" fill="none" stroke="#6fc3ea" stroke-width="1.4"/></svg>'};
+const tri=(dir,cls)=>'<svg class="tri '+cls+'" viewBox="0 0 12 12" aria-hidden="true"><path d="'+(dir>0?'M6 1.2 11.2 10.4H.8Z':dir<0?'M6 10.8.8 1.6h10.4Z':'M1 4.8h10v2.4H1Z')+'"/></svg>';
+
+// ---------- data fra SD-anlegget (samme kilde som de andre sidene) ----------
+const ROOMS=[['RM601','Større bodareal','bv'],['RM602','Mindre bodareal','bn'],['RM603','Bod ved bassengteknisk','bt'],['RM604','Garasje U2','u2p'],['RM605','Bassengteknisk rom','t19']];
+let V=new Map(),trend=null,ref=null,wx=null,lastAt=0,build='',D=null,todo=[],chg=[],okData=false;
+const v=n=>{const x=V.get(n);return x==null?NaN:x};
+const ser=n=>trend&&trend.s&&trend.s[n]||null;
+const xser=(tk,rk)=>{const a=ser(tk),b=ser(rk);return a&&b?a.map((t,i)=>gkg(t,b[i])).map(x=>fin(x)?x:null):null};
+const inv=s=>s?s.map(x=>x==null?null:100-clamp(x,0,100)):null;
+async function api(op){const r=await fetch('/api/sd?op='+op,{credentials:'same-origin'});let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||'Feil '+r.status);e.status=r.status;throw e}return j}
+function mergeTrend(n){let o=null;try{o=JSON.parse(localStorage.getItem('covent-trend')||'null')}catch(e){}
+  if(o&&Array.isArray(o.t)&&o.s){const cut=Date.now()-3*3600e3,first=n.t.length?n.t[0]:Infinity,keep=[];o.t.forEach((t,i)=>{if(t>=cut&&t<first-60000)keep.push(i)});
+    if(keep.length){const s={};for(const k in n.s)s[k]=keep.map(i=>{const q=(o.s[k]||[])[i];return q==null?null:q}).concat(n.s[k]);n={t:keep.map(i=>o.t[i]).concat(n.t),s}}}
+  try{localStorage.setItem('covent-trend',JSON.stringify(n))}catch(e){}return n}
+// Endring fra målingen for omtrent en time siden (eldste måling som er 4,5–75 minutter gammel).
+function base(s){if(!trend||!s)return null;const tn=Date.now();for(let i=0;i<trend.t.length;i++){const q=s[i];if(q==null||!fin(q))continue;const age=tn-trend.t[i];if(age>=4.5*60000&&age<=75*60000)return{v:q,mins:Math.round(age/60000)}}return null}
+function avg20(tk,rk,xn){const a=[],cut=Date.now()-20*60000,A=ser(tk),B=ser(rk);if(A&&B)trend.t.forEach((t,i)=>{if(t>=cut){const q=gkg(A[i],B[i]);if(fin(q))a.push(q)}});if(fin(xn))a.push(xn);return a.length?a.reduce((p,c)=>p+c,0)/a.length:NaN}
+const since=()=>{if(!D||!D.refT)return'';const age=Date.now()-D.refT,d=new Date(D.refT);return age>=23*3600e3?'det siste døgnet':'siden '+(d.toDateString()===new Date().toDateString()?'':'i går ')+'kl. '+hm(d)};
+
+function derive(){
+  const T90=v('360.005-RT90'),T40=v('360.005-RT40'),T50=v('360.005-RT50'),RF=v('360.005-RF50'),T55=v('360.005-RT55'),co2=v('360.005-CO250'),co=v('360.005-CO50'),
+    s40=v('360.005-KA40_Pos'),s42=v('360.005-KA42_Pos'),s41=v('360.005-KA41AB_Pos'),s50=v('360.005-KA50_Pos'),sb=v('360.005-SB40_Pos'),hz40=v('360.005-JV40_Pos'),hz50=v('360.005-JV50_Pos');
+  // Spjeldretning som på de andre sidene: KA40 og KA50 åpner med økende signal, KA42 og bypass KA41AB stenger.
+  const o40=clamp(s40,0,100),o42=100-clamp(s42,0,100),byp=100-clamp(s41,0,100),o50=clamp(s50,0,100);
+  const fresh=o40+o42>0?o40/(o40+o42):NaN,Q40=15000*hz40/50,Q50=15000*hz50/50,exh=!fin(fresh)?NaN:o50<=0?0:Math.max(0,Q50-(1-fresh)*Q40);
+  const x=gkg(T50,RF),dp=dew(T50,RF),xo=wx?gkg(wx.now.T,wx.now.rh):NaN,rate=exh*1.2*(x-xo)/1000,cap=15000*1.2*(x-xo)/1000;
+  const okRef=!!ref&&Date.now()-ref.t>=30*60000;
+  const rooms=ROOMS.map(([tag,place,zone])=>{const tk='560.001-'+tag+'_Tmp',rk='560.001-'+tag+'_RH',T=v(tk),RH=v(rk),xn=gkg(T,RH),xa=avg20(tk,rk,xn),x0=okRef?gkg(ref.s[tk],ref.s[rk]):NaN,d=fin(xa)&&fin(x0)?Math.round((xa-x0)*10)/10:NaN;
+    return{tag,place,zone,tk,rk,T,RH,x:xn,xa,dp:dew(T,RH),d,dir:!fin(d)||Math.abs(d)<.2?0:d>0?1:-1}});
+  return{T90,T40,T50,RF,T55,co2,co,sb,hz40,hz50,o40,o42,byp,face:100-byp,o50,fresh,Q40,Q50,exh,x,dp,xo,rate,cap,margin:T90-dp,rooms,okRef,refT:ref?ref.t:0,sp40:v('RT40_SptCalc')}}
+
+// ---------- det som må håndteres ----------
+// Hver regel bygger på en målt verdi eller en innstilling som står i styringen. Grensene er forslag og kan justeres.
+function assess(){const A=[],add=(id,lvl,title,val,detail,poi,x)=>A.push(Object.assign({id,lvl,title,val,detail,poi},x||{}));
+  if(lastAt&&Date.now()-lastAt>150000)add('stale',2,'Ingen ferske data fra anlegget','','Sist lest kl. '+hms(lastAt)+'. Verdiene kan være utdaterte.','all');
+  for(const [tag,name,poi] of [['JV40','Tilluftsviften','jv40'],['JV50','Avtrekksviften','jv50']]){const al=v('360.005-'+tag+'Larm'),cmd=v('360.005-'+tag+'_Cmd'),ri=v('360.005-'+tag+'_Ri'),hz=v('360.005-'+tag+'_Pos');
+    if(al>0)add(tag+'a',2,'Alarm på '+name.toLowerCase(),'','Frekvensomformeren melder feil ('+tag+'Larm).',poi);
+    else if(cmd===1&&(ri===0||hz<1))add(tag+'s',2,name+' står','0 Hz','Den har startsignal, men går ikke.',poi);
+    else if(cmd===0)add(tag+'o',1,name+' er stoppet','','Styringen har ikke gitt startsignal.',poi)}
+  const ry=v('360.005-RY40');if(fin(ry)&&ry!==1)add('ry',2,'Røykføleren RY40 er ikke normal','','Verdien er '+fmt(ry,0)+'. Normal er 1.','supply');
+  for(const [n,t,poi] of [['QD40','Filtervakten på inntaket har slått ut','intake'],['QD50','Filtervakten på avtrekket har slått ut','extract'],['QD51','Trykkvakten over gjenvinneren har slått ut','lx01']])if(v('360.005-'+n)===1)add(n,1,t,'',n+' viser 1.',poi);
+  const m=D.margin;if(fin(m)&&m<0)add('kond',m<-3?2:1,'Kondensfare i inntaket',fmt(m)+' °C','Inntaksluften holder '+fmt(D.T90)+' °C. Duggpunktet i garasjeluften er '+fmt(D.dp)+' °C.','intake',{spark:marginSeries(),unit:'°C',dec:1,now:m});
+  const xs=xser('360.005-RT50','360.005-RF50'),tx=base(xs);if(tx&&tx.mins>=20){const perH=(D.x-tx.v)/tx.mins*60;if(perH>=.15)add('wet',1,'Luften i garasjen blir fuktigere','+'+fmt(perH)+' g/kg i timen','Målt i avtrekket de siste '+tx.mins+' minuttene.','extract',{spark:xs,unit:'g/kg',dec:1,now:D.x})}
+  const up=D.rooms.filter(r=>r.dir>0).sort((a,b)=>b.d-a.d);if(up.length)add('rooms',1,'Fuktigere i '+up.length+' av '+ROOMS.length+' rom','+'+fmt(up[0].d)+' g/kg',up.map(r=>r.place+' '+sgn(r.d)).join(', ')+' g/kg '+since()+'.',up[0].zone,{spark:xser(up[0].tk,up[0].rk),unit:'g/kg',dec:1,now:up[0].x});
+  if(wx)wx.notes.forEach((n,i)=>{if(n.level!=='warn')return;const cold=/^(Kald|Frost)/.test(n.text),snow=/^Snø/.test(n.text);
+    add('wx'+i,1,cold?'Kaldere vær på vei':snow?'Snø på vei':n.text.replace(/\.$/,''),cold&&wx.min?fmt(wx.min.T)+' °C':'',(cold||snow?(t=>t.charAt(0).toUpperCase()+t.slice(1))(n.text.replace(/^[^:]+:\s*/,''))+' ':'')+(cold?'Kaldere uteluft gir kaldere inntakskanal.':snow?'Snø som kjøres inn, smelter og gir mer fukt i garasjen.':'Varsel for Røa fra Meteorologisk institutt.'),'ute')});
+  if(fin(D.rate)&&D.rate<=2)add('dry',1,'Ingen avfukting nå','','Uteluften er like fuktig som luften i garasjen, eller avkastet er stengt.','exhaust');
+  if(D.co>=9)add('co',2,'Høyt CO-nivå',fmt(D.co)+' ppm','Over toppen av reguleringskurven på 9 ppm.','extract');else if(D.co>=6)add('co',1,'CO over 6 ppm',fmt(D.co)+' ppm','Styringen øker luftmengden.','extract');
+  if(D.co2>=800)add('co2',1,'CO₂ over 800 ppm',fmt(D.co2,0)+' ppm','Styringen øker luftmengden.','extract');
+  if(D.T55<10)add('frost',2,'Frostfare i varmebatteriet',fmt(D.T55)+' °C','Returtemperaturen er under 10 °C.','coil');else if(D.T55<16)add('frost',1,'Lav retur fra varmebatteriet',fmt(D.T55)+' °C','Under minstegrensen på 16 °C.','coil');
+  if(fin(D.sp40)&&D.T40<D.sp40-3)add('t40',1,'Tilluften er kald',fmt(D.T40)+' °C','Settpunktet er '+fmt(D.sp40)+' °C.','supply');
+  return A.sort((a,b)=>b.lvl-a.lvl)}
+function marginSeries(){const a=ser('360.005-RT90'),b=ser('360.005-RT50'),c=ser('360.005-RF50');return a&&b&&c?a.map((t,i)=>{const d=dew(b[i]==null?NaN:b[i],c[i]==null?NaN:c[i]);return t==null||!fin(d)?null:t-d}):null}
+
+// ---------- det som har endret seg den siste timen ----------
+// [nøkkel, navn, enhet, desimaler, terskel, dårlig retning (+1 opp, −1 ned, 0 nøytral), sted i modellen, verdi nå, måleserie]
+function metrics(){const M=[
+  ['RT90','Inntakstemperaturen','°C',1,1,-1,'intake',D.T90,ser('360.005-RT90')],['RT40','Tilluften','°C',1,1,0,'supply',D.T40,ser('360.005-RT40')],['RT50','Avtrekket','°C',1,1,0,'extract',D.T50,ser('360.005-RT50')],
+  ['x50','Fukt i avtrekket','g/kg',1,.15,1,'extract',D.x,xser('360.005-RT50','360.005-RF50')],['RT55','Retur fra varmebatteriet','°C',1,2,-1,'coil',D.T55,ser('360.005-RT55')],
+  ['CO2','CO₂','ppm',0,50,1,'extract',D.co2,ser('360.005-CO250')],['CO','CO','ppm',1,1,1,'extract',D.co,ser('360.005-CO50')],
+  ['KA40','Inntaksspjeldet','%',0,5,0,'ka40',D.o40,ser('360.005-KA40_Pos')],['KA42','Omluftspjeldet','%',0,5,0,'ka42',D.o42,inv(ser('360.005-KA42_Pos'))],['KA41','Bypass-spjeldet','%',0,5,0,'lx01',D.byp,inv(ser('360.005-KA41AB_Pos'))],['KA50','Avkastspjeldet','%',0,5,0,'ka50',D.o50,ser('360.005-KA50_Pos')],
+  ['SB40','Varmeventilen','%',0,5,0,'coil',D.sb,ser('360.005-SB40_Pos')],['JV40','Tilluftsviften','Hz',0,2,0,'jv40',D.hz40,ser('360.005-JV40_Pos')],['JV50','Avtrekksviften','Hz',0,2,0,'jv50',D.hz50,ser('360.005-JV50_Pos')]];
+  for(const r of D.rooms)M.push([r.tag,r.place,'g/kg',1,.2,1,r.zone,r.x,xser(r.tk,r.rk)]);return M}
+function changes(){const C=[];for(const [key,label,unit,dec,thr,bad,poi,now,s] of metrics()){const b=base(s);if(!b||!fin(now))continue;const d=now-b.v;if(Math.abs(d)<thr)continue;const dir=d>0?1:-1;
+    C.push({key,label,unit,dec,poi,now,d,mins:b.mins,dir,score:Math.abs(d)/thr,cls:bad===0||b.mins<20?'neutral':dir===bad?'bad':'good',spark:s})}
+  return C.sort((a,b)=>b.score-a.score)}
+
+// ---------- skjermteksten rundt hologrammet ----------
+function spark(svg,vals,now){svg.replaceChildren();const a=(vals||[]).filter(x=>x!=null&&fin(x));if(fin(now))a.push(now);if(a.length<3)return false;
+  let lo=Math.min(...a),hi=Math.max(...a);if(hi-lo<1e-6){lo-=1;hi+=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const pt=(x,i)=>[(i/(a.length-1)*100).toFixed(1),(22-(x-lo)/(hi-lo)*20).toFixed(1)],pl=document.createElementNS(NS,'polyline'),c=document.createElementNS(NS,'circle');
+  pl.setAttribute('points',a.map((x,i)=>pt(x,i).join(',')).join(' '));const l=pt(a[a.length-1],a.length-1);c.setAttribute('cx',l[0]);c.setAttribute('cy',l[1]);c.setAttribute('r','1.9');svg.append(pl,c);return[a[0],a[a.length-1]]}
+function renderRail(){const L=!okData?'w':todo.length?todo[0].lvl:0,st=$('state');st.dataset.l=L;$('stateico').innerHTML=ICO[L];
+  $('statew').textContent=L==='w'?'Kobler til':L===2?'Må håndteres':L===1?'Følg med':'Alt normalt';
+  const n2=todo.filter(t=>t.lvl===2).length,n1=todo.length-n2;
+  $('states').textContent=L==='w'?'Henter verdier fra anlegget':!todo.length?'Ingen ting å håndtere akkurat nå':(n2?n2+' ting krever handling':'')+(n2&&n1?', ':'')+(n1?n1+' å følge med på':'');
+  const ol=$('todo');ol.replaceChildren();
+  for(const t of todo.slice(0,5)){const li=el('li','glass');li.dataset.l=t.lvl;li.dataset.k='todo:'+t.id;const i=el('span','ico');i.innerHTML=ICO[t.lvl];li.append(i,el('b','',t.title),el('em','',t.val||''),el('span','d',t.detail));li.onclick=()=>jump('todo:'+t.id);ol.append(li)}
+  const ul=$('chg');ul.replaceChildren();for(const c of chg.slice(0,4)){const li=el('li'),e=el('em');e.innerHTML=tri(c.dir,c.cls);e.append(sgn(c.d,c.dec)+' '+c.unit);li.append(el('span','',c.label),e);li.title='Siste '+c.mins+' minutter';ul.append(li)}
+  $('chgbox').hidden=!chg.length;markRail()}
+let liOn=null,segOn=null,callAt=0,callIn=0;
+function markRail(){liOn=null;for(const li of $('todo').children){const on=!!cur&&cur.k===li.dataset.k;li.classList.toggle('on',on);if(on)liOn=li}}
+function renderStrip(){const d=D,rot=(id,hz)=>{$(id).style.animationDuration=hz>0?(100/hz).toFixed(2)+'s':'0s'};
+  const has=fin(d.rate);$('dryv').textContent=!has?'–':d.rate>2?'ca. '+Math.round(d.rate/5)*5:'0';
+  const use=has&&d.cap>0?clamp(d.rate/d.cap):0;$('drym').firstChild.style.width=(use*100).toFixed(0)+'%';
+  $('drys').textContent=!has?(fin(d.x)?'venter på været ute fra MET':'venter på målinger'):d.cap>2?'bruker '+Math.round(use*100)+' % av ca. '+Math.round(d.cap/5)*5+' l/t som er mulig nå':'uteluften er like fuktig som garasjeluften';
+  const m=d.margin,ml=!fin(m)?-1:m<-3?2:m<0?1:0;$('mv').textContent=fmt(m);$('mico').hidden=ml<1;if(ml>0)$('mico').innerHTML=ICO[ml];$('mz').firstChild.style.left=(50+clamp(fin(m)?m:0,-6,6)/12*100).toFixed(1)+'%';
+  $('ms').textContent=fin(m)?'inntak '+fmt(d.T90)+' °C mot duggpunkt '+fmt(d.dp)+' °C':'';
+  const f=d.fresh;if(fin(f)){$('split').children[0].style.flex=String(Math.max(f,.01));$('split').children[1].style.flex=String(Math.max(1-f,.01))}$('fr').textContent=fin(f)?fmt(f*100,0)+' %':'–';$('re').textContent=fin(f)?fmt((1-f)*100,0)+' %':'–';
+  $('hz40').textContent=fmt(d.hz40,0)+' Hz';$('hz50').textContent=fmt(d.hz50,0)+' Hz';rot('r40',d.hz40);rot('r50',d.hz50);$('rotorg').style.animationDuration=d.hz40>0?(100/d.hz40).toFixed(2)+'s':'0s';
+  $('tu').textContent=wx?fmt(wx.now.T)+'°':'–';$('ti').textContent=fmt(d.T90)+'°';$('tt').textContent=fmt(d.T40)+'°';$('ta').textContent=fmt(d.T50)+'°';
+  $('hv').textContent=fmt(d.x);$('hrf').textContent=fin(d.RF)?'· '+fmt(d.RF,0)+' % RF':'';const xs=xser('360.005-RT50','360.005-RF50'),b=base(xs);spark($('hsp'),xs,d.x);
+  $('hs').textContent=!b?'trend kommer om få minutter':Math.abs(d.x-b.v)<.15?'stabil de siste '+b.mins+' minuttene':(d.x>b.v?'blir fuktigere: ':'tørker: ')+sgn(d.x-b.v)+' g/kg på '+b.mins+' min';
+  $('cred').textContent=wx?'Vær: '+wx.credit+'.':''}
+function renderCall(){const c=$('call'),g=cur&&cur.get();if(!g){c.hidden=true;return}c.hidden=false;c.dataset.l=cur.lvl==null?-1:cur.lvl;c.replaceChildren();
+  const k=el('span','kick');if(cur.lvl>0){const i=el('span','ico');i.innerHTML=ICO[cur.lvl];k.append(i)}k.append(cur.kick);c.append(k,el('h2','',cur.title));
+  if(g.big)c.append(el('b','big',g.big));if(g.cap)c.append(el('span','cap',g.cap));for(const l of g.lines||[])if(l)c.append(el('p','',l));
+  if(g.spark){const s=document.createElementNS(NS,'svg');s.setAttribute('class','spark');s.setAttribute('viewBox','0 0 100 24');s.setAttribute('preserveAspectRatio','none');s.setAttribute('role','img');const ends=spark(s,g.spark,g.now);
+    if(ends){s.setAttribute('aria-label','Utvikling de siste timene');const lab=el('div','sparkl');lab.append(el('span','',fmt(ends[0],g.dec==null?1:g.dec)+(g.unit?' '+g.unit:'')+' kl. '+hm(trend.t[0])),el('span','','nå '+fmt(ends[1],g.dec==null?1:g.dec)+(g.unit?' '+g.unit:'')));c.append(s,lab)}}
+  callRect=null}
+function refresh(){if(!V.size)return;if(!okData){shots=[];si=-1}okData=true;D=derive();todo=assess();chg=changes();flowSetup();renderRail();renderStrip();if(cur&&$('call').classList.contains('in')){renderCall();$('call').style.opacity=1}
+  const old=Date.now()-lastAt>150000,lv=$('live');lv.dataset.s=old?'old':'ok';$('livet').replaceChildren(el('b','',old?'Forsinket':'Live'),' · lest '+hms(lastAt))}
+function gate(kind){const g=$('gate');if(!kind){g.hidden=true;return}g.hidden=false;$('gatet').textContent=kind==='sd'?'Tilkoblingen til SD-anlegget er ikke satt opp ennå. Åpne oversikten for å fullføre.':'Logg inn for å se anlegget.'}
+let pollT=0,wxT=0;
+async function load(){try{const s=await api('data&fast=1&trend=1');if(s.build){if(build&&build!==s.build){location.reload();return}build=s.build}
+    const m=new Map();for(const p of s.points||[]){if(p.value==null||p.value==='')continue;const n=parseFloat(p.value);if(fin(n))m.set(p.path.slice(p.path.lastIndexOf('/')+1),n)}
+    if(m.size){V=m;lastAt=new Date(s.at).getTime()}if(s.trend)trend=mergeTrend(s.trend);if(s.ref)ref=s.ref;gate(false);refresh();if(s.progress||!m.size)setTimeout(load,3000)}
+  catch(e){if(e.status===401)return gate('login');if(e.status===409)return gate('sd');if(okData)refresh()}}
+async function loadWx(){try{wx=await api('weather');refresh()}catch(e){}}
+function start(){load();loadWx();clearInterval(pollT);clearInterval(wxT);pollT=setInterval(()=>{if(!document.hidden)load()},60000);wxT=setInterval(()=>{if(!document.hidden)loadWx()},600000)}
+
+// ---------- kamera ----------
+const stage=$('stage'),glc=$('gl'),fxc=$('fx'),ctx=fxc.getContext('2d'),FOV=32*Math.PI/180,NEAR=.3,TR=2.6;
+let W=0,H=0,dpr=1,qual=1,cx=0,cy=0,focal=1,narrow=false,REM=16,callRect=null;
+const cam={tx:2,ty:6,tz:0,yaw:.2,pitch:.75,dist:230,lift:2,d0:1,d1:.85};
+let eye=[0,0,0],Fv=[0,0,-1],Rv=[1,0,0],Uv=[0,1,0];
+function resize(){const r=stage.getBoundingClientRect();W=Math.max(2,r.width);H=Math.max(2,r.height);narrow=innerWidth<=820;dpr=Math.min(devicePixelRatio||1,2,3840/W)*qual;
+  for(const c of [glc,fxc]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}cx=narrow?W/2:W*.575;cy=narrow?H*.56:H*.53;focal=(H/2)/Math.tan(FOV/2);REM=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;callRect=null}
+new ResizeObserver(resize).observe(stage);
+function setCam(){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cw=Math.cos(cam.yaw);
+  eye=[cam.tx+cam.dist*cp*sy,cam.ty+cam.dist*sp,cam.tz+cam.dist*cp*cw];Fv=[-cp*sy,-sp,-cp*cw];Rv=[cw,0,-sy];Uv=[-sy*sp,cp,-cw*sp]}
+function P(x,y,z){x-=eye[0];y-=eye[1];z-=eye[2];const d=x*Fv[0]+y*Fv[1]+z*Fv[2];if(d<NEAR)return null;const k=focal/d;return[cx+(x*Rv[0]+z*Rv[2])*k,cy-(x*Uv[0]+y*Uv[1]+z*Uv[2])*k,k]}
+// Legger en linje til gjeldende bane, klippet mot nærplanet.
+function seg(ax,ay,az,bx,by,bz){ax-=eye[0];ay-=eye[1];az-=eye[2];bx-=eye[0];by-=eye[1];bz-=eye[2];
+  let da=ax*Fv[0]+ay*Fv[1]+az*Fv[2],db=bx*Fv[0]+by*Fv[1]+bz*Fv[2];if(da<NEAR&&db<NEAR)return;
+  if(da<NEAR){const t=(NEAR-da)/(db-da);ax+=(bx-ax)*t;ay+=(by-ay)*t;az+=(bz-az)*t;da=NEAR}else if(db<NEAR){const t=(NEAR-db)/(da-db);bx+=(ax-bx)*t;by+=(ay-by)*t;bz+=(az-bz)*t;db=NEAR}
+  const ka=focal/da,kb=focal/db;ctx.moveTo(cx+(ax*Rv[0]+az*Rv[2])*ka,cy-(ax*Uv[0]+ay*Uv[1]+az*Uv[2])*ka);ctx.lineTo(cx+(bx*Rv[0]+bz*Rv[2])*kb,cy-(bx*Uv[0]+by*Uv[1]+bz*Uv[2])*kb)}
+function glow(color,w,a){if(a<=.004)return;ctx.strokeStyle=color;ctx.globalAlpha=Math.min(1,a*.17);ctx.lineWidth=w*4.6;ctx.stroke();ctx.globalAlpha=Math.min(1,a);ctx.lineWidth=w;ctx.stroke()}
+
+// ---------- steder kameraet kan gå til ----------
+// Aggregatet tegnes der modellen har det (aggregatrom 1U61 på U1). Målene i mm er de samme som på aggregatsiden.
+const U0=[-9.9,2.9,9.2],up=(x,y,z)=>[U0[0]+x/1000,U0[1]+y/1000,U0[2]+(2180-z)/1000],UC=up(2962,1160,1090);
+const ZONE={bv:[-50.8,-24.34],bn:[-28.79,-33.51],bt:[34.01,-17.22],u2p:[-28.08,-9.17],t19:[16.44,-19.12]};
+const P3={all:{p:[2,9,3],d:212,yaw:Math.PI-.7,pitch:.54,lift:22,f:2,drift:.55},u2:{p:[-2,.5,-17],d:122,yaw:Math.PI-.25,pitch:.66,lift:30,f:1,drift:.5},
+  unit:{p:up(2800,1000,1090),u1:1,d:12.6,yaw:.34,pitch:.2,lift:22,f:0,drift:.2},
+  ute:{p:up(-1500,760,1040),u1:1,d:10.6,yaw:.6,pitch:.17,lift:22,f:0,ret:.85,at:up(-2350,650,1040)},intake:{p:up(-350,760,1040),u1:1,d:10.6,yaw:.5,pitch:.18,lift:22,f:0,ret:.9,at:up(-900,640,1040)},
+  ka40:{p:up(140,570,720),u1:1,d:6.8,yaw:.5,pitch:.2,lift:22,f:0,ret:.62},ka50:{p:up(140,1560,720),u1:1,d:6.8,yaw:.5,pitch:.24,lift:22,f:0,ret:.62},exhaust:{p:up(-500,1550,1040),u1:1,d:7.6,yaw:.55,pitch:.24,lift:22,f:0,ret:.7},
+  lx01:{p:up(2040,1140,400),u1:1,d:8.2,yaw:.3,pitch:.2,lift:22,f:0,ret:1.15},ka42:{p:up(3480,1130,1090),u1:1,d:7.6,yaw:.16,pitch:.22,lift:22,f:0,ret:.75},
+  jv40:{p:up(4090,1740,1040),u1:1,d:6.6,yaw:.1,pitch:.2,lift:22,f:0,ret:.55},jv50:{p:up(4090,570,1040),u1:1,d:6.6,yaw:.1,pitch:.18,lift:22,f:0,ret:.55},
+  coil:{p:up(5100,1610,1040),u1:1,d:6.8,yaw:-.08,pitch:.2,lift:22,f:0,ret:.6},supply:{p:up(6350,1550,1040),u1:1,d:7.8,yaw:-.22,pitch:.2,lift:22,f:0,ret:.7},extract:{p:up(6350,600,1040),u1:1,d:7.8,yaw:-.22,pitch:.18,lift:22,f:0,ret:.7}};
+const ZYAW={bv:.45,bn:.15,u2p:.3,t19:-.25,bt:-.45};
+for(const k in ZONE)P3[k]={p:[ZONE[k][0],1.2,ZONE[k][1]],d:70,yaw:Math.PI+ZYAW[k],pitch:.6,lift:30,f:1,ret:5.5,drift:.3};
+const tgt=k=>{const q=P3[k]||P3.all,a=q.at||q.p;return[a[0],a[1]+(q.u1?cam.lift:0),a[2]]};
+
+// ---------- regissøren: bestemmer hva kameraet ser på ----------
+let shots=[],si=-1,cur=null,from=null,goal=null,tShot=0,lock=0,nowT=0,paused=false,tr=TR;
+const lit=n=>Math.round(n/5)*5;
+function playlist(){const L=[];if(!D)return[{k:'all',kick:'Oversikt',title:'Garasjen U1 og U2',poi:'all',hold:11,get:()=>null}];
+  L.push({k:'all',kick:'Oversikt',title:'Garasjen U1 og U2',poi:'all',hold:11,get:()=>({big:fin(D.rate)&&D.rate>2?'ca. '+lit(D.rate)+' l/t':fin(D.rate)?'0 l/t':'–',cap:'vann ut med avkastluften akkurat nå (overslag)',lines:[fin(D.fresh)?'Tilluften er '+fmt(D.fresh*100,0)+' % friskluft og '+fmt((1-D.fresh)*100,0)+' % omluft.':'',wx?'Ute '+fmt(wx.now.T)+' °C. Inntaket holder '+fmt(D.T90)+' °C.':'']})});
+  for(const t of todo.slice(0,4))L.push({k:'todo:'+t.id,kick:t.lvl>1?'Må håndteres':'Følg med',lvl:t.lvl,title:t.title,poi:t.poi,hold:10,get:()=>{const q=todo.find(x=>x.id===t.id);return q?{big:q.val,lines:[q.detail],spark:q.spark,now:q.now,unit:q.unit,dec:q.dec}:null}});
+  L.push({k:'unit',kick:'Aggregatet',title:'Luften gjennom aggregatet',poi:'unit',hold:12,get:()=>({big:fmt(D.T40)+' °C',cap:'tilluft'+(fin(D.sp40)?' · settpunkt '+fmt(D.sp40)+' °C':''),lines:['Viftene går på '+fmt(D.hz40,0)+' og '+fmt(D.hz50,0)+' Hz. '+fmt(D.face,0)+' % av friskluften går gjennom gjenvinneren.','Varmeventilen står på '+fmt(D.sb,0)+' %.']})});
+  const seen=new Set(L.map(s=>s.poi));
+  for(const c of chg.filter(c=>!seen.has(c.poi)).slice(0,4)){seen.add(c.poi);L.push({k:'chg:'+c.key,kick:'Endret',lvl:c.cls==='bad'?1:null,title:c.label,poi:c.poi,hold:9,get:()=>{const q=chg.find(x=>x.key===c.key);return q?{big:fmt(q.now,q.dec)+' '+q.unit,cap:(q.dir>0?'opp ':'ned ')+fmt(Math.abs(q.d),q.dec)+' '+q.unit+' på '+q.mins+' minutter',spark:q.spark,now:q.now,unit:q.unit,dec:q.dec}:null}})}
+  if(L.length<4)L.push({k:'u2',kick:'Rommene',title:'Fukt i rommene i U2',poi:'u2',hold:11,get:()=>{const r=D.rooms.filter(r=>fin(r.xa)).sort((a,b)=>b.xa-a.xa);return r.length?{big:fmt(r[0].xa)+' g/kg',cap:'høyest: '+r[0].place,lines:[r.slice(1).map(q=>q.place+' '+fmt(q.xa)).join(', ')+' g/kg.']}:null}});
+  return L}
+function camFor(s){const q=P3[s.poi]||P3.all,as=W/H,ds=q.u1||q.ret?Math.max(1,1.25/as):Math.max(1,1.3/as);
+  return{tx:q.p[0],ty:q.p[1]+(q.u1?q.lift:0),tz:q.p[2],yaw:q.yaw,pitch:q.pitch,dist:q.d*ds,lift:q.lift,d0:q.f===1?.16:1,d1:q.f===0?.22:q.f===2?.85:1,drift:RM?0:q.drift==null?.16:q.drift}}
+let segDirty=true;
+function advance(T,to){if(to==null){si++;if(si>=shots.length||!shots.length){shots=playlist();si=0;segDirty=true}}else si=to;
+  cur=shots[si];from=Object.assign({},cam);goal=camFor(cur);let dy=(goal.yaw-from.yaw)%(2*Math.PI);if(dy>Math.PI)dy-=2*Math.PI;if(dy<-Math.PI)dy+=2*Math.PI;from.yaw=goal.yaw-dy;tr=RM?TR:TR+Math.min(2.6,Math.abs(dy)*.95);tShot=T;lock=0;
+  const c=$('call');c.classList.remove('in');c.style.opacity=0;callAt=T+(RM?.05:tr*.76);callIn=0;
+  const sg=$('segs');if(segDirty||sg.children.length!==shots.length){segDirty=false;sg.replaceChildren();shots.forEach((s,i)=>{const b=el('button');b.type='button';b.title=s.title;b.setAttribute('aria-label',s.title);if(s.lvl)b.dataset.l=s.lvl;b.onclick=()=>advance(nowT,i);sg.append(b)})}
+  segOn=null;[...sg.children].forEach((b,i)=>{b.classList.toggle('on',i===si);b.classList.toggle('done',i<si);b.style.setProperty('--p',0);if(i===si)segOn=b});
+  $('now').hidden=false;$('nowt').textContent=cur.title;$('nowc').textContent=(si+1)+' av '+shots.length;markRail()}
+function jump(k){let i=shots.findIndex(s=>s.k===k);if(i<0){shots=playlist();segDirty=true;i=shots.findIndex(s=>s.k===k)}if(i>=0)advance(nowT,i)}
+function tick(T){nowT=T;if(si<0||(!paused&&T-tShot>tr+cur.hold)||(T-tShot>tr&&D&&cur.get()===null&&cur.k!=='all'))advance(T);
+  const u=clamp((T-tShot)/tr),e=RM?1:ease(u),hh=clamp((T-tShot)/(tr+cur.hold));
+  for(const k of ['tx','ty','tz','pitch','lift','d0','d1'])cam[k]=lerp(from[k],goal[k],e);
+  cam.yaw=lerp(from.yaw,goal.yaw,e)+goal.drift*hh;cam.dist=lerp(from.dist,goal.dist,e)*(1-(RM?0:.07)*hh);lock=RM?1:clamp((T-tShot-tr*.72)/.75);
+  const pr=hh.toFixed(3);if(segOn)segOn.style.setProperty('--p',pr);if(liOn)liOn.style.setProperty('--p',pr);
+  if(callAt&&T>=callAt){callAt=0;renderCall();callIn=T;$('call').classList.add('in')}
+  if(callIn){const a=RM?1:clamp((T-callIn)/.35),c=$('call');c.style.opacity=a;c.style.transform=narrow?'none':'translateY('+(-.5*(1-a)).toFixed(3)+'rem)';if(a>=1)callIn=0}}
+
+// ---------- bygningen: den tegningsbaserte modellen fra «Rom og luftveier», vist som hologram ----------
+let gl=null,loc={},meshes=[],texs=[],modelOK=false;
+const H3=[.435,.765,.918],I3=[.875,.945,.984];
+const STYLE={'Plan U1':{plan:.62,fill:.012,c:H3},'Plan U2':{plan:.62,fill:.012,c:H3},Slab:{wire:.34,fill:.028,c:H3},Concrete:{wire:.6,fill:.05,c:H3},Storage:{wire:.2,fill:.014,c:H3},Plant:{wire:.62,fill:.05,c:I3},Gitter:{wire:.34,fill:.02,c:H3},
+  'Car blue':{wire:.15,fill:.01,c:H3},'Car light':{wire:.15,fill:.01,c:H3},'Car red':{wire:.15,fill:.01,c:H3},Supply:{wire:.75,fill:.12,c:I3},Extract:{wire:.75,fill:.12,c:I3},Transfer:{wire:.6,fill:.1,c:I3}};
+const VS='attribute vec3 pos,bary;attribute vec2 uv;uniform vec3 eye,R,U,F;uniform vec2 sc,pp;uniform float lift;varying vec3 vb,vw;varying vec2 vuv;varying float vz;void main(){vec3 p=pos+vec3(0.,lift,0.);vec3 q=p-eye;float z=dot(q,F);gl_Position=vec4(dot(q,R)*sc.x+pp.x*z,dot(q,U)*sc.y+pp.y*z,0.,z);vb=bary;vw=p;vuv=uv;vz=z;}';
+const FS='#extension GL_OES_standard_derivatives : enable\nprecision mediump float;varying vec3 vb,vw;varying vec2 vuv;varying float vz;uniform vec3 col;uniform float wire,fill,plan,t,dim,lw,far;uniform sampler2D img;void main(){vec3 d=fwidth(vb);vec3 a=smoothstep(vec3(0.),d*lw,vb),g=smoothstep(vec3(0.),d*lw*6.,vb);float e=1.-min(min(a.x,a.y),a.z),h=1.-min(min(g.x,g.y),g.z);float fog=clamp(1.5-.55*vz/far,.3,1.);float I=wire*(e+.2*h)+fill*(.8+.2*sin(vw.y*7.-t*1.3));if(plan>.01){float ink=1.-texture2D(img,vuv,-.6).r;I=plan*smoothstep(.08,.6,ink)+fill;}vec3 c=col*I*dim*fog;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}';
+function initGL(){gl=glc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true});if(!gl)throw Error('Nettleseren viser ikke 3D her.');
+  const ext=gl.getExtension('OES_standard_derivatives'),sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,ext?FS:FS.replace(/^#extension[^\n]*\n/,'').replace('fwidth(vb)','vec3(.012)')));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+  for(const k of ['eye','R','U','F','sc','pp','lift','col','wire','fill','plan','t','dim','lw','far','img'])loc[k]=gl.getUniformLocation(pr,k);for(const k of ['pos','bary','uv'])loc['a_'+k]=gl.getAttribLocation(pr,k);
+  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  glc.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>location.reload(),1500)})}
+async function loadModel(){const html=await(await fetch('/covent',{credentials:'same-origin'})).text(),i=html.indexOf('<script id="model"');if(i<0)throw Error('Fant ikke modellen.');
+  const j=html.indexOf('>',i)+1,e=html.indexOf('</'+'script>',j),bin=atob(html.slice(j,e).trim()),bytes=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+  const dv=new DataView(bytes.buffer),len=dv.getUint32(12,true),g=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+len))),off=28+len;
+  const view=ai=>{const a=g.accessors[ai],b=g.bufferViews[a.bufferView];return new Float32Array(bytes.buffer,off+b.byteOffset,b.byteLength/4)},buf=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b};
+  for(let l=0;l<2;l++)for(const ni of g.nodes[l].children){const n=g.nodes[ni],p=g.meshes[n.mesh].primitives[0],mat=g.materials[p.material],st=STYLE[mat.name];if(!st)continue;
+    const pos=view(p.attributes.POSITION),cnt=pos.length/3,bary=new Float32Array(cnt*3),d2=(a,b)=>{const x=pos[a]-pos[b],y=pos[a+1]-pos[b+1],z=pos[a+2]-pos[b+2];return x*x+y*y+z*z};
+    for(let q=0;q<cnt;q+=3){const A=q*3,B=A+3,C=A+6,ea=d2(B,C),eb=d2(C,A),ec=d2(A,B),mx=Math.max(ea,eb,ec);
+      // I en rettvinklet trekant er den lengste kanten diagonalen i en firkant. Den tegnes ikke, så flatene får rene kanter.
+      const hide=Math.abs(ea+eb+ec-2*mx)<.03*mx?(mx===ea?0:mx===eb?1:2):-1;
+      for(let k=0;k<3;k++){const o=(q+k)*3;bary[o]=k===0?1:0;bary[o+1]=k===1?1:0;bary[o+2]=k===2?1:0;if(hide>=0)bary[o+hide]=1}}
+    const bt=mat.pbrMetallicRoughness.baseColorTexture;meshes.push({l,st,cnt,pos:buf(pos),bary:buf(bary),uv:p.attributes.TEXCOORD_0!=null?buf(view(p.attributes.TEXCOORD_0)):null,tex:bt?g.textures[bt.index].source:-1})}
+  const maxT=gl.getParameter(gl.MAX_TEXTURE_SIZE),pot=n=>Math.min(maxT,4096,Math.pow(2,Math.round(Math.log2(n)))),an=gl.getExtension('EXT_texture_filter_anisotropic');
+  texs=await Promise.all(g.images.map(async im=>{const b=g.bufferViews[im.bufferView],bmp=await createImageBitmap(new Blob([bytes.subarray(off+b.byteOffset,off+b.byteOffset+b.byteLength)],{type:'image/jpeg'}));
+    const c=document.createElement('canvas');c.width=pot(bmp.width);c.height=pot(bmp.height);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,gl.LUMINANCE,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t}));
+  modelOK=true}
+function drawGL(T){if(!gl)return;gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(!modelOK)return;
+  gl.uniform3fv(loc.eye,eye);gl.uniform3fv(loc.R,Rv);gl.uniform3fv(loc.U,Uv);gl.uniform3fv(loc.F,Fv);gl.uniform2f(loc.sc,focal/(W/2),focal/(H/2));gl.uniform2f(loc.pp,(cx-W/2)/(W/2),-(cy-H/2)/(H/2));
+  gl.uniform1f(loc.t,RM?0:T);gl.uniform1f(loc.lw,1.15*dpr);gl.uniform1f(loc.far,cam.dist);gl.uniform1i(loc.img,0);
+  const attr=(a,b,n)=>{if(a<0)return;if(!b){gl.disableVertexAttribArray(a);gl.vertexAttrib2f(a,0,0);return}gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,0,0)};
+  const near=clamp((cam.dist-13)/45,.07,1);
+  for(const m of meshes){const s=m.st;gl.uniform1f(loc.lift,m.l===0?cam.lift:0);gl.uniform1f(loc.dim,(m.l===0?cam.d0:cam.d1)*near);gl.uniform3fv(loc.col,s.c);gl.uniform1f(loc.wire,s.wire||0);gl.uniform1f(loc.fill,s.fill||0);gl.uniform1f(loc.plan,m.tex>=0?s.plan:0);
+    if(m.tex>=0)gl.bindTexture(gl.TEXTURE_2D,texs[m.tex]);attr(loc.a_pos,m.pos,3);attr(loc.a_bary,m.bary,3);attr(loc.a_uv,m.uv,2);gl.drawArrays(gl.TRIANGLES,0,m.cnt)}}
+
+// ---------- aggregatet: streker i mm, og det som beveger seg ----------
+const S={kasse:[],kjerne:[],deler:[],kanal:[],gulv:[]},add=(k,a,b)=>{S[k].push(...up(a[0],a[1],a[2]),...up(b[0],b[1],b[2]))};
+(()=>{const ring=(x,h)=>[[x,0,0],[x,h,0],[x,h,2180],[x,0,2180]];
+  for(const [x0,h,x1] of [[0,2140,1006],[1006,2440,3112],[3112,2440,4818],[4818,2140,5924]]){const a=ring(x0,h),b=ring(x1,h);for(let i=0;i<4;i++){const j=(i+1)%4;add('kasse',a[i],a[j]);add('kasse',b[i],b[j]);add('kasse',a[i],b[i])}add('kasse',[x0,1060,0],[x1,1060,0])}
+  const X=[[1080,1140],[2040,2130],[3000,1140],[2040,150]];
+  for(let i=0;i<4;i++){const j=(i+1)%4;add('kjerne',[X[i][0],X[i][1],120],[X[j][0],X[j][1],120]);add('kjerne',[X[i][0],X[i][1],2060],[X[j][0],X[j][1],2060]);add('kjerne',[X[i][0],X[i][1],120],[X[i][0],X[i][1],2060])}
+  const mix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+  for(const f of [.2,.4,.6,.8]){const a=mix(X[0],X[3],f),b=mix(X[1],X[2],f),c=mix(X[0],X[1],f),d=mix(X[3],X[2],f);add('deler',[a[0],a[1],120],[b[0],b[1],120]);add('deler',[c[0],c[1],120],[d[0],d[1],120])}
+  for(const x of [775,5430]){const y0=185,y1=875,z0=330,z1=1750;add('deler',[x,y0,z0],[x,y1,z0]);add('deler',[x,y1,z0],[x,y1,z1]);add('deler',[x,y1,z1],[x,y0,z1]);add('deler',[x,y0,z1],[x,y0,z0]);for(let k=0;k<8;k++){const a=z0+(z1-z0)*k/8,b=z0+(z1-z0)*(k+.5)/8,c=z0+(z1-z0)*(k+1)/8;add('deler',[x,y0,a],[x,y1,b]);add('deler',[x,y1,b],[x,y0,c])}}
+  {const x=5100,y0=1265,y1=1955,z0=330,z1=1750;add('deler',[x,y0,z0],[x,y1,z0]);add('deler',[x,y1,z0],[x,y1,z1]);add('deler',[x,y1,z1],[x,y0,z1]);add('deler',[x,y0,z1],[x,y0,z0]);for(let k=1;k<7;k++){const y=y0+(y1-y0)*k/7;add('deler',[x,y,z0],[x,y,z1])}}
+  for(const [x,y,dir] of [[0,1550,-1],[0,600,-1],[5924,1550,1],[5924,600,1]]){const o=x+dir*560,r=(xx)=>[[xx,y-345,330],[xx,y+345,330],[xx,y+345,1750],[xx,y-345,1750]],a=r(x),b=r(o);for(let i=0;i<4;i++){add('kanal',b[i],b[(i+1)%4]);add('kanal',a[i],b[i])}}
+  for(let x=-3600;x<=8100;x+=900)add('gulv',[x,-15,-1400],[x,-15,3580]);for(let z=-1400;z<=3580;z+=830)add('gulv',[-3600,-15,z],[8100,-15,z]);
+  // Friskluftskanalen (Ø1000) fra inntaksstussen og ut
+  const R=500,yc=600,zc=1040,N=24;for(const x of [-560,-1070,-1580,-2090,-2600])for(let i=0;i<N;i++){const a=i/N*2*Math.PI,b=(i+1)/N*2*Math.PI;add('kanal',[x,yc+R*Math.cos(a),zc+R*Math.sin(a)],[x,yc+R*Math.cos(b),zc+R*Math.sin(b)])}
+  for(let i=0;i<6;i++){const a=i/6*2*Math.PI;add('kanal',[-560,yc+R*Math.cos(a),zc+R*Math.sin(a)],[-2600,yc+R*Math.cos(a),zc+R*Math.sin(a)])}})();
+for(const k in S)S[k]=new Float32Array(S[k]);
+function drawSet(a,ly){ctx.beginPath();for(let i=0;i<a.length;i+=6)seg(a[i],a[i+1]+ly,a[i+2],a[i+3],a[i+4]+ly,a[i+5])}
+const useg=(a,b,ly)=>{const p=up(a[0],a[1],a[2]),q=up(b[0],b[1],b[2]);seg(p[0],p[1]+ly,p[2],q[0],q[1]+ly,q[2])};
+function fan(T,ly,x,y,hz,w,A){const R=400,zc=1040,N=30;ctx.beginPath();for(let i=0;i<N;i++){const a=i/N*2*Math.PI,b=(i+1)/N*2*Math.PI;useg([x,y+R*Math.cos(a),zc+R*Math.sin(a)],[x,y+R*Math.cos(b),zc+R*Math.sin(b)],ly)}glow(ICE,1.1*w,.8*A);
+  // 50 Hz tegnes som én omdreining på to sekunder, som på aggregatsiden. Ett blad er lysere, så farten er lett å følge.
+  const rot=hz>0&&!RM?T/(100/hz)*2*Math.PI:.4,blade=k=>{const a=rot+k*2*Math.PI/5;let p=null;for(const [r,da] of [[55,0],[190,.2],[320,.48],[388,.8]]){const q=[x,y+r*Math.cos(a+da),zc+r*Math.sin(a+da)];if(p)useg(p,q,ly);p=q}};
+  ctx.beginPath();for(let k=1;k<5;k++)blade(k);glow(HOLO,1.3*w,.75*A);ctx.beginPath();blade(0);glow(ICE,2*w,A)}
+function blades(pt,n,span,open,d,ly){const t=Math.PI/2*clamp(open/100),hw=span/n*.47,a=hw*Math.cos(t),b=hw*Math.sin(t);for(let i=0;i<n;i++){const c=-span/2+span/n*(i+.5),q=[pt(-b,c-a,0),pt(b,c+a,0),pt(b,c+a,d),pt(-b,c-a,d)];for(let k=0;k<4;k++)useg(q[k],q[(k+1)%4],ly)}}
+function dampers(ly,w,A){if(!D)return;
+  for(const [x,y,o] of [[140,570,D.o40],[140,1560,D.o50]]){if(!fin(o))continue;ctx.beginPath();blades((u,s,d)=>[x+u,y+s,300+d],4,560,o,840,ly);glow(ICE,1.25*w,.9*A)}
+  if(fin(D.o42)){ctx.beginPath();blades((u,s,d)=>[3480+s,1130+u,140+d],5,680,D.o42,1900,ly);glow(ICE,1.25*w,.9*A)}
+  if(fin(D.byp)){const FT=[2040,2130],FR=[3000,1140],FL=Math.hypot(FR[0]-FT[0],FR[1]-FT[1]),fe=[(FR[0]-FT[0])/FL,(FR[1]-FT[1])/FL],fn=[-fe[1],fe[0]];
+    for(const [z0,z1,o] of [[140,640,D.byp],[700,2040,100-D.byp]]){ctx.beginPath();blades((u,s,d)=>[FT[0]+fe[0]*(FL/2+s)+fn[0]*(70+u),FT[1]+fe[1]*(FL/2+s)+fn[1]*(70+u),z0+25+d],7,FL-180,o,z1-z0-50,ly);glow(ICE,1.05*w,.75*A)}}}
+// Luftstrømmene. Antall partikler følger luftmengdene (overslag), farten følger viftene og fargen følger temperaturen.
+const PATH={frisk:[[-2600,600],[0,600],[775,560],[1560,645],[2520,1635],[3480,1700],[4090,1740],[5100,1640],[5924,1550],[6900,1550]],
+  avkast:[[6900,600],[5924,600],[5430,560],[4090,570],[3480,570],[2520,645],[1560,1635],[775,1620],[0,1550],[-1300,1550]],
+  omluft:[[6900,600],[5924,600],[5430,560],[4090,570],[3480,570],[3480,1700],[4090,1740],[5100,1640],[5924,1550],[6900,1550]]};
+const PL={};for(const k in PATH){const p=PATH[k],c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));PL[k]={p,c,len:c[c.length-1]}}
+const WIDE={frisk:3,avkast:5};   // strekket gjennom gjenvinneren er bredere
+function at(k,dist,off){const {p,c}=PL[k];let i=1;while(i<p.length-1&&c[i]<dist)i++;const a=p[i-1],b=p[i],L=c[i]-c[i-1],f=clamp((dist-c[i-1])/L),dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,o=off*(WIDE[k]===i-1?2.3:1);return[a[0]+(b[0]-a[0])*f-dy*o,a[1]+(b[1]-a[1])*f+dx*o]}
+const LUT=[];for(let i=0;i<48;i++){const t=i/47,mixc=(a,b,f)=>a.map((q,j)=>Math.round(q+(b[j]-q)*f)),c=t<.5?mixc([63,156,255],[223,241,251],t*2):mixc([223,241,251],[234,118,54],(t-.5)*2);LUT.push('rgb('+c.join(',')+')')}
+const tcol=T=>clamp(Math.round((T+5)/27*47),0,47);
+let parts=[],stops={},flowKey='';
+function flowSetup(){if(!D)return;const f=fin(D.fresh)?D.fresh:.5,q={frisk:f*D.Q40,omluft:(1-f)*D.Q40,avkast:fin(D.exh)?D.exh:0},tot=Math.max(1,q.frisk+q.omluft+q.avkast),key=[q.frisk,q.omluft,q.avkast].map(x=>Math.round(x/400)).join();
+  const To=wx?wx.now.T:D.T90,mid=lerp(D.T90,D.T40,.8*D.face/100),fr=(k,x,y)=>{const P=PL[k],i=P.p.findIndex(q=>q[0]===x&&q[1]===y);return P.c[i]/P.len};
+  stops={frisk:[[0,To],[fr('frisk',0,600),D.T90],[fr('frisk',1560,645),D.T90],[fr('frisk',2520,1635),mid],[fr('frisk',4090,1740),lerp(mid,D.T50,1-f)],[fr('frisk',5100,1640),lerp(mid,D.T50,1-f)],[fr('frisk',5924,1550),D.T40],[1,D.T40]],
+    avkast:[[0,D.T50],[fr('avkast',2520,645),D.T50],[fr('avkast',1560,1635),lerp(D.T50,D.T90,.6*D.face/100)],[1,lerp(D.T50,D.T90,.6*D.face/100)]],
+    omluft:[[0,D.T50],[fr('omluft',3480,1700),D.T50],[fr('omluft',4090,1740),lerp(mid,D.T50,1-f)],[fr('omluft',5100,1640),lerp(mid,D.T50,1-f)],[fr('omluft',5924,1550),D.T40],[1,D.T40]]};
+  if(key===flowKey)return;flowKey=key;parts=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(const k in q){const n=Math.round(300*q[k]/tot);for(let i=0;i<n;i++)parts.push({k,s:rnd(),oy:(rnd()-.5)*470,oz:(rnd()-.5)*1300,v:.82+rnd()*.36})}}
+function tempAt(k,f){const s=stops[k];for(let i=1;i<s.length;i++)if(f<=s[i][0]){const a=s[i-1],b=s[i];return lerp(a[1],b[1],clamp((f-a[0])/Math.max(1e-6,b[0]-a[0])))}return s[s.length-1][1]}
+const buckets=LUT.map(()=>[]);
+function particles(T,ly,k0,A){if(!D||!parts.length)return;for(const b of buckets)b.length=0;const hz={frisk:D.hz40,avkast:D.hz50,omluft:(D.hz40+D.hz50)/2};
+  for(const p of parts){const L=PL[p.k].len,h=hz[p.k]||0,dist=((p.s+(RM?0:T)*1500*h/50*p.v/L)%1)*L,a=at(p.k,Math.max(0,dist-170),p.oy),b=at(p.k,dist,p.oy),t=tempAt(p.k,dist/L);if(!fin(t))continue;buckets[tcol(t)].push(a[0],a[1],b[0],b[1],1040+p.oz)}
+  ctx.lineWidth=clamp(k0*.03,1.1,3.4);ctx.globalAlpha=.9*A;
+  buckets.forEach((b,i)=>{if(!b.length)return;ctx.beginPath();for(let j=0;j<b.length;j+=5)useg([b[j],b[j+1],b[j+4]],[b[j+2],b[j+3],b[j+4]],ly);ctx.strokeStyle=LUT[i];ctx.stroke()})}
+function text(s,x,y,size,align,a,color,w){if(!s||a<=.01)return;ctx.save();ctx.globalCompositeOperation='source-over';ctx.font=(w||500)+' '+size.toFixed(1)+'px "Barlow SC","Bahnschrift","Arial Narrow",sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.globalAlpha=a;ctx.strokeStyle='rgba(4,17,26,.9)';ctx.lineWidth=size*.32;ctx.strokeText(s,x,y);ctx.fillStyle=color||ICE;ctx.fillText(s,x,y);ctx.restore()}
+// Verdier skrevet inn i aggregatet: [sted i modellen, festepunkt i mm, tekst]
+const ULAB=[['ute',[-2600,600,1040],[-2600,1420,1040],()=>wx?'Ute '+fmt(wx.now.T)+' °C · '+fmt(wx.now.rh,0)+' % RF':'Friskluft'],['intake',[-600,600,1040],[-900,-240,1040],()=>'Inntak RT90  '+fmt(D.T90)+' °C'],
+  ['ka40',[140,290,300],[520,-520,300],()=>'KA40  '+fmt(D.o40,0)+' % åpent'],['ka50',[140,1840,300],[-250,2560,300],()=>'Avkast KA50  '+fmt(D.o50,0)+' % åpent'],
+  ['lx01',[2040,2130,120],[1950,2700,120],()=>'Gjenvinner LX01 · bypass '+fmt(D.byp,0)+' % åpen'],['ka42',[3480,1130,140],[3250,3000,140],()=>'Omluft KA42  '+fmt(D.o42,0)+' % åpent'],
+  ['jv40',[4090,2140,1040],[4250,2760,1040],()=>'Tilluftsvifte JV40  '+fmt(D.hz40,0)+' Hz'],['jv50',[4090,170,1040],[3900,-330,1040],()=>'Avtrekksvifte JV50  '+fmt(D.hz50,0)+' Hz'],
+  ['coil',[5100,1955,1040],[5250,2480,1040],()=>'Varmebatteri  '+fmt(D.sb,0)+' %'],['supply',[6484,1550,1040],[7150,1900,1040],()=>'Tilluft RT40  '+fmt(D.T40)+' °C'],['extract',[6484,600,1040],[7150,240,1040],()=>'Avtrekk RT50  '+fmt(D.T50)+' °C · '+fmt(D.RF,0)+' % RF']];
+function ulabels(ly,A){if(!D)return;const size=REM*.86,focus=cur&&P3[cur.poi]&&P3[cur.poi].ret?cur.poi:null;
+  for(const [key,a,b,fn] of ULAB){const on=!focus||focus===key;if(narrow&&!on)continue;const p=up(a[0],a[1],a[2]),q=up(b[0],b[1],b[2]),pa=P(p[0],p[1]+ly,p[2]),pb=P(q[0],q[1]+ly,q[2]);if(!pa||!pb)continue;const al=(on?1:.3)*A;
+    ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.strokeStyle=HOLO;ctx.globalAlpha=.5*al;ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(pa[0],pa[1],2.2,0,7);ctx.fillStyle=ICE;ctx.globalAlpha=.9*al;ctx.fill();
+    text(fn(),pb[0],pb[1]+(b[1]>a[1]?-size*.75:size*.75),size,'center',al,ICE,on&&focus?600:500)}}
+function unit(T){const ly=cam.lift,c=P(UC[0],UC[1]+ly,UC[2]);if(!c)return;const px=c[2]*5.9,A=cam.d0,w=clamp(px/900,.8,1.7);
+  drawSet(S.kasse,ly);glow(HOLO,1.05*w,.6*A);
+  if(px>70){if(px>190){const X=[[1080,1140],[2040,2130],[3000,1140],[2040,150]];ctx.fillStyle=HOLO;ctx.globalAlpha=.07*A;for(const z of [120,2060]){ctx.beginPath();let ok=true;X.forEach((q,i)=>{const p=up(q[0],q[1],z),r=P(p[0],p[1]+ly,p[2]);if(!r){ok=false;return}i?ctx.lineTo(r[0],r[1]):ctx.moveTo(r[0],r[1])});if(ok)ctx.fill()}}
+    drawSet(S.kjerne,ly);glow(ICE,1.2*w,.85*A)}
+  if(px>190){drawSet(S.gulv,ly);ctx.strokeStyle=HOLO;ctx.globalAlpha=.13*A*clamp((px-190)/300);ctx.lineWidth=1;ctx.stroke();drawSet(S.deler,ly);glow(HOLO,.9*w,.42*A);drawSet(S.kanal,ly);glow(HOLO,.9*w,.5*A);if(D){fan(T,ly,4090,1740,D.hz40,w,A);fan(T,ly,4090,570,D.hz50,w,A)}dampers(ly,w,A)}
+  if(px>240)particles(T,ly,c[2],A);
+  if(px>(narrow?300:520))ulabels(ly,A);
+  else if(px<150&&A>.5){const top=P(UC[0],UC[1]+ly+13,UC[2]),b0=P(UC[0],UC[1]+ly+1.6,UC[2]);if(top&&b0){ctx.beginPath();ctx.moveTo(b0[0],b0[1]);ctx.lineTo(top[0],top[1]);glow(ICE,1,.7);text('Aggregat 360.005',top[0],top[1]-REM*.7,REM*.86,'center',.95)}}}
+// Loddrette streker fra hjørnene på U1 ned til plassen den har over U2
+function tethers(){if(cam.lift<4||cam.dist<60)return;ctx.save();ctx.setLineDash([3,7]);ctx.beginPath();for(const [x,z] of [[-10.65,2.1],[51.65,2.1],[54.5,30.3],[26.7,35.7],[-10.65,35.7]])seg(x,2.9,z,x,2.9+cam.lift,z);ctx.strokeStyle=HOLO;ctx.globalAlpha=.4*Math.min(cam.d0,cam.d1+.3);ctx.lineWidth=1;ctx.stroke();ctx.restore()}
+// Ringer under bygningen, så dreiningen er lett å lese
+function rings(){const y=-.8;ctx.beginPath();for(const r of [50,82]){for(let i=0;i<96;i++){const a=i/96*2*Math.PI,b=(i+1)/96*2*Math.PI;seg(r*1.28*Math.cos(a),y,r*.9*Math.sin(a),r*1.28*Math.cos(b),y,r*.9*Math.sin(b))}}
+  for(let i=0;i<72;i++){const a=i/72*2*Math.PI,r0=82,r1=i%6?84:88;seg(r0*1.28*Math.cos(a),y,r0*.9*Math.sin(a),r1*1.28*Math.cos(a),y,r1*.9*Math.sin(a))}glow(HOLO,1,.2*Math.max(cam.d1,.4))}
+function nodes(T){if(!D)return;const A=cam.d1,far=cam.dist>30;if(A<.3)return;
+  for(const r of D.rooms){const z=ZONE[r.zone],a=P(z[0],.05,z[1]),b=P(z[0],4.2,z[1]);if(!a||!b||!fin(r.xa))continue;const col=r.dir>0?WARN:ICE;
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);glow(col,1.1,.75*A);
+    if(r.dir>0&&!RM){const f=(T/2.6+z[0]*.01)%1,R=.8+f*5.2;ctx.beginPath();for(let i=0;i<28;i++){const p=i/28*2*Math.PI,q=(i+1)/28*2*Math.PI;seg(z[0]+R*Math.cos(p),.05,z[1]+R*Math.sin(p),z[0]+R*Math.cos(q),.05,z[1]+R*Math.sin(q))}glow(WARN,1.2,(1-f)*.8*A)}
+    ctx.beginPath();ctx.arc(b[0],b[1],clamp(b[2]*.45,3,7),0,7);ctx.fillStyle=col;ctx.globalAlpha=A;ctx.fill();
+    if(far){const s=REM*(narrow?.8:.88),x=b[0]+s*.75,ty=b[1]-s*.05;let tx=x;if(r.dir){ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=A;ctx.fillStyle=r.dir>0?WARN:GOOD;ctx.beginPath();const h=s*.36;if(r.dir>0){ctx.moveTo(x+h,ty-h);ctx.lineTo(x+2*h,ty+h*.8);ctx.lineTo(x,ty+h*.8)}else{ctx.moveTo(x+h,ty+h);ctx.lineTo(x+2*h,ty-h*.8);ctx.lineTo(x,ty-h*.8)}ctx.fill();ctx.restore();tx=x+s*1.0}
+      text((narrow?r.tag:r.place)+'  '+fmt(r.xa)+(narrow?'':' g/kg'),tx,ty,s,'left',.95*A)}}
+  if(far&&A>.5){const p=P(56,0,37);if(p)text('U2',p[0],p[1],REM*.9,'left',.6*A,MIST);const q=P(56,2.9+cam.lift,37);if(q&&cam.d0>.5)text('U1',q[0],q[1],REM*.9,'left',.6*cam.d0,MIST)}}
+// Siktet som låser seg på det kameraet har gått til, med strek bort til utropet
+function reticle(T){const q3=cur&&P3[cur.poi];if(!q3||!q3.ret||lock<=0)return;const t=tgt(cur.poi),q=P(t[0],t[1],t[2]);if(!q)return;
+  const L=ease(lock),col=cur.lvl===2?CRIT:cur.lvl===1?WARN:ICE,r=clamp(q[2]*q3.ret,REM*1.5,REM*5.2)*(1+(1-L)*1.5),b=r*.36;
+  ctx.save();ctx.translate(q[0],q[1]);ctx.rotate((1-L)*-.9);ctx.beginPath();for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ctx.moveTo(sx*r,sy*(r-b));ctx.lineTo(sx*r,sy*r);ctx.lineTo(sx*(r-b),sy*r)}glow(col,1.7,.95*L);
+  ctx.beginPath();for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2]){ctx.moveTo(Math.cos(a)*r*1.12,Math.sin(a)*r*1.12);ctx.lineTo(Math.cos(a)*r*1.3,Math.sin(a)*r*1.3)}glow(col,1.2,.7*L);
+  if(!RM){const f=(T/2.4)%1;ctx.beginPath();ctx.arc(0,0,r*(.25+.6*f),0,7);glow(col,1.1,(1-f)*.55*L)}ctx.restore();
+  const c=$('call');if(narrow||c.hidden||!c.classList.contains('in'))return;if(!callRect){const cr=c.getBoundingClientRect(),sr=stage.getBoundingClientRect();callRect=[cr.left-sr.left,cr.bottom-sr.top,cr.width]}
+  const ax=callRect[0],ay=callRect[1]+REM*.5,ex=ax-REM*1.6,dx=ex-q[0],dy=ay-q[1],dl=Math.hypot(dx,dy)||1,sx=q[0]+dx/dl*r*1.38,sy=q[1]+dy/dl*r*1.38,len=Math.hypot(ex-sx,ay-sy)+REM*1.6+callRect[2]*.4;
+  ctx.save();ctx.setLineDash([len*L,len*2]);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ay);ctx.lineTo(ax+callRect[2]*.4,ay);ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(4,17,26,.85)';ctx.lineWidth=6;ctx.stroke();ctx.globalCompositeOperation='lighter';glow(col,1.6,1);ctx.restore();
+  if(L>.98){ctx.beginPath();ctx.arc(ex,ay,3,0,7);ctx.fillStyle=col;ctx.globalAlpha=1;ctx.fill()}}
+function drawFX(T){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';rings();tethers();nodes(T);unit(T);reticle(T);ctx.globalAlpha=1}
+
+// ---------- drift ----------
+let ema=16,lastMs=0;const QS=new URLSearchParams(location.search),FILM=QS.has('film'),FIXQ=FILM||QS.has('q'),filmBase=Date.now();
+function frame(ms){requestAnimationFrame(frame);if(document.hidden){lastMs=0;return}if(!W)resize();const T=ms/1000;
+  if(lastMs){ema+=((ms-lastMs)-ema)*.05;if(!FIXQ&&ema>40&&qual>.55){qual-=.15;ema=20;resize()}}lastMs=ms;
+  tick(T);setCam();drawGL(T);drawFX(T)}
+function clock(){$('clock').textContent=new Date(FILM?filmBase+nowT*1000:Date.now()).toLocaleTimeString('nb-NO');if(okData&&lastAt){const old=Date.now()-lastAt>150000;if(($('live').dataset.s==='old')!==old)refresh()}}
+let idleT=0;const wakeUI=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),5000)};
+for(const ev of ['pointermove','pointerdown','keydown'])addEventListener(ev,wakeUI,{passive:true});
+$('fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance(nowT);else if(e.key==='ArrowLeft')advance(nowT,(si-1+shots.length)%shots.length);else if(e.key===' '){paused=!paused;e.preventDefault()}});
+// Holder skjermen våken så lenge siden står åpen
+let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();if(okData)load()}});
+window.__hq={next:()=>advance(nowT),goto:i=>advance(nowT,i),shots:()=>shots.map(s=>s.k),cur:()=>cur&&cur.k,pause:b=>{paused=b},set:(k,x)=>{from[k]=goal[k]=x},step:T=>{if(!W)resize();tick(T);setCam();drawGL(T);drawFX(T);clock();if(D)for(const [id,hz] of [['rotorg',D.hz40],['r40',D.hz40],['r50',D.hz50]]){const g=$(id);g.style.animation='none';g.style.transform='rotate('+(hz>0?(T/(100/hz)*360%360).toFixed(1):0)+'deg)'}},state:()=>({todo:todo.map(t=>[t.lvl,t.title,t.val]),chg:chg.map(c=>[c.key,c.d,c.cls]),model:modelOK,parts:parts.length,qual})};
+async function init(){clock();if(!FILM)setInterval(clock,1000);wakeUI();wake();resize();
+  try{initGL()}catch(e){$('msg').hidden=false;$('msg').textContent=e.message}
+  try{await document.fonts.load('500 16px "Barlow SC"')}catch(e){}
+  if(FILM)document.body.classList.add('film');else requestAnimationFrame(frame);
+  if(gl)loadModel().catch(e=>{$('msg').hidden=false;$('msg').textContent='Får ikke lastet 3D-modellen. '+e.message});
+  try{const s=await api('status');if(!s.configured||!s.user)return gate('login');if(!s.sd)return gate('sd');start()}catch(e){gate('login')}}
+init();
+})();
+</script>
+</body>
+</html>

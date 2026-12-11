@@ -91,3 +91,15 @@ Three pages share one menu (Oversikt · Aggregat · Rom og luftveier) and one re
 - `covent-live.html`, «Status nå»: nytt felt «Fukt i rommene» (`#strooms`) med vanninnhold per rom (snitt siste 20 min) og endring fra `ref`, sortert med størst økning øverst. Under 0,2 g/kg regnes som uendret. Økning er rød og blinker.
 - Samme sted: kapasitetsstolpe under «Avfukting» = 15 000 m³/h × 1,2 × (avtrekk − ute g/kg) / 1000, altså full friskluft med uteluften nå.
 - Kjent svakhet: historikken får hull når ingen har en side åpen, og mister inntil en halvtime ved ny utlegging.
+
+### 11.12.2026 kl. 18.10 – HQ-visning, PRØVE (`covent-hq.html`, ikke lenket fra de andre sidene ennå)
+Laget som prøve etter ønske fra Kristian. Venter på godkjenning før menyen rulles ut på de andre sidene og resten bygges.
+- Adresse: `/covent-hq`. Krever innlogging (samme som de andre sidene). `covent-live.html` slipper nå også `?til=/covent-hq` gjennom etter innlogging.
+- Data: samme API som oversikten (`op=data&fast=1&trend=1` hvert minutt, `op=weather` hvert tiende). Ingen tall på siden er pynt. Alt er lest fra anlegget eller regnet ut, og overslag er merket.
+- Bygningen: siden henter `/covent`, plukker ut den innebygde GLB-modellen (`<script id="model">`) og tegner den selv med WebGL som hologram (kanter via barysentriske koordinater, plantegningene som lysende streker). Endres oppbyggingen av `covent.html`, må `loadModel()` følge med.
+- Aggregatet tegnes på et 2D-lerret over, med målene fra aggregatsiden (mm) og plassert der modellen har aggregatrommet. Vifter snurrer etter Hz, spjeldblader står etter åpning, partikler viser luftstrømmene (antall etter luftmengde-overslaget, farge etter temperatur).
+- «Regissøren» (`playlist`, `advance`, `tick`): kameraet går en runde mellom oversikt, tingene i listen «må håndteres/følg med» (`assess`), aggregatet og det som har endret seg den siste timen (`changes`). Piltaster blar, mellomrom stopper, trykk på en ting i listen går dit.
+- Regler og grenser i `assess()` er forslag: kondensmargin (RT90 minus duggpunkt i avtrekket) under 0 = følg med, under −3 = må håndteres; fukt opp ≥ 0,15 g/kg per time; rom ≥ 0,2 g/kg fuktigere; værvarsler fra MET; viftealarm/stopp; RY40 ≠ 1; QD40/50/51 = 1; CO ≥ 6/9 ppm; CO₂ ≥ 800 ppm; RT55 < 16/10 °C; tilluft 3 °C under settpunkt; data eldre enn 2,5 min.
+- Skrifter ligger i `assets/fonts/` (Michroma og Barlow Semi Condensed, SIL OFL).
+- `?q` låser tegnekvaliteten, `?film` slår av den løpende tegningen så siden kan filmes bilde for bilde med `__hq.step(sekunder)`.
+- Ikke gjort ennå: ny meny på de andre sidene, lenke til HQ fra dem, kiosk-innlogging som ikke løper ut etter 30 dager, lyd/varsling.

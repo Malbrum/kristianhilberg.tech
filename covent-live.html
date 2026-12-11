@@ -277,7 +277,7 @@ setInterval(stamp,15000);
 let isAdmin=false;
 function view(v){show('setup',v==='setup');show('login',v==='login');show('dash',v==='dash');show('sdsetup',v==='sd');show('sdnav',v==='dash'||v==='sd');show('refresh',v==='dash');show('logout',v==='dash'||v==='sd');if(v==='sd'){show('sdadmin',isAdmin);show('sdwait',!isAdmin)}show('conn',isAdmin)}
 // Etter innlogging: tilbake til siden man kom fra (bare våre egne sider).
-const back=()=>{const t=new URLSearchParams(location.search).get('til');return ['/covent-aggregat','/covent'].includes(t)?t:null};
+const back=()=>{const t=new URLSearchParams(location.search).get('til');return ['/covent-aggregat','/covent','/covent-hq'].includes(t)?t:null};
 async function init(){
   try{const s=await api('status');if(!s.configured){$('missing').textContent=s.missing.join(', ');view('setup')}else if(s.user){isAdmin=!!s.admin;if(s.sd){if(back()){location.replace(back());return}view('dash');start()}else view('sd')}else view('login')}
   catch(e){err('Får ikke kontakt med serveren: '+e.message)}
