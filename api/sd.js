@@ -24,7 +24,7 @@ const MAX_CALLS = 160, MAX_DEPTH = 9, BATCH = 60, MAX_MS = 40000;
 const AUTH_PAUSE_MS = 15 * 60 * 1000;
 
 const state = globalThis.__sd || (globalThis.__sd = {
-  digest: null, creds: undefined, credsAt: 0, points: null, pointsAt: 0, last: null, lastAt: 0,
+  digest: null, cas: null, creds: undefined, credsAt: 0, points: null, pointsAt: 0, last: null, lastAt: 0,
   authFailedAt: 0, logins: new Map(),
 });
 
@@ -142,20 +142,65 @@ function authHeader(v) {
   if (d.algorithm) h += `, algorithm=${d.algorithm}`;
   return h;
 }
+// Bracloud sender ikke med mellomsertifikatet sitt. Nettlesere henter det selv fra adressen som står
+// i sertifikatet (AIA); det gjør vi også. Selve forespørslene verifiseres fortsatt fullt ut mot en betrodd rot.
+const tls = require('tls'), http = require('http'), https = require('https');
+function rawGet(url) {
+  return new Promise((ok, no) => {
+    const req = (url.startsWith('https') ? https : http).get(url, { timeout: 10000 }, (r) => {
+      if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) { r.resume(); return rawGet(new URL(r.headers.location, url).href).then(ok, no); }
+      const ch = []; r.on('data', (d) => ch.push(d)); r.on('end', () => (r.statusCode === 200 ? ok(Buffer.concat(ch)) : no(new Error('HTTP ' + r.statusCode + ' fra ' + url))));
+    });
+    req.on('timeout', () => req.destroy(new Error('tidsavbrudd mot ' + url))); req.on('error', no);
+  });
+}
+const aiaUrl = (info) => (/CA Issuers - URI:(\S+)/.exec(String(info || '')) || [])[1];
+async function extraCas() {
+  if (state.cas) return state.cas;
+  const u = new URL(BASE);
+  if (u.protocol !== 'https:') return (state.cas = []);
+  const leaf = await new Promise((ok, no) => {
+    const sock = tls.connect({ host: u.hostname, port: +u.port || 443, servername: u.hostname, rejectUnauthorized: false, timeout: 10000 }, () => {
+      const c = sock.getPeerX509Certificate(); sock.end(); c ? ok(c) : no(new Error('fikk ikke sertifikatet'));
+    });
+    sock.on('timeout', () => sock.destroy(new Error('tidsavbrudd'))); sock.on('error', no);
+  });
+  const pems = [];
+  let cur = leaf;
+  for (let i = 0; i < 4; i++) {
+    const url = aiaUrl(cur.infoAccess);
+    if (!url || cur.subject === cur.issuer) break;
+    const buf = await rawGet(url);
+    let next;
+    try { next = new crypto.X509Certificate(buf); } catch (e) { throw new Error('Kunne ikke lese mellomsertifikatet fra ' + url); }
+    pems.push(next.toString()); cur = next;
+  }
+  return (state.cas = pems);
+}
+function send(url, headers, body, cas) {
+  return new Promise((ok, no) => {
+    const u = new URL(url), secure = u.protocol === 'https:';
+    const opt = { method: 'POST', hostname: u.hostname, port: u.port || (secure ? 443 : 80), path: u.pathname + u.search, headers: { ...headers, 'Content-Length': Buffer.byteLength(body) }, timeout: 20000 };
+    if (secure && cas && cas.length) opt.ca = [...(tls.getCACertificates ? tls.getCACertificates('default') : tls.rootCertificates), ...cas];
+    const req = (secure ? https : http).request(opt, (r) => {
+      const ch = []; r.on('data', (d) => ch.push(d));
+      r.on('end', () => ok({ status: r.statusCode, www: r.headers['www-authenticate'] || null, text: Buffer.concat(ch).toString('utf8') }));
+    });
+    req.on('timeout', () => req.destroy(Object.assign(new Error('tidsavbrudd'), { code: 'ETIMEDOUT' }))); req.on('error', no);
+    req.end(body);
+  });
+}
 async function post(op, inner, headers) {
   const body = `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:ns="${NS}"><soap:Body>${inner}</soap:Body></soap:Envelope>`;
-  let r;
+  const h = { 'Content-Type': `application/soap+xml; charset=utf-8; action="${NS}/DataExchangeInterface/${op}"`, ...headers };
+  const where = `${BASE.replace(/^https?:\/\//, '')} fra ${process.env.VERCEL_REGION || 'ukjent region'}`;
   try {
-    r = await fetch(BASE + PATH, {
-      method: 'POST',
-      headers: { 'Content-Type': `application/soap+xml; charset=utf-8; action="${NS}/DataExchangeInterface/${op}"`, ...headers },
-      body, signal: AbortSignal.timeout(20000),
-    });
-  } catch (e) {
-    const c = e.cause || {};
-    throw new Error(`Får ikke kontakt med ${BASE.replace(/^https?:\/\//, '')} fra ${process.env.VERCEL_REGION || 'ukjent region'}: ${c.code || e.name} ${c.message || e.message}`);
-  }
-  return { status: r.status, www: r.headers.get('www-authenticate'), text: await r.text() };
+    try { return await send(BASE + PATH, h, body, state.cas); }
+    catch (e) {
+      if (!/UNABLE_TO_VERIFY_LEAF_SIGNATURE|UNABLE_TO_GET_ISSUER_CERT/.test(e.code || '') || state.cas) throw e;
+      return await send(BASE + PATH, h, body, await extraCas());
+    }
+  } catch (e) { throw new Error(`Får ikke kontakt med ${where}: ${e.code || ''} ${e.message}`); }
 }
 class AuthError extends Error {}
 async function ews(op, inner, { manual = false } = {}) {
@@ -411,4 +456,4 @@ module.exports = async (req, res) => {
     return send(e instanceof AuthError ? 502 : 500, { error: e.message, raw: e.raw });
   }
 };
-module.exports._test = { parseContainers, parseChallenge, state };
+module.exports._test = { parseContainers, parseChallenge, state, ews };
