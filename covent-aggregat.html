@@ -20,24 +20,28 @@ const SOURCE={RT90:'360.005-RT90',RT40:'360.005-RT40',RT40_SP:'RT40_SptCalc',RT5
 const keys=Object.keys(SOURCE);
 const outputTags={KA40:'KA40_Pos',KA50:'KA50_Pos',KA41AB:'KA41AB_Pos',KA42:'KA42_Pos',SB40:'SB40_Pos',JV40:'JV40_Pos',JV50:'JV50_Pos'};
 const binary=new Set(['JP40_Cmd','QD40','QD50','QD51','RY40']);
-// Bravida har opplyst at omluftspjeldet går motsatt vei: 0 % = åpent, 100 % = stengt.
-const inverted=new Set(['KA42']);
+// Spjeldretning slik Bracloud selv tegner bladene (bilde 11.12.2026 kl. 15.32): KA40 og KA50 åpner med økende signal.
+// Omluft KA42 (også opplyst av Bravida) og bypass KA41AB (beskrivelsen i Bracloud: «0%=full bypass») stenger med økende signal.
+const inverted=new Set(['KA42','KA41AB']);
+const dampers=new Set(['KA40','KA50','KA41AB','KA42']);
+function opening(tag){const v=readings[tag];if(v==null)return null;const p=Math.min(100,Math.max(0,v));return inverted.has(tag)?100-p:p}
+function openText(tag){const o=opening(tag);return o==null?'—':o>=99.5?'åpent':o<=0.5?'stengt':Math.round(o)+' % åpent'}
 let readings=Object.fromEntries(keys.map(k=>[k,null]));
 function shown(key,digits,unit){
  const v=readings[key];
  return v==null?'—':typeof v==='string'?v:v.toLocaleString('nb-NO',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' '+unit;
 }
 const groups={
- intake:{name:'Inntak',color:'#5cc8fa',rows:[['Inntakstemperatur','RT90',1,'°C'],['Pådrag inntaksspjeld','KA40',0,'%'],['Filtervakt MF401','QD40',0,'']]},
- supply:{name:'Tilluft',color:'#ff9984',rows:[['Tilluftstemperatur','RT40',1,'°C'],['Settpunkt','RT40_SP',1,'°C'],['Tilluftsvifte','JV40',0,'Hz'],['Røykføler · råsignal','RY40',0,'']]},
+ intake:{name:'Inntak',color:'#5cc8fa',rows:[['Inntakstemperatur','RT90',1,'°C'],['Inntaksspjeld','KA40',0,'%'],['Filtervakt MF401','QD40',0,'']]},
+ supply:{name:'Tilluft',color:'#ff9984',rows:[['Tilluftstemperatur','RT40',1,'°C'],['Settpunkt','RT40_SP',1,'°C'],['Tilluftsvifte','JV40',0,'Hz'],['Røykføler','RY40',0,'']]},
  extract:{name:'Avtrekk',color:'#f2bc69',rows:[['Avtrekkstemperatur','RT50',1,'°C'],['Settpunkt','RT50_SP',1,'°C'],['Relativ fuktighet','RF50',0,'%'],['Karbondioksid','CO250',0,'ppm'],['Karbonmonoksid','CO50',1,'ppm'],['Avtrekksvifte','JV50',0,'Hz'],['Filtervakt MF501','QD50',0,'']]},
- exhaust:{name:'Avkast',color:'#ddb465',rows:[['Pådrag avkastspjeld','KA50',0,'%']]},
+ exhaust:{name:'Avkast',color:'#ddb465',rows:[['Avkastspjeld','KA50',0,'%']]},
  heat:{name:'Vannkrets',color:'#d8b8fc',rows:[['Returtemperatur','RT55',1,'°C'],['Ventilpådrag','SB40',0,'%'],['Pumpens startsignal','JP40_Cmd',0,''],['Driftsindikering · ikke i bruk','JP40_Ri'],['Feilsignal · ikke i bruk','JP40_SumAlm'],['Varmebatteri','LV40']]},
- bypass:{name:'Bypass og omluft',color:'#8edbb3',rows:[['Pådrag bypasspjeld','KA41AB',0,'%'],['Pådrag omluftsspjeld','KA42',0,'%','0 % = åpent'],['Differansetrykkvakt LX01','QD51',0,'']]}
+ bypass:{name:'Bypass og omluft',color:'#8edbb3',rows:[['Bypass-spjeld','KA41AB',0,'%'],['Omluftspjeld','KA42',0,'%'],['Differansetrykkvakt LX01','QD51',0,'']]}
 };
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function reading(row){return row.length<3?'':shown(row[1],row[2],row[3]).trim();}
-function rowHTML(row){return '<div class="metric"><span>'+row[0]+'<small>'+(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt')+(row[4]?' · '+row[4]:'')+'</small></span><b>'+safe(reading(row))+'</b></div>';}
+function rowHTML(row){const d=dampers.has(row[1]);return '<div class="metric"><span>'+row[0]+'<small>'+(d?row[1]+' · signal '+shown(row[1],0,'%'):(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt'))+'</small></span><b>'+safe(d?openText(row[1]):reading(row))+'</b></div>';}
 function refresh(){draw();details();}
 function draw(){
  scene.replaceChildren();
@@ -115,8 +119,8 @@ function draw(){
    // Local u follows the duct and v spans the aperture.
    const pt=(u,v,d)=>horizontal?[x+v,y+u,z+d]:[x+u,y+v,z+d];
    const a=-280,b=280,d=840;
-   const pct=readings[tag]==null?50:Math.min(100,Math.max(0,readings[tag]));
-   const angle=Math.PI*((inverted.has(tag)?100-pct:pct)/100)/2;
+   const op=opening(tag);
+   const angle=Math.PI*((op==null?50:op)/100)/2;
    const u=75*Math.sin(angle),vspan=68*Math.cos(angle);
    panel([pt(-65,a,0),pt(-65,b,0),pt(-65,b,d),pt(-65,a,d)],'#ecf1f0',color);
    for(const v of [-200,-65,70,205]){
@@ -126,7 +130,7 @@ function draw(){
    const [cx,cy]=project(pt(0,0,-60));
    el('rect',{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:'#35484a',stroke:'white'});
    el('text',{x:cx,y:cy+3,'text-anchor':'middle',fill:'white','font-size':9,style:'stroke:none'},'M');
-   el('text',{x:cx+12,y:cy-8,fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},tag+' · '+shown(tag,0,'%'));
+   el('text',{x:cx+12,y:cy-8,fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},tag+' · '+openText(tag));
  }
  damper('KA40',140,570,300,false,'#146f91');
  damper('KA50',140,1560,300,false,'#875523');
@@ -178,7 +182,7 @@ document.querySelector('#front').onclick=()=>{yaw=0;pitch=0;draw()};
 document.querySelector('#reset').onclick=()=>{yaw=-.27;pitch=.15;draw()};
 document.querySelector('#left').onclick=()=>{yaw-=.3;draw()};
 document.querySelector('#right').onclick=()=>{yaw+=.3;draw()};
-const NOTE='Pådrag viser styresignalet til motoren. Spjeldene er tegnet med 0 % som stengt og 100 % som åpent. Omluftspjeldet KA42 er tegnet motsatt vei, slik Bravida har opplyst. Retningen for de andre spjeldene er ikke bekreftet. — betyr at avlesning mangler.';
+const NOTE='Spjeldene vises som åpning, regnet fra styresignalet. Bypass KA41AB: 0 % = full bypass, 100 % = stengt (står i Bracloud). Omluft KA42: 0 % = åpent (opplyst av Bravida). Inntak KA40 og avkast KA50 åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. — betyr at avlesning mangler.';
 document.querySelector('.note').textContent=NOTE;
 refresh();
 const sc=document.querySelector('.scroller');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
@@ -196,7 +200,7 @@ async function load(){
   if(j.build){if(build&&build!==j.build){location.reload();return false}build=j.build}
   const find=n=>(j.points||[]).find(p=>p.path.endsWith('/'+n));let got=0;
   for(const k of keys){const p=find(SOURCE[k]);let v=p&&p.value!=null&&p.value!==''?String(p.value):null;
-   if(v!=null){if(binary.has(k))v=/^(1|true|on)$/i.test(v)?'På':/^(0|false|off)$/i.test(v)?'Av':v;else{v=parseFloat(v.replace(',','.'));if(!Number.isFinite(v))v=null}}
+   if(v!=null){if(binary.has(k)){const on=/^(1|true|on)$/i.test(v),off=/^(0|false|off)$/i.test(v);v=k==='RY40'?(on?'Normal':off?'Ikke normal':v):(on?'På':off?'Av':v)}else{v=parseFloat(v.replace(',','.'));if(!Number.isFinite(v))v=null}}
    if(v!=null)got++;readings[k]=v}
   document.getElementById('gate').hidden=true;
   if(got){lastAt=new Date(j.at).getTime();stamp('Live fra SD-anlegget · lest kl. '+new Date(j.at).toLocaleTimeString('nb-NO')+(j.warn?' · noen verdier er sist leste':''),'live')}

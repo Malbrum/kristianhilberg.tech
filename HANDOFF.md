@@ -75,7 +75,7 @@ Three pages share one menu (Oversikt · Aggregat · Rom og luftveier) and one re
 - `api/sd.js`: reads the SD plant through EWS (GetContainerItems / GetValues only, never writes). `?op=data&fast=1` skips the slow settings batch; simultaneous requests share one plant read.
 - Env vars are set in Vercel (`SD_SECRET`, `SD_USERS`, `SD_ADMIN`, `SD_SETUP_CODE`, `BLOB_READ_WRITE_TOKEN`). The SD login itself is entered on the page by the admin and stored encrypted in Blob.
 - Point names and what has been learned about the plant are kept in the Claude project doc `claude/sd-anlegg-datatilgang.md`.
-- Recirculation damper KA42 is drawn inverted (0 % = open, per Bravida). Direction of the other dampers is unconfirmed.
+- Dampers are shown as opening, derived from the signal the way Bracloud's own picture draws the blades (11.12.2026): KA40 and KA50 open with rising signal, KA42 (also stated by Bravida) and KA41AB (Bracloud's point description: "0%=full bypass") close with rising signal. Not verified at the dampers themselves.
 - The simulation and result panels on `/covent` are hidden for now. `/covent?sim=1` shows them (the front-page card links there).
 - Clicking the unit (or its label) in the 3D model opens `/covent-aggregat`; room cards on the overview open `/covent?rom=RM60x`.
 - The API returns `build` (commit). Open tabs reload themselves when it changes.
