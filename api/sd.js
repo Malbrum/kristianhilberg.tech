@@ -87,18 +87,18 @@ function variants() {
   if (c.ok) return [c.ok];
   const ascii = (x) => /^[\x00-\x7f]*$/.test(x);
   const all = c.fmt === 'all', d = c.domain;
-  const names = !d || c.fmt === 'user' ? [c.user] : c.fmt === 'backslash' ? [d + '\\' + c.user] : all ? [c.user, d + '/' + c.user, d + '\\' + c.user, c.user + '@' + d] : [d + '/' + c.user];
-  const out = [];
-  for (const name of names) { out.push({ name, enc: 'utf8' }); if (!ascii(name + c.pass)) out.push({ name, enc: 'latin1' }); }
+  // Bracloud vil ha utf8 både i hodet og i beregningen. Den prøves først.
+  const forms = (name) => (ascii(name + c.pass) ? [{ name, enc: 'utf8' }] : [{ name, enc: 'utf8' }, { name, enc: 'latin1' }, { name, enc: 'utf8', henc: 'latin1' }, { name, enc: 'latin1', henc: 'utf8' }]);
+  if (!d || c.fmt === 'user') return forms(c.user);
+  if (c.fmt === 'backslash') return forms(d + '\\' + c.user);
+  const out = forms(d + '/' + c.user);
   if (all) {
-    const extra = [];
-    if (c.pass !== c.pass.trim()) extra.push({ name: c.user, enc: 'utf8', trim: true }); // mellomrom som fulgte med ved innliming
-    extra.push({ name: c.user, enc: 'utf8', alg: 'sha256' });
+    out.push(...forms(c.user));
+    if (c.pass !== c.pass.trim()) out.push({ name: c.user, enc: 'utf8', trim: true }); // mellomrom som fulgte med ved innliming
+    out.push({ name: c.user, enc: 'utf8', alg: 'sha256' });
     const cases = new Set([c.user.toLowerCase(), c.user.toUpperCase(), c.user.charAt(0).toUpperCase() + c.user.slice(1).toLowerCase()]);
-    for (const n of cases) if (n !== c.user) extra.push({ name: n, enc: 'utf8' }); // brukernavnet inngår i beregningen, så store/små bokstaver teller
-    out.splice(1, 0, ...extra);
-    // serveren kan lese brukernavnet i ett tegnsett og regne med et annet
-    if (d && !ascii(d + c.user)) out.push({ name: d + '/' + c.user, enc: 'latin1', henc: 'utf8' }, { name: d + '/' + c.user, enc: 'utf8', henc: 'latin1' });
+    for (const n of cases) if (n !== c.user) out.push({ name: n, enc: 'utf8' });
+    out.push(...forms(d + '\\' + c.user), ...forms(c.user + '@' + d));
   }
   return out;
 }
@@ -137,8 +137,8 @@ function parseChallenge(h) {
   String(h || '').replace(/(\w+)=(?:"([^"]*)"|([^,\s]+))/g, (_, k, a, b) => { o[k.toLowerCase()] = a !== undefined ? a : b; });
   return /^digest/i.test(String(h || '')) && o.nonce ? o : null;
 }
-function authHeader(v) {
-  const d = state.digest, enc = v.enc;
+function authHeader(v, d) {
+  const enc = v.enc;
   const alg = v.alg || (/sha-256/i.test(d.algorithm || '') ? 'sha256' : 'md5');
   const md5 = (b) => crypto.createHash(alg).update(b).digest('hex');
   const user = Buffer.from(v.name, enc), huser = Buffer.from(v.name, v.henc || enc);
@@ -191,74 +191,88 @@ async function extraCas() {
   }
   return (state.cas = pems);
 }
-function send(url, headers, body, cas) {
+function send(url, headers, body, cas, agent) {
   return new Promise((ok, no) => {
     const u = new URL(url), secure = u.protocol === 'https:';
-    const opt = { method: 'POST', hostname: u.hostname, port: u.port || (secure ? 443 : 80), path: u.pathname + u.search, headers: { ...headers, 'Content-Length': Buffer.byteLength(body) }, timeout: 20000 };
+    // Kroppen sendes som bytes. Sendes den som tekst, skriver Node også hodene som utf8, og da blir ø i brukernavnet feil.
+    const buf = Buffer.from(body, 'utf8');
+    const opt = { method: 'POST', hostname: u.hostname, port: u.port || (secure ? 443 : 80), path: u.pathname + u.search, headers: { ...headers, 'Content-Length': buf.length }, timeout: 20000, agent };
     if (secure && cas && cas.length) opt.ca = [...(tls.getCACertificates ? tls.getCACertificates('default') : tls.rootCertificates), ...cas];
     const req = (secure ? https : http).request(opt, (r) => {
       const ch = []; r.on('data', (d) => ch.push(d));
       r.on('end', () => ok({ status: r.statusCode, www: r.headers['www-authenticate'] || null, text: Buffer.concat(ch).toString('utf8') }));
     });
     req.on('timeout', () => req.destroy(Object.assign(new Error('tidsavbrudd'), { code: 'ETIMEDOUT' }))); req.on('error', no);
-    req.end(body);
+    req.end(buf);
   });
 }
-async function post(op, inner, headers) {
+async function post(op, inner, headers, agent) {
   const body = `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:ns="${NS}"><soap:Body>${inner}</soap:Body></soap:Envelope>`;
   const h = { 'Content-Type': `application/soap+xml; charset=utf-8; action="${NS}/DataExchangeInterface/${op}"`, ...headers };
   const where = `${BASE.replace(/^https?:\/\//, '')} fra ${process.env.VERCEL_REGION || 'ukjent region'}`;
   try {
-    try { return await send(BASE + PATH, h, body, state.cas); }
+    try { return await send(BASE + PATH, h, body, state.cas, agent); }
     catch (e) {
       if (!/UNABLE_TO_VERIFY_LEAF_SIGNATURE|UNABLE_TO_GET_ISSUER_CERT/.test(e.code || '') || state.cas) throw e;
-      return await send(BASE + PATH, h, body, await extraCas());
+      return await send(BASE + PATH, h, body, await extraCas(), agent);
     }
   } catch (e) { throw new Error(`Får ikke kontakt med ${where}: ${e.code || ''} ${e.message}`); }
 }
 class AuthError extends Error {}
+// Bracloud godtar hver nonce bare én gang. Derfor: ett spørsmål uten innlogging for å få en nonce,
+// så selve forespørselen. Hvert spor har sin egen forbindelse og kjører ett kall om gangen.
+const SLOTS = 4;
+function withSlot(fn) {
+  if (!state.slots) state.slots = Array.from({ length: SLOTS }, () => ({ q: Promise.resolve(), n: 0, agent: null }));
+  const s = state.slots.reduce((x, y) => (y.n < x.n ? y : x));
+  s.n++;
+  if (!s.agent) s.agent = new (BASE.startsWith('https') ? https : http).Agent({ keepAlive: true, maxSockets: 1 });
+  const run = s.q.then(() => fn(s.agent));
+  s.q = run.catch(() => {}).then(() => { s.n--; });
+  return run;
+}
+const label = (v) => v.name + ' (' + [v.enc, v.henc && 'hode ' + v.henc, v.alg, v.trim && 'uten mellomrom'].filter(Boolean).join(', ') + ')';
 async function ews(op, inner, { manual = false } = {}) {
   if (!manual && state.authFailedAt && Date.now() - state.authFailedAt < AUTH_PAUSE_MS) {
     throw new AuthError('Innloggingen til SD-anlegget ble avvist. Nye forsøk er satt på vent i 15 minutter for ikke å låse brukeren.');
   }
   if (!state.creds) throw new Error('SD-innloggingen er ikke lagt inn ennå.');
   if (!manual && state.creds.blocked) throw new AuthError('Innloggingen til SD-anlegget ble avvist sist. Siden prøver ikke igjen av seg selv. Bruk «Bytt SD-innlogging» for å prøve på nytt.');
-  let r;
-  const variants0 = variants();
-  for (const v of variants0) {
-    if (!state.digest) {
-      r = await post(op, inner, {});
-      if (r.status !== 401) return done(r, op);
-      state.digest = parseChallenge(r.www);
-      if (!state.digest) throw new Error('Serveren ba om en innloggingsmetode jeg ikke støtter: ' + (r.www || 'ukjent'));
-    }
-    for (let i = 0; i < 2; i++) {
-      r = await post(op, inner, { Authorization: authHeader(v) });
-      if (r.status !== 401) {
-        state.authFailedAt = 0;
-        if (!state.creds.ok || state.creds.blocked) { state.creds.ok = v; delete state.creds.blocked; saveCreds(state.creds).catch(() => {}); }
-        return done(r, op);
+  return withSlot(async (agent) => {
+    const list = variants(), known = !!state.creds.ok;
+    let ch = null, last = {}, r;
+    for (const v of list) {
+      for (let i = 0; i < 2; i++) {
+        if (!ch) {
+          r = await post(op, inner, {}, agent);
+          if (r.status !== 401) return done(r, op);
+          ch = parseChallenge(r.www);
+          if (!ch) throw new Error('Serveren ba om en innloggingsmetode jeg ikke støtter: ' + (r.www || 'ukjent'));
+        }
+        last = ch;
+        r = await post(op, inner, { Authorization: authHeader(v, ch) }, agent);
+        if (r.status !== 401) {
+          state.authFailedAt = 0;
+          if (!state.creds.ok || state.creds.blocked) { state.creds.ok = v; delete state.creds.blocked; saveCreds(state.creds).catch(() => {}); }
+          return done(r, op);
+        }
+        const c = parseChallenge(r.www);
+        ch = c; // avvisningen kommer med en ny nonce, den brukes i neste forsøk
+        if (!((c && /true/i.test(c.stale || '')) || (known && i === 0))) break;
       }
-      const c = parseChallenge(r.www);
-      if (c && /true/i.test(c.stale || '')) { state.digest = c; continue; } // utløpt nonce, ikke feil passord
-      state.digest = c;
-      break;
     }
-    if (!state.digest) break;
-  }
-  state.authFailedAt = Date.now();
-  const ch = state.digest || {};
-  state.lastTry = 'Prøvd: ' + variants0.map((v) => v.name + ' (' + [v.enc, v.henc && 'hode ' + v.henc, v.alg, v.trim && 'uten mellomrom'].filter(Boolean).join(', ') + ')').join(', ') + '. Lagret passord: ' + state.creds.pass.length + ' tegn' + (state.creds.pass !== state.creds.pass.trim() ? ', med mellomrom først eller sist' : '') + '. Serveren ba om: Digest' + (ch.algorithm ? ' ' + ch.algorithm : ' uten oppgitt algoritme (MD5)') + ', qop=' + (ch.qop || '-');
-  state.digest = null;
-  delete state.creds.ok; state.creds.blocked = Date.now();
-  await saveCreds(state.creds).catch(() => {});
-  throw new AuthError('Innloggingen til SD-anlegget ble avvist (feil brukernavn/passord, eller brukeren har ikke EWS-tilgang). ' + state.lastTry);
+    state.authFailedAt = Date.now();
+    state.lastTry = 'Prøvd: ' + list.map(label).join(', ') + '. Lagret passord: ' + state.creds.pass.length + ' tegn' + (state.creds.pass !== state.creds.pass.trim() ? ', med mellomrom først eller sist' : '') + '. Serveren ba om: Digest' + (last.algorithm ? ' ' + last.algorithm : ' uten oppgitt algoritme (MD5)') + ', qop=' + (last.qop || '-');
+    delete state.creds.ok; state.creds.blocked = Date.now();
+    await saveCreds(state.creds).catch(() => {});
+    throw new AuthError('Innloggingen til SD-anlegget ble avvist (feil brukernavn/passord, eller brukeren har ikke EWS-tilgang). ' + state.lastTry);
+  });
 }
 function done(r, op) {
   if (r.status >= 400 || /<(?:\w+:)?Fault\b/.test(r.text)) {
     const reason = (/<(?:\w+:)?(?:Text|faultstring)\b[^>]*>([\s\S]*?)</.exec(r.text) || [])[1];
     const e = new Error(`${op}: HTTP ${r.status}${reason ? ' – ' + unesc(reason) : ''}`);
-    e.raw = r.text.slice(0, 1500);
+    e.raw = r.text.slice(0, 2500);
     throw e;
   }
   return r.text;
@@ -343,7 +357,7 @@ async function discover(opt) {
     }
   }
   if (queue.length) log.push(`stoppet etter ${calls} oppslag, ${queue.length} mapper ikke lest`);
-  return { points, calls, log, rootXml: root.xml.slice(0, 1200) };
+  return { points, calls, log, rootXml: root.xml.slice(0, 3000) };
 }
 
 async function readValues(points, opt) {
@@ -385,11 +399,10 @@ async function diagnose() {
     try { const r = await fn(); steps.push({ name, ok: true, ms: Date.now() - t, ...r }); return true; }
     catch (e) { steps.push({ name, ok: false, ms: Date.now() - t, error: e.message, raw: e.raw }); return !(e instanceof AuthError); }
   };
-  state.digest = null;
   const opt = { manual: true };
   if (!(await step('Kontakt og innlogging', async () => {
     const xml = await ews('GetWebServiceInformation', '<ns:GetWebServiceInformationRequest/>', opt);
-    return { info: 'innlogget som ' + (state.creds.ok ? state.creds.ok.name.replace(/[^/]+$/, '…') + ' (' + state.creds.ok.enc + ')' : '?'), raw: xml.replace(/\s+/g, ' ').slice(0, 900) };
+    return { info: 'innlogget som ' + (state.creds.ok ? label(state.creds.ok) : '?'), raw: xml.replace(/\s+/g, ' ').slice(0, 2600) };
   }))) return steps;
   let d;
   await step('Finn punktene', async () => {
@@ -475,4 +488,4 @@ module.exports = async (req, res) => {
     return send(e instanceof AuthError ? 502 : 500, { error: e.message, raw: e.raw });
   }
 };
-module.exports._test = { parseContainers, parseChallenge, state, ews, authHeader };
+module.exports._test = { parseContainers, parseChallenge, state, ews, authHeader, variants };
