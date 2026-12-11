@@ -85,3 +85,9 @@ Three pages share one menu (Oversikt · Aggregat · Rom og luftveier) and one re
 - Trends: the server samples the key values every five minutes while a page is open (48 h kept in memory, saved to Blob `sd/history.json` at most every 30 minutes to stay within Blob write limits; the weather cache is memory-only for the same reason). `?op=data&trend=1` returns the last three hours. The overview shows the change over the last hour with a small curve; a value moving the wrong way (humidity, dew point, CO2, CO up; intake or coil return temperature down) turns red and blinks.
 - Overview "Status nå": estimated dehumidification in litres per hour (exhaust airflow from fan Hz and damper split at 15,000 m3/h nominal, times the difference in water content between extract air and outdoor air from the weather data) plus the measured trend in g/kg per hour, and an animated bar for the fresh-air/recirculation split. The page also keeps the trend history in localStorage so it survives server restarts.
 - Aggregate sketch: the bypass pipe line is removed; port arrows and the recirculation duct are animated dashes (speed by fan Hz, width by share).
+
+### 11.12.2026 kl. 17.10 – fukt per rom og kapasitet
+- `api/sd.js`: `op=data&trend=1` svarer også med `ref`: snittet av den første halvtimen med målinger det siste døgnet (`histRef`). `HIST_SEED` legger avlesningen fra 11.12 kl. 14.29 først i historikken, fordi loggingen startet kl. 16.30. Den faller ut av seg selv etter 48 timer.
+- `covent-live.html`, «Status nå»: nytt felt «Fukt i rommene» (`#strooms`) med vanninnhold per rom (snitt siste 20 min) og endring fra `ref`, sortert med størst økning øverst. Under 0,2 g/kg regnes som uendret. Økning er rød og blinker.
+- Samme sted: kapasitetsstolpe under «Avfukting» = 15 000 m³/h × 1,2 × (avtrekk − ute g/kg) / 1000, altså full friskluft med uteluften nå.
+- Kjent svakhet: historikken får hull når ingen har en side åpen, og mister inntil en halvtime ved ny utlegging.

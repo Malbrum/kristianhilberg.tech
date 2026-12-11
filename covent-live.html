@@ -256,8 +256,9 @@ function renderStatus(){if(!pts.length)return;const el=(t,c,x)=>{const e=documen
   const rr=$('strooms');rr.replaceChildren();rr.classList.remove('worse');
   const g2=(t,rh)=>t==null||rh==null?NaN:gkg(t,rh),age=ref?Date.now()-ref.t:0,ok=age>=30*60000,rt=ok?new Date(ref.t):null;
   const when=!ok?'':age>=23*3600e3?'det siste døgnet':'siden '+(rt.toDateString()===new Date().toDateString()?'':'i går ')+'kl. '+rt.toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'});
-  const rows=ROOMS.map(([tag,place])=>({tag,place,href:'/covent?rom='+tag,x:gkg(val('560.001-'+tag+'_Tmp'),val('560.001-'+tag+'_RH')),x0:ok?g2(ref.s['560.001-'+tag+'_Tmp'],ref.s['560.001-'+tag+'_RH']):NaN}));
-  rows.push({tag:'RF50',place:'Avtrekket (blandet luft)',href:'/covent-aggregat',x,x0:ok?g2(ref.s['360.005-RT50'],ref.s['360.005-RF50']):NaN,mix:true});
+  const avg=(tk,rk,xn)=>{const a=[],cut=Date.now()-20*60000;if(trend&&trend.s&&trend.s[tk]&&trend.s[rk])trend.t.forEach((t,i)=>{if(t>=cut){const v=g2(trend.s[tk][i],trend.s[rk][i]);if(isFinite(v))a.push(v)}});if(isFinite(xn))a.push(xn);return a.length?a.reduce((p,c)=>p+c,0)/a.length:NaN};
+  const rows=ROOMS.map(([tag,place])=>{const tk='560.001-'+tag+'_Tmp',rk='560.001-'+tag+'_RH';return{tag,place,href:'/covent?rom='+tag,x:avg(tk,rk,gkg(val(tk),val(rk))),x0:ok?g2(ref.s[tk],ref.s[rk]):NaN}});
+  rows.push({tag:'RF50',place:'Avtrekket (blandet luft)',href:'/covent-aggregat',x:avg('360.005-RT50','360.005-RF50',x),x0:ok?g2(ref.s['360.005-RT50'],ref.s['360.005-RF50']):NaN,mix:true});
   for(const r of rows){r.d=isFinite(r.x)&&isFinite(r.x0)?Math.round((r.x-r.x0)*10)/10:NaN;r.dir=!isFinite(r.d)||Math.abs(r.d)<.2?0:r.d>0?1:-1}
   const up=rows.filter(r=>!r.mix&&r.dir>0).length,down=rows.filter(r=>!r.mix&&r.dir<0).length;
   rr.append(el('span','lab','Fukt i rommene'+(ok?' · endring '+when:'')));
@@ -268,7 +269,7 @@ function renderStatus(){if(!pts.length)return;const el=(t,c,x)=>{const e=documen
     const t=el('span','tr '+(r.dir>0?'bad blink':r.dir<0?'good':'flat'),!isFinite(r.d)?'':(r.dir>0?'▲ +':r.dir<0?'▼ −':r.d>0?'→ +':r.d<0?'→ −':'→ ')+fmt(Math.abs(r.d),1));
     const b=el('span','rb');if(r.dir){const i=el('i',r.dir>0?'up':'down');i.style.width=Math.min(50,Math.abs(r.d)*50).toFixed(0)+'%';b.append(i)}
     a.append(n,el('span','rv',fmt(r.x)+' g/kg'),t,b);rr.append(a)}
-  rr.append(el('span','','Gram vann per kg luft. Endring under 0,2 regnes som uendret. Rød strek mot høyre er fuktigere, grønn mot venstre er tørrere.'));
+  rr.append(el('span','','Gram vann per kg luft, snitt av de siste 20 minuttene. Endring under 0,2 regnes som uendret. Rød strek mot høyre er fuktigere, grønn mot venstre er tørrere.'));
   $('stnote').textContent=isFinite(exh)?'Overslaget regner 15 000 m³/h ved 50 Hz og at luften fordeles etter spjeldåpningen. Det gir ca. '+fmt(Math.round(exh/100)*100,0)+' m³/h avkastluft nå. Kapasiteten er samme regnestykke med inntaket helt åpent og omluften stengt. Tallene er ikke målt.':'';}
 function stop(){clearInterval(timer);clearInterval(wxTimer)}
 function start(){stop();load();loadWx();wxTimer=setInterval(()=>{if(!document.hidden)loadWx()},600000);timer=setInterval(()=>{if(!document.hidden)load();else stamp()},60000)}

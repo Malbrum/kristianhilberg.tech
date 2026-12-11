@@ -508,7 +508,11 @@ const HIST_SEED = { t: Date.parse('2026-12-11T14:29:00+01:00'), v: [8.6, 20.6, 1
 // Eldste måling det siste døgnet: grunnlaget for «endring siden …» på oversikten.
 async function histRef(hours = 24) {
   const H = await loadHist(), from = Date.now() - hours * 3600e3, i = H.t.findIndex((t) => t >= from);
-  return i < 0 ? null : { t: H.t[i], s: Object.fromEntries(HIST_KEYS.map((k, j) => [k, H.v[i][j]])) };
+  if (i < 0) return null;
+  // snitt av den første halvtimen, så én enkelt måling ikke avgjør
+  let j = i; while (j + 1 < H.t.length && H.t[j + 1] - H.t[i] <= 30 * 60000) j++;
+  const mean = (c) => { let sum = 0, n = 0; for (let r = i; r <= j; r++) { const v = H.v[r][c]; if (v != null) { sum += v; n++; } } return n ? Math.round(sum / n * 100) / 100 : null; };
+  return { t: H.t[i], n: j - i + 1, s: Object.fromEntries(HIST_KEYS.map((k, c) => [k, mean(c)])) };
 }
 async function histSample(P, at) {
   const H = await loadHist();
