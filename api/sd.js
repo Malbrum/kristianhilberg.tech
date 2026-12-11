@@ -85,7 +85,7 @@ async function saveCreds(c) { await blobPut(EBO_BLOB, seal(c)); state.creds = c;
 function variants() {
   const c = state.creds;
   if (c.ok) return [c.ok];
-  const names = c.domain ? [c.domain + '/' + c.user] : [c.user];
+  const names = !c.domain || c.fmt === 'user' ? [c.user] : c.fmt === 'backslash' ? [c.domain + '\\' + c.user] : [c.domain + '/' + c.user];
   const out = [];
   for (const name of names) { out.push({ name, enc: 'utf8' }); if (!/^[\x00-\x7f]*$/.test(name + c.pass)) out.push({ name, enc: 'latin1' }); }
   return out;
@@ -441,7 +441,8 @@ module.exports = async (req, res) => {
       if (req.method !== 'POST') return send(405, { error: 'Bruk POST' });
       if (me !== admin()) return send(403, { error: 'Bare administrator kan legge inn SD-innloggingen' });
       const b = req.body && typeof req.body === 'object' ? req.body : {};
-      const c = { user: String(b.user || '').trim(), pass: String(b.pass || ''), domain: String(b.domain || '').trim() };
+      const old = await loadCreds(true);
+      const c = { user: String(b.user || '').trim() || (old && old.user) || '', pass: String(b.pass || '') || (old && old.pass) || '', domain: String(b.domain || '').trim(), fmt: ['slash', 'user', 'backslash'].includes(b.fmt) ? b.fmt : 'slash' };
       if (!c.user || !c.pass) return send(400, { error: 'Brukernavn og passord må fylles ut' });
       await saveCreds(c);
       state.authFailedAt = 0; state.points = null; state.last = null;

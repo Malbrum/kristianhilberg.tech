@@ -6,7 +6,7 @@ header{padding:16px 4vw;display:flex;align-items:center;justify-content:space-be
 h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.04em;margin:0}h2{font-size:17px;margin:0 0 10px}
 a.back{font:12px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#254e50}
 main{padding:20px 4vw 40px;max-width:1100px}
-button,input{font:inherit;padding:8px 12px;border:1px solid #b5c2be;background:#fff;border-radius:6px;color:#243d3e}
+button,input,select{font:inherit;padding:8px 12px;border:1px solid #b5c2be;background:#fff;border-radius:6px;color:#243d3e}
 button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:#254e50}button:disabled{opacity:.55;cursor:default}
 .card{border:1px solid #ced7d4;border-radius:8px;padding:16px;background:#fff;margin-bottom:16px}
 .muted{color:#50676a;font-size:13px}
@@ -44,7 +44,7 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 <section class="card" id="sdsetup" hidden>
 <h2>Koble til SD-anlegget</h2>
 <div id="sdadmin" hidden><p>Skriv innloggingen du bruker i Bracloud. Den krypteres og lagres på serveren, og vises aldri igjen.</p>
-<form id="sdform" class="stack"><input id="sduser" placeholder="Brukernavn" autocomplete="off" required aria-label="Brukernavn"><input type="password" id="sdpass" placeholder="Passord" autocomplete="off" required aria-label="Passord"><input id="sddomain" placeholder="Domene" value="NO Røa Bad" autocomplete="off" aria-label="Domene"><button class="primary" id="sdbtn">Lagre og test</button></form></div>
+<form id="sdform" class="stack"><input id="sduser" placeholder="Brukernavn" autocomplete="off" aria-label="Brukernavn"><input type="password" id="sdpass" placeholder="Passord" autocomplete="off" aria-label="Passord"><input id="sddomain" placeholder="Domene" value="NO Røa Bad" autocomplete="off" aria-label="Domene"><label>Skrivemåte for brukernavn mot EWS<select id="sdfmt"><option value="user">Bare brukernavn</option><option value="backslash">domene\\brukernavn</option><option value="slash">domene/brukernavn (prøvd)</option></select></label><p class="muted" style="margin:0">La brukernavn og passord stå tomme for å bruke det som alt er lagret.</p><button class="primary" id="sdbtn">Lagre og test</button></form></div>
 <p id="sdwait" hidden>SD-anlegget er ikke koblet til ennå. Administrator må logge inn og legge inn tilkoblingen.</p>
 <div id="sdout" style="margin-top:10px"></div>
 </section>
@@ -128,7 +128,7 @@ $('test').onclick=async()=>{const o=$('testout');o.textContent='Tester …';$('t
   try{const r=await api('test');steps(o,r.steps);load()}catch(e){o.textContent=e.message}finally{$('test').disabled=false}};
 $('sdchange').onclick=()=>{stop();$('sdout').replaceChildren();view('sd')};
 $('sdform').onsubmit=async e=>{e.preventDefault();const o=$('sdout');o.textContent='Lagrer og tester. Det kan ta et halvt minutt …';$('sdbtn').disabled=true;
-  try{const r=await post('sd-save',{user:$('sduser').value,pass:$('sdpass').value,domain:$('sddomain').value});$('sdpass').value='';const ok=steps(o,r.steps);if(ok){err('');view('dash');start();steps($('testout'),r.steps)}}
+  try{const r=await post('sd-save',{user:$('sduser').value,pass:$('sdpass').value,domain:$('sddomain').value,fmt:$('sdfmt').value});$('sdpass').value='';const ok=steps(o,r.steps);if(ok){err('');view('dash');start();steps($('testout'),r.steps)}}
   catch(x){o.textContent=x.message}finally{$('sdbtn').disabled=false}};
 init();
 </script>
