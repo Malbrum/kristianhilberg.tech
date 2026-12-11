@@ -85,10 +85,21 @@ async function saveCreds(c) { await blobPut(EBO_BLOB, seal(c)); state.creds = c;
 function variants() {
   const c = state.creds;
   if (c.ok) return [c.ok];
-  const names = !c.domain || c.fmt === 'user' ? [c.user] : c.fmt === 'backslash' ? [c.domain + '\\' + c.user] : c.fmt === 'all' ? [c.user, c.domain + '/' + c.user, c.domain + '\\' + c.user, c.user + '@' + c.domain] : [c.domain + '/' + c.user];
+  const ascii = (x) => /^[\x00-\x7f]*$/.test(x);
+  const all = c.fmt === 'all', d = c.domain;
+  const names = !d || c.fmt === 'user' ? [c.user] : c.fmt === 'backslash' ? [d + '\\' + c.user] : all ? [c.user, d + '/' + c.user, d + '\\' + c.user, c.user + '@' + d] : [d + '/' + c.user];
   const out = [];
-  for (const name of names) { out.push({ name, enc: 'utf8' }); if (!/^[\x00-\x7f]*$/.test(name + c.pass)) out.push({ name, enc: 'latin1' }); }
-  if (c.fmt === 'all') out.splice(1, 0, { name: names[0], enc: 'utf8', alg: 'sha256' });
+  for (const name of names) { out.push({ name, enc: 'utf8' }); if (!ascii(name + c.pass)) out.push({ name, enc: 'latin1' }); }
+  if (all) {
+    const extra = [];
+    if (c.pass !== c.pass.trim()) extra.push({ name: c.user, enc: 'utf8', trim: true }); // mellomrom som fulgte med ved innliming
+    extra.push({ name: c.user, enc: 'utf8', alg: 'sha256' });
+    const cases = new Set([c.user.toLowerCase(), c.user.toUpperCase(), c.user.charAt(0).toUpperCase() + c.user.slice(1).toLowerCase()]);
+    for (const n of cases) if (n !== c.user) extra.push({ name: n, enc: 'utf8' }); // brukernavnet inngår i beregningen, så store/små bokstaver teller
+    out.splice(1, 0, ...extra);
+    // serveren kan lese brukernavnet i ett tegnsett og regne med et annet
+    if (d && !ascii(d + c.user)) out.push({ name: d + '/' + c.user, enc: 'latin1', henc: 'utf8' }, { name: d + '/' + c.user, enc: 'utf8', henc: 'latin1' });
+  }
   return out;
 }
 const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(String(pw), salt, 64, (e, k) => (e ? no(e) : ok(k))));
@@ -130,15 +141,16 @@ function authHeader(v) {
   const d = state.digest, enc = v.enc;
   const alg = v.alg || (/sha-256/i.test(d.algorithm || '') ? 'sha256' : 'md5');
   const md5 = (b) => crypto.createHash(alg).update(b).digest('hex');
-  const user = Buffer.from(v.name, enc);
-  const ha1 = md5(Buffer.concat([user, Buffer.from(':' + d.realm + ':', 'latin1'), Buffer.from(state.creds.pass, enc)]));
+  const user = Buffer.from(v.name, enc), huser = Buffer.from(v.name, v.henc || enc);
+  const pass = v.trim ? state.creds.pass.trim() : state.creds.pass;
+  const ha1 = md5(Buffer.concat([user, Buffer.from(':' + d.realm + ':', 'latin1'), Buffer.from(pass, enc)]));
   const ha2 = md5('POST:' + PATH);
   d.nc = (d.nc || 0) + 1;
   const nc = d.nc.toString(16).padStart(8, '0');
   const cnonce = crypto.randomBytes(8).toString('hex');
   const qop = d.qop ? 'auth' : null;
   const response = qop ? md5(`${ha1}:${d.nonce}:${nc}:${cnonce}:${qop}:${ha2}`) : md5(`${ha1}:${d.nonce}:${ha2}`);
-  let h = `Digest username="${user.toString('latin1').replace(/(["\\])/g, '\\$1')}", realm="${d.realm}", nonce="${d.nonce}", uri="${PATH}", response="${response}"`;
+  let h = `Digest username="${huser.toString('latin1').replace(/(["\\])/g, '\\$1')}", realm="${d.realm}", nonce="${d.nonce}", uri="${PATH}", response="${response}"`;
   if (qop) h += `, qop=${qop}, nc=${nc}, cnonce="${cnonce}"`;
   if (d.opaque) h += `, opaque="${d.opaque}"`;
   if (v.alg === 'sha256') h += ', algorithm=SHA-256'; else if (d.algorithm) h += `, algorithm=${d.algorithm}`;
@@ -236,7 +248,7 @@ async function ews(op, inner, { manual = false } = {}) {
   }
   state.authFailedAt = Date.now();
   const ch = state.digest || {};
-  state.lastTry = 'Prøvd: ' + variants0.map((v) => v.name + ' (' + v.enc + (v.alg ? ', ' + v.alg : '') + ')').join(', ') + '. Serveren ba om: Digest' + (ch.algorithm ? ' ' + ch.algorithm : ' uten oppgitt algoritme (MD5)') + ', qop=' + (ch.qop || '-');
+  state.lastTry = 'Prøvd: ' + variants0.map((v) => v.name + ' (' + [v.enc, v.henc && 'hode ' + v.henc, v.alg, v.trim && 'uten mellomrom'].filter(Boolean).join(', ') + ')').join(', ') + '. Lagret passord: ' + state.creds.pass.length + ' tegn' + (state.creds.pass !== state.creds.pass.trim() ? ', med mellomrom først eller sist' : '') + '. Serveren ba om: Digest' + (ch.algorithm ? ' ' + ch.algorithm : ' uten oppgitt algoritme (MD5)') + ', qop=' + (ch.qop || '-');
   state.digest = null;
   delete state.creds.ok; state.creds.blocked = Date.now();
   await saveCreds(state.creds).catch(() => {});
