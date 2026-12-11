@@ -5,14 +5,16 @@
 header{padding:16px 4vw;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #ced7d4}
 h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:12.5px;font-weight:600;color:#50676a;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em}h3:first-of-type{margin-top:0}
 header span{color:#50676a}
-a.back{font:12px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#254e50}
-#sdnav{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:8px 4vw;border-bottom:1px solid #ced7d4;background:#fff;font-size:14px}
-#sdnav a{padding:6px 12px;border-radius:999px;color:#243d3e;text-decoration:none;border:1px solid transparent}#sdnav a:hover{border-color:#b5c2be}#sdnav a[aria-current]{background:#254e50;color:#fff}
-#sdnav .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#stamp{font-size:12.5px;color:#50676a}#stamp b{color:#0b6b3a}#stamp.old b{color:#a35a00}
+.eyebrow{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#50676a;margin-bottom:2px}
+#sdnav{position:sticky;top:0;z-index:30;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 4vw;background:#1f4447;font-size:15px;box-shadow:0 1px 6px #0003}#sdnav[hidden]{display:none}#sdnav a{padding:9px 16px;border-radius:8px;color:#e6f1ee;text-decoration:none;font-weight:600}#sdnav a:hover{background:#ffffff22}#sdnav a[aria-current]{background:#fff;color:#17383a}
+#sdnav .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#stamp{font-size:12.5px;color:#cfe3df}#stamp b{color:#8ff0c0}#stamp.old b{color:#ffcf70}
+#sdnav button{background:transparent;color:#fff;border-color:#ffffff77}#sdnav button:hover{background:#ffffff22}
+@media(max-width:600px){#sdnav{padding:6px 8px;gap:4px}#sdnav a{flex:1 1 0;text-align:center;padding:10px 4px;font-size:14px;white-space:nowrap}#sdnav .right{flex-basis:100%;padding:2px 4px}}
 main{padding:20px 4vw 40px;max-width:1180px;margin:0 auto}
 button,input,select{font:inherit;padding:8px 12px;border:1px solid #b5c2be;background:#fff;border-radius:6px;color:#243d3e}
 #sdnav button{padding:5px 10px;font-size:13px}
+h2 a{font-size:13.5px;font-weight:600;color:#254e50;margin-left:10px;white-space:nowrap}
 button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:#254e50}button:disabled{opacity:.55;cursor:default}
 .card{border:1px solid #ced7d4;border-radius:8px;padding:16px;background:#fff;margin-bottom:16px}
 .muted{color:#50676a;font-size:13px}
@@ -22,8 +24,10 @@ button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .kpi{background:#fbfcfa;border:1px solid #dfe5e2;border-radius:6px;padding:8px 10px;min-width:0}
 .kpi b{display:block;font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{display:block;font-size:12.5px;color:#50676a}
+.wait{margin:0;grid-column:1/-1}
 .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.room{background:#fbfcfa;border:1px solid #dfe5e2;border-left:5px solid var(--c,#8a9794);border-radius:6px;padding:8px 12px;min-width:0}
+.room{display:block;text-decoration:none;color:inherit;background:#fbfcfa;border:1px solid #dfe5e2;border-left:5px solid var(--c,#8a9794);border-radius:6px;padding:8px 12px;min-width:0}
+.room:hover{background:#eef5f3;border-color:#b5c2be}
 .room b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.room span{display:block;font-size:12.5px;color:#50676a}.room .name{color:#20363a;font-size:13.5px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid #e3e8e5;vertical-align:top}
 td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}td.p{word-break:break-word;color:#3a5154}
@@ -38,7 +42,7 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 [hidden]{display:none!important}
 @media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}.rooms{grid-template-columns:1fr 1fr}.room b{font-size:22px}header span{display:none}}
 </style>
-<header><div><a class="back" href="/">← kristianhilberg.tech</a><h1>Garasjeventilasjon 360.005</h1></div><span>Røabadet · COVENT 360.005</span></header>
+<header><div><div class="eyebrow">Røa Bad · teknisk drift</div><h1>Garasjeventilasjon 360.005</h1></div><span>Live fra SD-anlegget · kun lesing</span></header>
 <nav id="sdnav" hidden aria-label="Sider"><a href="/covent-live" aria-current="page">Oversikt</a><a href="/covent-aggregat">Aggregat</a><a href="/covent">Rom og luftveier</a>
 <div class="right"><span id="stamp" role="status"></span><button id="refresh" hidden>Oppdater</button><button id="logout" hidden>Logg ut</button></div></nav>
 <main>
@@ -68,9 +72,9 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 
 <div id="dash" hidden>
 <div class="views"><a href="/covent-aggregat"><b>Aggregatet →</b><span>Dreibar skisse med vifter, spjeld og temperaturer, live.</span></a><a href="/covent"><b>Rom og luftveier →</b><span>3D-modell av U1 og U2 med romfølerne RM601–RM605, live.</span></a></div>
-<section class="card"><h2>Aggregat</h2><div id="unit"></div><p class="muted" id="unitnote" style="margin-bottom:0"></p></section>
-<section class="card"><h2>Romfølere</h2><div class="rooms" id="rooms"></div>
-<p class="muted" style="margin-bottom:0">Duggpunkt og vanninnhold (g vann per kg luft) er regnet ut fra temperatur og RF. Luft kondenserer på alt som er kaldere enn duggpunktet. Fargen følger vanninnholdet, som i modellen.</p></section>
+<section class="card"><h2>Aggregat <a href="/covent-aggregat">Åpne aggregatet →</a></h2><div id="unit"><p class="muted wait">Leser verdier fra anlegget. Det tar vanligvis noen sekunder.</p></div><p class="muted" id="unitnote" style="margin-bottom:0"></p></section>
+<section class="card"><h2>Romfølere <a href="/covent">Åpne modellen →</a></h2><div class="rooms" id="rooms"><p class="muted wait">Leser romfølerne …</p></div>
+<p class="muted" style="margin-bottom:0">Duggpunkt og vanninnhold (g vann per kg luft) er regnet ut fra temperatur og RF. Luft kondenserer på alt som er kaldere enn duggpunktet. Fargen følger vanninnholdet, som i modellen. Trykk på en føler for å se hvor den står.</p></section>
 <details class="card" id="alldet"><summary>Alle verdier <span class="muted" id="count"></span></summary><div class="bar"><input id="filter" placeholder="Søk, f.eks. RT90" aria-label="Søk i verdier"><span class="muted" id="prog"></span></div>
 <div class="scroll" style="margin-top:10px"><table id="all"><tbody></tbody></table></div></details>
 <details class="card" id="conn" hidden><summary>Tilkobling</summary><div class="bar"><button id="test">Test tilkobling</button><button id="rediscover">Let etter punkter på nytt</button><button id="sdchange">Bytt SD-innlogging</button></div><div id="testout" style="margin-top:10px"></div></details>
@@ -97,13 +101,15 @@ const UNIT=[['Luft',[['Inntak','RT90','360.005-RT90','°C',1],['Tilluft','RT40',
 ['Spjeld og varme',[['Inntaksspjeld','KA40','360.005-KA40_Pos','%',0],['Omluftspjeld','KA42 · 0 % = åpent','360.005-KA42_Pos','%',0],['Bypass-spjeld','KA41AB','360.005-KA41AB_Pos','%',0],['Avkastspjeld','KA50','360.005-KA50_Pos','%',0],['Varmeventil','SB40','360.005-SB40_Pos','%',0],['Retur varmebatteri','RT55','360.005-RT55','°C',1]]],
 ['Luftkvalitet',[['CO₂','CO250','360.005-CO250','ppm',0],['CO','CO50','360.005-CO50','ppm',1]]]];
 const ROOMS=[['RM601','Større bodareal'],['RM602','Mindre bodareal'],['RM603','Bod ved bassengteknisk'],['RM604','Garasje U2'],['RM605','Bassengteknisk rom']];
-let pts=[],timer,lastAt=0,busy=false,tries=0;
+let pts=[],timer,lastAt=0,busy=false,tries=0,build='',shown=false;
 const byName=n=>pts.find(p=>p.path.endsWith('/'+n));
 const val=n=>{const p=byName(n);return p?num(p.value):NaN};
 function card(big,small,sub,title){const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=big;const s=document.createElement('span');s.textContent=small;d.append(b,s);if(sub){const t=document.createElement('span');t.textContent=sub;d.append(t)}if(title)d.title=title;return d}
 function stamp(){const s=$('stamp');s.replaceChildren();if(busy&&!lastAt){s.textContent='Leser …';return}if(!lastAt)return;const old=Date.now()-lastAt>150000;s.className=old?'old':'';const b=document.createElement('b');b.textContent=old?'● Forsinket':'● Live';s.append(b,' · lest kl. '+clock(lastAt)+(busy?' · leser …':''))}
 function render(snap){
   pts=snap.points||[];
+  if(!shown&&!pts.some(p=>p.value!=null)&&(snap.progress||pts.length))return; // første gang: la «Leser …» stå til verdiene er kommet
+  shown=true;
   const u=$('unit');u.replaceChildren();let found=0;
   for(const [group,rows] of UNIT){const g=document.createElement('div');g.className='kpis';
     for(const [label,tag,name,unit,dec,spt] of rows){
@@ -112,7 +118,7 @@ function render(snap){
     if(g.children.length){const h=document.createElement('h3');h.textContent=group;u.append(h,g)}}
   $('unitnote').textContent=found?'Spjeld og ventil vises som styresignal i prosent. Bravida har opplyst at for omluftspjeldet KA42 betyr 0 % åpent og 100 % stengt. Retningen for de andre spjeldene er ikke bekreftet.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» under.');
   const rb=$('rooms');rb.replaceChildren();
-  for(const [tag,place] of ROOMS){const tv=val('560.001-'+tag+'_Tmp'),rv=val('560.001-'+tag+'_RH'),d=document.createElement('div');d.className='room';d.style.setProperty('--c',col(gkg(tv,rv)));
+  for(const [tag,place] of ROOMS){const tv=val('560.001-'+tag+'_Tmp'),rv=val('560.001-'+tag+'_RH'),d=document.createElement('a');d.className='room';d.href='/covent?rom='+tag;d.title='Vis '+tag+' i modellen';d.style.setProperty('--c',col(gkg(tv,rv)));
     const n=document.createElement('span');n.className='name';n.textContent=tag+' · '+place;const b=document.createElement('b');b.textContent=fmt(tv)+' °C';const line=t=>{const e=document.createElement('span');e.textContent=t;return e};d.append(n,b,line(fmt(rv,0)+' % RF'),line('Duggpunkt '+fmt(dew(tv,rv))+' °C'),line(fmt(gkg(tv,rv))+' g/kg'));rb.append(d)}
   list();
 }
@@ -126,7 +132,7 @@ function list(){
 async function load(extra){
   if(busy&&!extra)return;busy=true;stamp();
   // Innstillingene (trege å lese) hentes bare når «Alle verdier» er åpen.
-  try{const s=await api('data'+(extra||($('alldet').open?'':'&fast=1')));err('');note(s.warn||'');render(s);if(pts.some(p=>p.value!=null))lastAt=new Date(s.at).getTime();
+  try{const s=await api('data'+(extra||($('alldet').open?'':'&fast=1')));if(s.build){if(build&&build!==s.build){location.reload();return}build=s.build}err('');note(s.warn||'');render(s);if(pts.some(p=>p.value!=null))lastAt=new Date(s.at).getTime();
     $('prog').textContent=s.progress?'Leter etter punkter … '+s.progress.found+' funnet, '+s.progress.left+' mapper igjen':'';const empty=pts.length>0&&!pts.some(p=>p.value!=null);tries=empty?tries+1:0;if(s.progress||(empty&&tries<8))setTimeout(()=>load(),3000);if(s.log&&!pts.length)err('Fant ingen verdier.\n'+s.log.join('\n'))}
   catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}if(e.status===502){stop()}err(e.message+(e.raw?'\n\n'+e.raw:''))}
   finally{busy=false;stamp()}

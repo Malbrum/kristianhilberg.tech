@@ -421,6 +421,7 @@ async function readValues(points, opt) {
   return { errs, raw, read };
 }
 
+const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA || 'lokal').slice(0, 7);
 // Flere sider kan spørre samtidig (oversikt, aggregat, modell). De deler én lesing mot anlegget.
 let inflight = null;
 function snapshot(opt = {}) {
@@ -460,6 +461,7 @@ async function readSnapshot(opt = {}) {
     progress: P.done ? null : { found: P.points.length, left: P.queue ? P.queue.length : 0 },
     warn: warn.length ? warn.join('\n') : undefined,
     ms: now - t1,
+    build: BUILD,
     log: P.log && P.log.length ? P.log.slice(-8) : undefined,
   };
 }
@@ -503,7 +505,7 @@ module.exports = async (req, res) => {
   const admin = () => normEmail(process.env.SD_ADMIN || allowed()[0]);
   if (op === 'status') {
     const user = missing.length ? null : authed(req);
-    return send(200, { configured: !missing.length, missing, user, admin: !!user && user === admin(), sd: user ? !!(await loadCreds()) : undefined });
+    return send(200, { build: BUILD, configured: !missing.length, missing, user, admin: !!user && user === admin(), sd: user ? !!(await loadCreds()) : undefined });
   }
   if (missing.length) return send(503, { error: 'Ikke satt opp ennå. Mangler: ' + missing.join(', ') });
 
