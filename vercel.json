@@ -29,5 +29,8 @@
     "api/sd.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "regions": [
+    "arn1"
+  ]
 }

@@ -144,11 +144,17 @@ function authHeader(v) {
 }
 async function post(op, inner, headers) {
   const body = `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:ns="${NS}"><soap:Body>${inner}</soap:Body></soap:Envelope>`;
-  const r = await fetch(BASE + PATH, {
-    method: 'POST',
-    headers: { 'Content-Type': `application/soap+xml; charset=utf-8; action="${NS}/DataExchangeInterface/${op}"`, ...headers },
-    body, signal: AbortSignal.timeout(20000),
-  });
+  let r;
+  try {
+    r = await fetch(BASE + PATH, {
+      method: 'POST',
+      headers: { 'Content-Type': `application/soap+xml; charset=utf-8; action="${NS}/DataExchangeInterface/${op}"`, ...headers },
+      body, signal: AbortSignal.timeout(20000),
+    });
+  } catch (e) {
+    const c = e.cause || {};
+    throw new Error(`Får ikke kontakt med ${BASE.replace(/^https?:\/\//, '')} fra ${process.env.VERCEL_REGION || 'ukjent region'}: ${c.code || e.name} ${c.message || e.message}`);
+  }
   return { status: r.status, www: r.headers.get('www-authenticate'), text: await r.text() };
 }
 class AuthError extends Error {}
