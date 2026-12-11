@@ -421,7 +421,14 @@ async function readValues(points, opt) {
   return { errs, raw, read };
 }
 
-async function snapshot(opt = {}) {
+// Flere sider kan spørre samtidig (oversikt, aggregat, modell). De deler én lesing mot anlegget.
+let inflight = null;
+function snapshot(opt = {}) {
+  if (opt.rediscover) return readSnapshot(opt);
+  if (!inflight) inflight = readSnapshot(opt).finally(() => { inflight = null; });
+  return inflight;
+}
+async function readSnapshot(opt = {}) {
   if (opt.rediscover) { state.pts = { points: [], queue: null, seen: [], log: [], done: false }; state.fastAt = 0; }
   if (!state.vals) state.vals = new Map();
   const warn = [];
@@ -440,7 +447,7 @@ async function snapshot(opt = {}) {
       if (r.errs.length) { ok = false; warn.push('Noen verdier kunne ikke leses nå. Viser sist leste. (' + r.errs[0] + ')'); }
     }
     // én bolk innstillinger per runde, på omgang
-    if (slow.length && ok && (P.done || !fast.length)) {
+    if (slow.length && ok && !opt.fast && (P.done || !fast.length)) {
       const n = Math.ceil(slow.length / BATCH); state.slowIx = ((state.slowIx || 0) + 1) % n;
       const r = await readValues(slow.slice(state.slowIx * BATCH, state.slowIx * BATCH + BATCH), opt);
       if (r.errs.length && !fast.length) warn.push('Noen verdier kunne ikke leses nå. (' + r.errs[0] + ')');
@@ -550,7 +557,7 @@ module.exports = async (req, res) => {
     await loadCreds();
     if (!state.creds) return send(409, { error: 'SD-innloggingen er ikke lagt inn ennå.', needSd: true });
     if (op === 'test') { if (state.creds.blocked) return send(409, { error: 'Innloggingen ble avvist sist. Bruk «Bytt SD-innlogging» for å prøve med annen skrivemåte.' }); return send(200, { steps: await diagnose() }); }
-    if (op === 'data') return send(200, await snapshot({ rediscover: req.query.rediscover === '1' }));
+    if (op === 'data') return send(200, await snapshot({ rediscover: req.query.rediscover === '1', fast: req.query.fast === '1' }));
     return send(404, { error: 'Ukjent operasjon' });
   } catch (e) {
     return send(e instanceof AuthError ? 502 : 500, { error: e.message, raw: e.raw });

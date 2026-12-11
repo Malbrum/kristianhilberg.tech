@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Aggregat · COVENT 360.005</title><style>*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1540px;margin:auto;padding:clamp(16px,3vw,50px)}header,.toolbar,.split,.titlebar,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}header{padding-bottom:18px;border-bottom:1px solid var(--line)}header strong,.eyebrow,header span,footer,.metric small{font:600 11px/1.5 Consolas,monospace;letter-spacing:.06em}.eyebrow{text-transform:uppercase;color:var(--muted)}.titlebar{margin:30px 0 22px}h1,h2,p{margin:0}h1{font-weight:550;font-size:clamp(30px,4vw,58px);letter-spacing:-.055em}h2{font-weight:550;letter-spacing:-.035em}button{font:inherit;cursor:pointer;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:7px 11px}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #37a0ff}button:hover{border-color:currentColor}.metric{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}.metric small{display:block;color:var(--muted);margin-top:2px}.metric b{white-space:nowrap;font-weight:600}.rotor{animation:spin linear infinite}@keyframes spin{to{transform:rotate(360deg)}}footer{margin-top:22px;color:var(--muted)}svg{display:block;width:100%}svg text{font-family:"Segoe UI",Arial,sans-serif}button[aria-pressed=true]{border-color:currentColor;font-weight:650}@media(max-width:720px){header{align-items:flex-start}.titlebar{margin:18px 0}footer{flex-wrap:wrap}.toolbar{flex-wrap:wrap}}
+:root{--line:#385153;--muted:#9eb6b5;color-scheme:dark}body{background:#101e21;color:#e9f4f2}header strong{color:#94e4cd}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,26%);border:1px solid var(--line);border-radius:16px;overflow:hidden}.stage{min-width:0;background:radial-gradient(ellipse at 48% 52%,#203b3d,#122326 75%)}.stage .toolbar{padding:16px 18px}.toolbar button{font-size:13px}.stage svg{touch-action:none;cursor:grab}.scroller{overflow-x:auto}.swipe{display:none;margin:0;padding:0 18px 12px;color:var(--muted);font-size:12.5px}aside{padding:clamp(16px,2vw,30px);background:#1b2e31;border-left:1px solid var(--line)}aside h2{font-size:30px;margin:8px 0 20px}.choices{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.choices button{border-radius:30px}.choices button[aria-pressed=true]{background:#cfefe5;color:#15332c}.note{color:var(--muted);font-size:13px}.spot{cursor:pointer}#scene text{font-weight:600}@media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}#readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));column-gap:20px}}
+#sdnav{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:8px clamp(16px,3vw,50px);border-bottom:1px solid var(--line);font-size:14px;max-width:1540px;margin:auto}
+#sdnav a{padding:6px 12px;border-radius:999px;color:#e9f4f2;text-decoration:none;border:1px solid transparent}#sdnav a:hover{border-color:var(--line)}#sdnav a[aria-current]{background:#cfefe5;color:#15332c}
+#mode.live{color:#94e4cd}#mode.old{color:#f3bd6e}
+#gate{border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;background:#1b2e31}#gate a{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:6px;background:#cfefe5;color:#15332c;text-decoration:none;font-weight:600}
+[hidden]{display:none!important}
+.toolbar>div{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:800px){.stage svg{width:820px;max-width:none;touch-action:auto;cursor:default}.swipe{display:block}header{flex-wrap:wrap}#readings{grid-template-columns:1fr!important}.metric span{min-width:0}}
+</style>
+</head><body><nav id="sdnav" aria-label="Sider"><a href="/covent-live">Oversikt</a><a href="/covent-aggregat" aria-current="page">Aggregat</a><a href="/covent">Rom og luftveier</a></nav>
+<main><header><strong>RØABADET / TEKNISK DRIFT</strong><span id="mode">Henter verdier …</span></header><div class="titlebar"><div><div class="eyebrow">COVENT 360.005 · Parkeringsanlegg</div><h1>Driftsblikk</h1></div></div>
+<div id="gate" hidden><p id="gatetext"></p><a href="/covent-live?til=/covent-aggregat">Logg inn</a></div>
+<div class="layout"><section class="stage"><div class="toolbar"><span class="eyebrow">Aggregat · 3D</span><div><button id="left" aria-label="Drei mot venstre">↺</button><button id="right" aria-label="Drei mot høyre">↻</button><button id="front">Front</button><button id="reset">Skråvisning</button></div></div><div class="scroller"><svg id="scene" viewBox="-15 28 1040 475" aria-label="Dreibart aggregat med valgbare målepunkter"></svg></div><p class="swipe">Sveip sideveis for å se hele aggregatet. Knappene over dreier det.</p></section><aside><div class="eyebrow">Valgt målepunkt</div><h2 id="groupTitle">Tilluft</h2><div id="readings"></div></aside></div><nav class="choices" id="choices" aria-label="Velg målepunkt"></nav><p class="note"></p><footer><span>360.005 / KUN LESING</span><span>Røa Bad · U1 / U2</span></footer></main><script>
+const scene=document.getElementById('scene'),ns='http://www.w3.org/2000/svg';
+let yaw=-.27,pitch=.15,drag=null,selected='supply',moved=false;
+// Nøkkel i visningen -> punktnavn i SD-anlegget (slik de heter i Bracloud).
+const SOURCE={RT90:'360.005-RT90',RT40:'360.005-RT40',RT40_SP:'RT40_SptCalc',RT50:'360.005-RT50',RT50_SP:'RT50_SptCalc',RF50:'360.005-RF50',CO250:'360.005-CO250',CO50:'360.005-CO50',RY40:'360.005-RY40',JV40:'360.005-JV40_Pos',JV50:'360.005-JV50_Pos',RT55:'360.005-RT55',SB40:'360.005-SB40_Pos',KA40:'360.005-KA40_Pos',KA50:'360.005-KA50_Pos',KA41AB:'360.005-KA41AB_Pos',KA42:'360.005-KA42_Pos',JP40_Cmd:'360.005-JP40_Cmd',QD40:'360.005-QD40',QD50:'360.005-QD50',QD51:'360.005-QD51'};
+const keys=Object.keys(SOURCE);
+const outputTags={KA40:'KA40_Pos',KA50:'KA50_Pos',KA41AB:'KA41AB_Pos',KA42:'KA42_Pos',SB40:'SB40_Pos',JV40:'JV40_Pos',JV50:'JV50_Pos'};
+const binary=new Set(['JP40_Cmd','QD40','QD50','QD51','RY40']);
+// Bravida har opplyst at omluftspjeldet går motsatt vei: 0 % = åpent, 100 % = stengt.
+const inverted=new Set(['KA42']);
+let readings=Object.fromEntries(keys.map(k=>[k,null]));
+function shown(key,digits,unit){
+ const v=readings[key];
+ return v==null?'—':typeof v==='string'?v:v.toLocaleString('nb-NO',{minimumFractionDigits:digits,maximumFractionDigits:digits})+' '+unit;
+}
+const groups={
+ intake:{name:'Inntak',color:'#5cc8fa',rows:[['Inntakstemperatur','RT90',1,'°C'],['Pådrag inntaksspjeld','KA40',0,'%'],['Filtervakt MF401','QD40',0,'']]},
+ supply:{name:'Tilluft',color:'#ff9984',rows:[['Tilluftstemperatur','RT40',1,'°C'],['Settpunkt','RT40_SP',1,'°C'],['Tilluftsvifte','JV40',0,'Hz'],['Røykføler · råsignal','RY40',0,'']]},
+ extract:{name:'Avtrekk',color:'#f2bc69',rows:[['Avtrekkstemperatur','RT50',1,'°C'],['Settpunkt','RT50_SP',1,'°C'],['Relativ fuktighet','RF50',0,'%'],['Karbondioksid','CO250',0,'ppm'],['Karbonmonoksid','CO50',1,'ppm'],['Avtrekksvifte','JV50',0,'Hz'],['Filtervakt MF501','QD50',0,'']]},
+ exhaust:{name:'Avkast',color:'#ddb465',rows:[['Pådrag avkastspjeld','KA50',0,'%']]},
+ heat:{name:'Vannkrets',color:'#d8b8fc',rows:[['Returtemperatur','RT55',1,'°C'],['Ventilpådrag','SB40',0,'%'],['Pumpens startsignal','JP40_Cmd',0,''],['Driftsindikering · ikke i bruk','JP40_Ri'],['Feilsignal · ikke i bruk','JP40_SumAlm'],['Varmebatteri','LV40']]},
+ bypass:{name:'Bypass og omluft',color:'#8edbb3',rows:[['Pådrag bypasspjeld','KA41AB',0,'%'],['Pådrag omluftsspjeld','KA42',0,'%','0 % = åpent'],['Differansetrykkvakt LX01','QD51',0,'']]}
+};
+function safe(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function reading(row){return row.length<3?'':shown(row[1],row[2],row[3]).trim();}
+function rowHTML(row){return '<div class="metric"><span>'+row[0]+'<small>'+(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt')+(row[4]?' · '+row[4]:'')+'</small></span><b>'+safe(reading(row))+'</b></div>';}
+function refresh(){draw();details();}
+function draw(){
+ scene.replaceChildren();
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ function project([x,y,z]){
+   x-=2962;y-=1160;z-=1090;
+   const across=x*cy+z*sy,depth=z*cy-x*sy;
+   return [500+.119*across,260-.119*(y*cp+depth*sp),depth*cp-y*sp];
+ }
+ function el(tag,attrs,label){
+   const node=document.createElementNS(ns,tag);
+   for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+   if(label)node.textContent=label;
+   scene.appendChild(node);return node;
+ }
+ function line(a,b,color,width=1.7){
+   const [x1,y1]=project(a),[x2,y2]=project(b);
+   el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width});
+ }
+ function ring(x,h){return [[x,0,0],[x,h,0],[x,h,2180],[x,0,2180]]}
+ function frame(x,h,end){
+   const a=ring(x,h),b=ring(end,h);
+   for(let i=0;i<4;i++){const j=(i+1)%4;line(a[i],a[j],'#557174');line(b[i],b[j],'#557174');line(a[i],b[i],'#557174')}
+   line([x,1060,0],[end,1060,0],'#557174');
+ }
+ [[0,2140,1006],[1006,2440,3112],[3112,2440,4818],[4818,2140,5924]].forEach(d=>frame(...d));
+ // Rhombic core extruded across the casing. Draw distant faces first.
+ const cross=[[1080,1140],[2040,2130],[3000,1140],[2040,150]];
+ const near=cross.map(([x,y])=>[x,y,120]),far=cross.map(([x,y])=>[x,y,2060]);
+ const faces=[[near,'#315e60'],[far,'#315e60']];
+ for(let i=0;i<4;i++){const j=(i+1)%4;faces.push([[near[i],near[j],far[j],far[i]],i<2?'#477b79':'#224749'])}
+ const depth=f=>f[0].reduce((s,p)=>s+project(p)[2],0)/4;
+ faces.sort((a,b)=>depth(b)-depth(a)).forEach(([points,fill])=>el('polygon',{points:points.map(p=>project(p).slice(0,2).join(',')).join(' '),fill,stroke:'#8abcb0'}));
+ function label(p,s,color,size){const [x,y]=project(p);el('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',fill:color,'font-size':size},s)}
+ label([2040,1120,100],'LX01','#d9ffff',17);
+ const ports=[
+ [0,1550,-1,'A2 · Avkast','#ddb465'],[0,600,1,'T1 · Inntak','#67c6eb'],
+ [5924,1550,1,'T2 · Tilluft','#ff9c89'],[5924,600,-1,'A1 · Avtrekk','#f3bd6e']];
+ for(const [x,y,dir,name,col] of ports){
+   const outer=x+(x?560:-560),into=(x===0&&dir===1)||(x!==0&&dir===-1);
+   const a=[into?outer:x,y,850],b=[into?x:outer,y,850];
+   line(a,b,col,5);const [ax,ay]=project(a),[bx,by]=project(b);
+   const angle=Math.atan2(by-ay,bx-ax)*180/Math.PI;
+   el('path',{d:'M 0 0 L -13 -7 L -13 7 Z',fill:col,transform:'translate('+bx+' '+by+') rotate('+angle+')'});
+
+ }
+
+ // SD markers share the model projection. Channel sensors sit outside the casing.
+ function symbol(x,y,kind,col){
+   const z=850;
+   if(kind==='fan'){
+     const [cx,cy]=project([x,y,z]);el('circle',{cx,cy,r:19,fill:'#fff',stroke:col,'stroke-width':2});
+     const tag=y>1060?'JV40':'JV50',hz=readings[tag];
+     const hub=el('g',{transform:'translate('+cx+' '+cy+')'});
+     const rotor=el('g',hz>0?{class:'rotor',style:'animation-duration:'+(80/hz)+'s'}:{});
+     hub.appendChild(rotor);
+     for(let k=0;k<3;k++)rotor.appendChild(el('path',{d:'M 0 0 Q -13 -9 -4 -15 Q 7 -13 0 0',fill:col,transform:'rotate('+(k*120)+')'}));
+     el('text',{x:cx,y:tag==='JV50'?cy+38:cy-28,'text-anchor':'middle',fill:col,'font-size':16},tag+' · '+shown(tag,0,'Hz'));
+   }else{
+     const pts=[[x,y-345,330],[x,y+345,330],[x,y+345,1750],[x,y-345,1750]];
+     el('polygon',{points:pts.map(p=>project(p).slice(0,2).join(',')).join(' '),fill:'#fff','fill-opacity':.8,stroke:col,'stroke-width':2});
+     for(let k=0;k<5;k++)line([x,y-330,350+270*k],[x,y+330,570+270*k],col,1.4);
+   }
+ }
+ for(const [x,y,k,c] of [[775,530,'filter','#67c6eb'],[5430,530,'filter','#f3bd6e'],[4090,570,'fan','#f3bd6e'],[4090,1740,'fan','#ff9c89'],[5100,1610,'coil','#ff9c89']])symbol(x,y,k,c);
+ function route(points,color,w){
+   for(let i=1;i<points.length;i++)line(points[i-1],points[i],color,w);
+ }
+ route([[900,530,280],[1080,200,280],[2490,200,280],[2820,420,280],[3110,1630,280]],'#2581a0',4);
+ route([[3350,570,550],[3350,1740,550]],'#467453',5);
+ function panel(points,fill,edge){
+   el('polygon',{points:points.map(p=>project(p).slice(0,2).join(',')).join(' '),fill,stroke:edge,'stroke-width':1.5});
+ }
+ function damper(tag,x,y,z,horizontal,color){
+   // Local u follows the duct and v spans the aperture.
+   const pt=(u,v,d)=>horizontal?[x+v,y+u,z+d]:[x+u,y+v,z+d];
+   const a=-280,b=280,d=840;
+   const pct=readings[tag]==null?50:Math.min(100,Math.max(0,readings[tag]));
+   const angle=Math.PI*((inverted.has(tag)?100-pct:pct)/100)/2;
+   const u=75*Math.sin(angle),vspan=68*Math.cos(angle);
+   panel([pt(-65,a,0),pt(-65,b,0),pt(-65,b,d),pt(-65,a,d)],'#ecf1f0',color);
+   for(const v of [-200,-65,70,205]){
+     panel([pt(-u,v-vspan,0),pt(u,v+vspan,0),pt(u,v+vspan,d),pt(-u,v-vspan,d)],color,'#243e42');
+   }
+   panel([pt(-78,a,0),pt(78,a,0),pt(78,a+42,0),pt(-78,a+42,0)],'#364e50',color);
+   const [cx,cy]=project(pt(0,0,-60));
+   el('rect',{x:cx-8,y:cy-7,width:16,height:14,rx:2,fill:'#35484a',stroke:'white'});
+   el('text',{x:cx,y:cy+3,'text-anchor':'middle',fill:'white','font-size':9,style:'stroke:none'},'M');
+   el('text',{x:cx+12,y:cy-8,fill:'#eef8f6','font-size':12,style:'paint-order:stroke;stroke:#18292b;stroke-width:3px'},tag+' · '+shown(tag,0,'%'));
+ }
+ damper('KA40',140,570,300,false,'#146f91');
+ damper('KA50',140,1560,300,false,'#875523');
+ damper('KA41AB',1920,200,250,false,'#146f91');
+ damper('KA42',3350,1130,320,true,'#467453');
+ const ret='#b77926',flow='#ae482c';
+ route([[5070,1520,300],[5070,1200,-200],[5070,-260,-200]],ret,3);
+ route([[5300,-260,-200],[5300,1200,-200],[5140,1520,300]],flow,3);
+ line([5070,20,-200],[5300,20,-200],ret,3);
+ function fitting(x,y,tag,kind,col){
+   const [cx,cy]=project([x,y,-200]);
+   if(kind==='valve'){
+     el('path',{d:'M -8 -8 L 8 -8 L -8 8 L 8 8 Z',transform:'translate('+cx+' '+cy+')',fill:col,stroke:'#313d40'});
+   }else{
+     el('circle',{cx,cy,r:8,fill:'white',stroke:col,'stroke-width':2});
+     if(kind==='pump')el('path',{d:'M -5 3 L 0 -5 L 5 3 Z',transform:'translate('+cx+' '+cy+')',fill:col});
+   }
+
+ }
+ fitting(5070,1010,'RT55','sensor',ret);
+ fitting(5300,785,'JP40','pump',flow);
+ fitting(5300,20,'SB40','valve',flow);
+
+ const spots=[
+ ['exhaust',[40,1770,520],-44,-22,'A2 · Avkast'],['intake',[360,540,650],-58,42,'T1 · '+shown('RT90',1,'°C')],
+ ['supply',[6200,1560,850],0,-28,'T2 · '+shown('RT40',1,'°C')],['extract',[6200,550,850],0,38,'A1 · '+shown('RT50',1,'°C')],
+ ['heat',[5300,20,-200],0,38,'SB40 · '+shown('SB40',0,'%')],['bypass',[3350,1130,320],-35,45,'Omluft / bypass']];
+ for(const [key,pos,dx,dy,title] of spots){
+   const [ax,ay]=project(pos),x=ax+dx,y=ay+dy,w=title.length*7.7+20,c=groups[key].color;
+   el('line',{x1:ax,y1:ay,x2:x,y2:y,stroke:c});el('circle',{cx:ax,cy:ay,r:3,fill:c});
+   const g=el('g',{class:'spot',role:'button',tabindex:0,'aria-label':groups[key].name});
+   g.appendChild(el('rect',{x:x-w/2,y:y-13,width:w,height:26,rx:13,stroke:c,fill:key===selected?c:'#15292c'}));
+   g.appendChild(el('text',{x,y:y+4.5,'text-anchor':'middle',fill:key===selected?'#102021':c,'font-size':13},title));
+   g.onclick=()=>{if(!moved)select(key)};
+   g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(key);document.querySelector('[data-key="'+key+'"]').focus();}};
+ }
+}
+function details(){document.getElementById('groupTitle').textContent=groups[selected].name;
+ document.getElementById('readings').innerHTML=groups[selected].rows.map(rowHTML).join('');
+ document.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===selected)));}
+function select(key){selected=key;refresh();}
+document.getElementById('choices').innerHTML=Object.entries(groups).map(([key,g])=>'<button data-key="'+key+'">'+g.name+'</button>').join('');
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>select(b.dataset.key));
+const narrow=matchMedia('(max-width:800px)');
+scene.onpointerdown=e=>{moved=false;if(e.target.closest('.spot'))return;if(e.pointerType==='touch'&&narrow.matches)return;drag=[e.clientX,e.clientY];scene.setPointerCapture(e.pointerId)};
+scene.onpointermove=e=>{if(!drag)return;moved=true;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-.65,Math.min(.65,pitch+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY];draw()};
+scene.onlostpointercapture=()=>drag=null;
+document.querySelector('#front').onclick=()=>{yaw=0;pitch=0;draw()};
+document.querySelector('#reset').onclick=()=>{yaw=-.27;pitch=.15;draw()};
+document.querySelector('#left').onclick=()=>{yaw-=.3;draw()};
+document.querySelector('#right').onclick=()=>{yaw+=.3;draw()};
+const NOTE='Pådrag viser styresignalet til motoren. Spjeldene er tegnet med 0 % som stengt og 100 % som åpent. Omluftspjeldet KA42 er tegnet motsatt vei, slik Bravida har opplyst. Retningen for de andre spjeldene er ikke bekreftet. — betyr at avlesning mangler.';
+document.querySelector('.note').textContent=NOTE;
+refresh();
+const sc=document.querySelector('.scroller');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
+
+// Live verdier fra SD-anlegget (kun lesing). Krever innlogging på /covent-live.
+const mode=document.getElementById('mode');let lastAt=0,timer=0;
+function stamp(text,cls){mode.textContent=text;mode.className=cls||''}
+function gate(text){document.getElementById('gatetext').textContent=text;document.getElementById('gate').hidden=false;stamp('Ikke innlogget','old')}
+async function load(){
+ try{
+  const r=await fetch('/api/sd?op=data&fast=1',{credentials:'same-origin'});
+  if(r.status===401){gate('Siden viser live verdier fra aggregatet og krever innlogging.');return false}
+  if(r.status===409){gate('SD-anlegget er ikke koblet til ennå. Administrator må legge inn tilkoblingen.');return false}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Feil '+r.status);
+  const find=n=>(j.points||[]).find(p=>p.path.endsWith('/'+n));let got=0;
+  for(const k of keys){const p=find(SOURCE[k]);let v=p&&p.value!=null&&p.value!==''?String(p.value):null;
+   if(v!=null){if(binary.has(k))v=/^(1|true|on)$/i.test(v)?'På':/^(0|false|off)$/i.test(v)?'Av':v;else{v=parseFloat(v.replace(',','.'));if(!Number.isFinite(v))v=null}}
+   if(v!=null)got++;readings[k]=v}
+  document.getElementById('gate').hidden=true;
+  if(got){lastAt=new Date(j.at).getTime();stamp('Live fra SD-anlegget · lest kl. '+new Date(j.at).toLocaleTimeString('nb-NO')+(j.warn?' · noen verdier er sist leste':''),'live')}
+  else stamp(j.progress?'Leter etter målepunktene …':'Venter på første lesing …');
+  refresh();return got?true:'snart';
+ }catch(e){stamp('Får ikke lest nå'+(lastAt?' · viser verdier fra kl. '+new Date(lastAt).toLocaleTimeString('nb-NO'):''),'old');return true}
+}
+async function tick(){const r=await load();clearTimeout(timer);if(r!==false)timer=setTimeout(()=>{if(document.hidden)timer=setTimeout(tick,5000);else tick()},r==='snart'?4000:60000)}
+tick();
+</script>
+</body></html>

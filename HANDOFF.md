@@ -64,3 +64,15 @@ Short README explaining the structure and — most importantly — **how to add 
 - [ ] Email link opens a compose window to kristian@kristianhilberg.tech
 - [ ] LinkedIn link opens the correct profile in a new tab
 - [ ] Layout holds at mobile width (~380px)
+
+## Røabadet 360.005 – live pages (added 11.12.2026)
+
+Three pages share one menu (Oversikt · Aggregat · Rom og luftveier) and one read-only API.
+
+- `covent-live.html` → `/covent-live`: login, key numbers, room sensors, all values, connection tools (admin only).
+- `covent-aggregat.html` → `/covent-aggregat`: rotatable sketch of the unit ("Driftsblikk") fed with live values. Login required.
+- `covent.html` → `/covent`: public 3D model of U1/U2. Signed-in visitors get the room sensors live and see the menu; others see the reading from 10.12.2026.
+- `api/sd.js`: reads the SD plant through EWS (GetContainerItems / GetValues only, never writes). `?op=data&fast=1` skips the slow settings batch; simultaneous requests share one plant read.
+- Env vars are set in Vercel (`SD_SECRET`, `SD_USERS`, `SD_ADMIN`, `SD_SETUP_CODE`, `BLOB_READ_WRITE_TOKEN`). The SD login itself is entered on the page by the admin and stored encrypted in Blob.
+- Point names and what has been learned about the plant are kept in the Claude project doc `claude/sd-anlegg-datatilgang.md`.
+- Recirculation damper KA42 is drawn inverted (0 % = open, per Bravida). Direction of the other dampers is unconfirmed.

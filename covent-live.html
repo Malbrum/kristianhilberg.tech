@@ -1,32 +1,49 @@
 <!DOCTYPE html>
-<html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>360.005 · Live</title>
+<html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>360.005 · Oversikt</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 'Segoe UI',Arial,sans-serif;color:#20363a;background:#f6f7f4}
 header{padding:16px 4vw;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #ced7d4}
-h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.04em;margin:0}h2{font-size:17px;margin:0 0 10px}
+h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:12.5px;font-weight:600;color:#50676a;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em}h3:first-of-type{margin-top:0}
+header span{color:#50676a}
 a.back{font:12px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#254e50}
-main{padding:20px 4vw 40px;max-width:1100px}
+#sdnav{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:8px 4vw;border-bottom:1px solid #ced7d4;background:#fff;font-size:14px}
+#sdnav a{padding:6px 12px;border-radius:999px;color:#243d3e;text-decoration:none;border:1px solid transparent}#sdnav a:hover{border-color:#b5c2be}#sdnav a[aria-current]{background:#254e50;color:#fff}
+#sdnav .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#stamp{font-size:12.5px;color:#50676a}#stamp b{color:#0b6b3a}#stamp.old b{color:#a35a00}
+main{padding:20px 4vw 40px;max-width:1180px;margin:0 auto}
 button,input,select{font:inherit;padding:8px 12px;border:1px solid #b5c2be;background:#fff;border-radius:6px;color:#243d3e}
+#sdnav button{padding:5px 10px;font-size:13px}
 button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:#254e50}button:disabled{opacity:.55;cursor:default}
 .card{border:1px solid #ced7d4;border-radius:8px;padding:16px;background:#fff;margin-bottom:16px}
 .muted{color:#50676a;font-size:13px}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.views a{display:block;border:1px solid #254e50;border-radius:8px;padding:14px 16px;background:#254e50;color:#fff;text-decoration:none}
+.views a:hover{background:#1c3d3f}.views b{display:block;font-size:17px;letter-spacing:-.01em}.views span{font-size:13px;color:#cfe3df}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .kpi{background:#fbfcfa;border:1px solid #dfe5e2;border-radius:6px;padding:8px 10px;min-width:0}
-.kpi b{display:block;font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{font-size:12.5px;color:#50676a}
-.kpi.warn{border-color:#bc4c0c;background:#fdf3ec}
+.kpi b{display:block;font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{display:block;font-size:12.5px;color:#50676a}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.room{background:#fbfcfa;border:1px solid #dfe5e2;border-left:5px solid var(--c,#8a9794);border-radius:6px;padding:8px 12px;min-width:0}
+.room b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.room span{display:block;font-size:12.5px;color:#50676a}.room .name{color:#20363a;font-size:13.5px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid #e3e8e5;vertical-align:top}
 td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}td.p{word-break:break-word;color:#3a5154}
 .scroll{overflow-x:auto}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+details.card>summary{cursor:pointer;font-weight:600;font-size:17px}details.card[open]>summary{margin-bottom:12px}
 #err{background:#fdf3ec;border:1px solid #bc4c0c;color:#7a2f06;border-radius:6px;padding:10px 12px;margin-bottom:16px;white-space:pre-wrap}
+#note{background:#fff8e6;border:1px solid #d9a300;color:#5c4500;border-radius:6px;padding:8px 12px;margin-bottom:16px;font-size:13.5px;white-space:pre-wrap}
 pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:auto;max-height:260px;white-space:pre-wrap;word-break:break-word}
 .ok{color:#0b6b3a;font-weight:600}.bad{color:#a02f08;font-weight:600}
 .stack{display:grid;gap:8px;max-width:340px}label{display:grid;gap:3px;font-size:13px;color:#50676a}label input{font-size:15px}
 [hidden]{display:none!important}
+@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}.rooms{grid-template-columns:1fr 1fr}.room b{font-size:22px}header span{display:none}}
 </style>
-<header><div><a class="back" href="/covent">← Modellen</a><h1>360.005 · Live</h1></div><div class="bar"><span class="muted" id="stamp"></span><button id="refresh" hidden>Oppdater</button><button id="logout" hidden>Logg ut</button></div></header>
+<header><div><a class="back" href="/">← kristianhilberg.tech</a><h1>Garasjeventilasjon 360.005</h1></div><span>Røabadet · COVENT 360.005</span></header>
+<nav id="sdnav" hidden aria-label="Sider"><a href="/covent-live" aria-current="page">Oversikt</a><a href="/covent-aggregat">Aggregat</a><a href="/covent">Rom og luftveier</a>
+<div class="right"><span id="stamp" role="status"></span><button id="refresh" hidden>Oppdater</button><button id="logout" hidden>Logg ut</button></div></nav>
 <main>
 <div id="err" hidden></div>
+<div id="note" hidden></div>
 
 <section class="card" id="setup" hidden>
 <h2>Ikke satt opp ennå</h2>
@@ -44,18 +61,19 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 <section class="card" id="sdsetup" hidden>
 <h2>Koble til SD-anlegget</h2>
 <div id="sdadmin" hidden><p>Skriv innloggingen du bruker i Bracloud. Den krypteres og lagres på serveren, og vises aldri igjen.</p>
-<form id="sdform" class="stack"><input id="sduser" placeholder="Brukernavn" autocomplete="off" aria-label="Brukernavn"><input type="password" id="sdpass" placeholder="Passord" autocomplete="off" aria-label="Passord"><input id="sddomain" placeholder="Domene" value="NO Røa Bad" autocomplete="off" aria-label="Domene"><label>Skrivemåte for brukernavn mot EWS<select id="sdfmt"><option value="all">Prøv alle skrivemåter (opptil 12 forsøk)</option><option value="user">Bare brukernavn</option><option value="backslash">domene\brukernavn</option><option value="slash">domene/brukernavn (prøvd)</option></select></label><p class="muted" style="margin:0">La brukernavn og passord stå tomme for å bruke det som alt er lagret.</p><button class="primary" id="sdbtn">Lagre og test</button></form></div>
+<form id="sdform" class="stack"><input id="sduser" placeholder="Brukernavn" autocomplete="off" aria-label="Brukernavn"><input type="password" id="sdpass" placeholder="Passord" autocomplete="off" aria-label="Passord"><input id="sddomain" placeholder="Domene" value="NO Røa Bad" autocomplete="off" aria-label="Domene"><label>Skrivemåte for brukernavn mot EWS<select id="sdfmt"><option value="all">Prøv alle skrivemåter (opptil 12 forsøk)</option><option value="user">Bare brukernavn</option><option value="backslash">domene\brukernavn</option><option value="slash">domene/brukernavn</option></select></label><p class="muted" style="margin:0">La brukernavn og passord stå tomme for å bruke det som alt er lagret.</p><div class="bar"><button class="primary" id="sdbtn">Lagre og test</button><button type="button" id="sdback" hidden>Avbryt</button></div></form></div>
 <p id="sdwait" hidden>SD-anlegget er ikke koblet til ennå. Administrator må logge inn og legge inn tilkoblingen.</p>
 <div id="sdout" style="margin-top:10px"></div>
 </section>
 
 <div id="dash" hidden>
-<section class="card"><h2>Aggregat</h2><div class="kpis" id="unit"></div><p class="muted" id="unitnote"></p></section>
-<section class="card"><h2>Rom</h2><div class="scroll"><table id="rooms"><thead><tr><th>Føler</th><th>Sted</th><th>Temp</th><th>RF</th><th>Duggpunkt</th><th>Vann i luften</th></tr></thead><tbody></tbody></table></div>
-<p class="muted">Duggpunkt og vann i luften er regnet ut fra temperatur og RF. Luft med høyt duggpunkt kondenserer på alt som er kaldere enn det.</p></section>
-<section class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">Alle verdier <span class="muted" id="count"></span></h2><span class="muted" id="prog"></span><input id="filter" placeholder="Søk, f.eks. RT90" aria-label="Søk i verdier"></div>
-<div class="scroll" style="margin-top:10px"><table id="all"><tbody></tbody></table></div></section>
-<section class="card"><div class="bar"><h2 style="margin:0">Tilkobling</h2><button id="test">Test tilkobling</button><button id="rediscover">Let etter punkter på nytt</button><button id="sdchange" hidden>Bytt SD-innlogging</button></div><div id="testout" style="margin-top:10px"></div></section>
+<div class="views"><a href="/covent-aggregat"><b>Aggregatet →</b><span>Dreibar skisse med vifter, spjeld og temperaturer, live.</span></a><a href="/covent"><b>Rom og luftveier →</b><span>3D-modell av U1 og U2 med romfølerne RM601–RM605, live.</span></a></div>
+<section class="card"><h2>Aggregat</h2><div id="unit"></div><p class="muted" id="unitnote" style="margin-bottom:0"></p></section>
+<section class="card"><h2>Romfølere</h2><div class="rooms" id="rooms"></div>
+<p class="muted" style="margin-bottom:0">Duggpunkt og vanninnhold (g vann per kg luft) er regnet ut fra temperatur og RF. Luft kondenserer på alt som er kaldere enn duggpunktet. Fargen følger vanninnholdet, som i modellen.</p></section>
+<details class="card" id="alldet"><summary>Alle verdier <span class="muted" id="count"></span></summary><div class="bar"><input id="filter" placeholder="Søk, f.eks. RT90" aria-label="Søk i verdier"><span class="muted" id="prog"></span></div>
+<div class="scroll" style="margin-top:10px"><table id="all"><tbody></tbody></table></div></details>
+<details class="card" id="conn" hidden><summary>Tilkobling</summary><div class="bar"><button id="test">Test tilkobling</button><button id="rediscover">Let etter punkter på nytt</button><button id="sdchange">Bytt SD-innlogging</button></div><div id="testout" style="margin-top:10px"></div></details>
 </div>
 </main>
 <script>
@@ -63,50 +81,65 @@ const $=id=>document.getElementById(id);
 const api=async(op,opt)=>{const r=await fetch('/api/sd?op='+op,opt);let j={};try{j=await r.json()}catch{}if(!r.ok){const e=new Error(j.error||('Feil '+r.status));e.status=r.status;e.raw=j.raw;throw e}return j};
 const show=(id,on)=>{$(id).hidden=!on};
 const err=m=>{$('err').textContent=m||'';show('err',!!m)};
+const note=m=>{$('note').textContent=m||'';show('note',!!m)};
 const num=v=>{if(v==null||v==='')return NaN;const n=parseFloat(String(v).replace(',','.'));return n};
 const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const clock=t=>new Date(t).toLocaleTimeString('nb-NO');
 // Magnus-formel
 const dew=(t,rh)=>{if(!isFinite(t)||!isFinite(rh)||rh<=0)return NaN;const g=Math.log(rh/100)+17.62*t/(243.12+t);return 243.12*g/(17.62-g)};
 const gkg=(t,rh)=>{if(!isFinite(t)||!isFinite(rh))return NaN;const e=rh/100*6.112*Math.exp(17.62*t/(243.12+t));return 622*e/(1013.25-e)};
+// Samme fargeskala som merkene i 3D-modellen (vanninnhold 6,5–10,5 g/kg)
+const col=x=>{if(!isFinite(x))return'#8a9794';const t=Math.max(0,Math.min(1,(x-6.5)/4)),a=t<.5?[[8,121,107],[217,163,0],t*2]:[[217,163,0],[192,57,43],(t-.5)*2];return'rgb('+a[0].map((q,i)=>Math.round(q+(a[1][i]-q)*a[2])).join(',')+')'};
 
-// Kort i «Aggregat»: [tekst, tagg, punktnavn i SD-anlegget, enhet, desimaler, settpunkt-navn]
-const UNIT=[['Inntak','RT90','360.005-RT90','°C',1],['Tilluft','RT40','360.005-RT40','°C',1,'RT40_SptCalc'],['Avtrekk','RT50','360.005-RT50','°C',1,'RT50_SptCalc'],['Fukt avtrekk','RF50','360.005-RF50','% RF',0],
-['Tilluftsvifte','JV40','360.005-JV40_Pos','Hz',0],['Avtrekksvifte','JV50','360.005-JV50_Pos','Hz',0],
-['Inntaksspjeld','KA40','360.005-KA40_Pos','%',0],['Omluftspjeld','KA42','360.005-KA42_Pos','%',0],['Bypass-spjeld','KA41AB','360.005-KA41AB_Pos','%',0],['Avkastspjeld','KA50','360.005-KA50_Pos','%',0],
-['Varmeventil','SB40','360.005-SB40_Pos','%',0],['Retur varmebatteri','RT55','360.005-RT55','°C',1],['CO₂','CO250','360.005-CO250','ppm',0],['CO','CO50','360.005-CO50','ppm',1]];
-const ROOMS=[['RM601','Større bodareal'],['RM602','Mindre bodareal'],['RM603','Bod utenfor bassengteknisk'],['RM604','Garasje U2'],['RM605','Bassengteknisk rom']];
-let pts=[],timer;
+// Kortene: [gruppe, [tekst, tagg, punktnavn i SD-anlegget, enhet, desimaler, settpunkt-navn]]
+const UNIT=[['Luft',[['Inntak','RT90','360.005-RT90','°C',1],['Tilluft','RT40','360.005-RT40','°C',1,'RT40_SptCalc'],['Avtrekk','RT50','360.005-RT50','°C',1,'RT50_SptCalc'],['Fukt avtrekk','RF50','360.005-RF50','% RF',0],['Duggpunkt avtrekk','beregnet','*dew','°C',1]]],
+['Vifter',[['Tilluftsvifte','JV40','360.005-JV40_Pos','Hz',0],['Avtrekksvifte','JV50','360.005-JV50_Pos','Hz',0]]],
+['Spjeld og varme',[['Inntaksspjeld','KA40','360.005-KA40_Pos','%',0],['Omluftspjeld','KA42 · 0 % = åpent','360.005-KA42_Pos','%',0],['Bypass-spjeld','KA41AB','360.005-KA41AB_Pos','%',0],['Avkastspjeld','KA50','360.005-KA50_Pos','%',0],['Varmeventil','SB40','360.005-SB40_Pos','%',0],['Retur varmebatteri','RT55','360.005-RT55','°C',1]]],
+['Luftkvalitet',[['CO₂','CO250','360.005-CO250','ppm',0],['CO','CO50','360.005-CO50','ppm',1]]]];
+const ROOMS=[['RM601','Større bodareal'],['RM602','Mindre bodareal'],['RM603','Bod ved bassengteknisk'],['RM604','Garasje U2'],['RM605','Bassengteknisk rom']];
+let pts=[],timer,lastAt=0,busy=false,tries=0;
 const byName=n=>pts.find(p=>p.path.endsWith('/'+n));
 const val=n=>{const p=byName(n);return p?num(p.value):NaN};
-function card(big,small,title){const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=big;const s=document.createElement('span');s.textContent=small;if(title)d.title=title;d.append(b,s);return d}
+function card(big,small,sub,title){const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=big;const s=document.createElement('span');s.textContent=small;d.append(b,s);if(sub){const t=document.createElement('span');t.textContent=sub;d.append(t)}if(title)d.title=title;return d}
+function stamp(){const s=$('stamp');s.replaceChildren();if(busy&&!lastAt){s.textContent='Leser …';return}if(!lastAt)return;const old=Date.now()-lastAt>150000;s.className=old?'old':'';const b=document.createElement('b');b.textContent=old?'● Forsinket':'● Live';s.append(b,' · lest kl. '+clock(lastAt)+(busy?' · leser …':''))}
 function render(snap){
   pts=snap.points||[];
-  $('stamp').textContent='Lest '+new Date(snap.at).toLocaleTimeString('nb-NO')+(snap.ms?' ('+(snap.ms/1000).toFixed(1)+' s)':'');
   const u=$('unit');u.replaceChildren();let found=0;
-  for(const [label,tag,name,unit,dec,spt] of UNIT){const p=byName(name);if(!p)continue;found++;const sp=spt?val(spt):NaN;u.append(card(fmt(num(p.value),dec)+' '+unit,label+' · '+tag+(isFinite(sp)?' · settpunkt '+fmt(sp,1):''),p.path))}
-  const td=dew(val('360.005-RT50'),val('360.005-RF50'));
-  if(isFinite(td))u.insertBefore(card(fmt(td)+' °C','Duggpunkt avtrekk'),u.children[4]||null);
-  $('unitnote').textContent=found?'Spjeld og ventil vises som styresignal i prosent. Bravida har opplyst at for omluftspjeldet KA42 betyr 0 % åpent og 100 % stengt.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» og «Tilkobling» under.');
-  const tb=$('rooms').tBodies[0];tb.replaceChildren();
-  for(const [tag,place] of ROOMS){const tv=val('560.001-'+tag+'_Tmp'),rv=val('560.001-'+tag+'_RH');const tr=tb.insertRow();[tag,place,fmt(tv)+' °C',fmt(rv,0)+' %',fmt(dew(tv,rv))+' °C',fmt(gkg(tv,rv))+' g/kg'].forEach(x=>{tr.insertCell().textContent=x})}
+  for(const [group,rows] of UNIT){const g=document.createElement('div');g.className='kpis';
+    for(const [label,tag,name,unit,dec,spt] of rows){
+      if(name==='*dew'){const td=dew(val('360.005-RT50'),val('360.005-RF50'));if(isFinite(td))g.append(card(fmt(td)+' °C',label,tag));continue}
+      const p=byName(name);if(!p)continue;found++;const sp=spt?val(spt):NaN;g.append(card(fmt(num(p.value),dec)+' '+unit,label,tag+(isFinite(sp)?' · settpunkt '+fmt(sp,1):''),p.path))}
+    if(g.children.length){const h=document.createElement('h3');h.textContent=group;u.append(h,g)}}
+  $('unitnote').textContent=found?'Spjeld og ventil vises som styresignal i prosent. Bravida har opplyst at for omluftspjeldet KA42 betyr 0 % åpent og 100 % stengt. Retningen for de andre spjeldene er ikke bekreftet.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» under.');
+  const rb=$('rooms');rb.replaceChildren();
+  for(const [tag,place] of ROOMS){const tv=val('560.001-'+tag+'_Tmp'),rv=val('560.001-'+tag+'_RH'),d=document.createElement('div');d.className='room';d.style.setProperty('--c',col(gkg(tv,rv)));
+    const n=document.createElement('span');n.className='name';n.textContent=tag+' · '+place;const b=document.createElement('b');b.textContent=fmt(tv)+' °C';const line=t=>{const e=document.createElement('span');e.textContent=t;return e};d.append(n,b,line(fmt(rv,0)+' % RF'),line('Duggpunkt '+fmt(dew(tv,rv))+' °C'),line(fmt(gkg(tv,rv))+' g/kg'));rb.append(d)}
   list();
 }
 function list(){
   const q=$('filter').value.trim().toLowerCase();const tb=$('all').tBodies[0];tb.replaceChildren();
   const rows=pts.filter(p=>!q||p.path.toLowerCase().includes(q));
-  $('count').textContent='('+rows.length+' av '+pts.length+')';
+  $('count').textContent='('+(q?rows.length+' av ':'')+pts.length+')';
+  if(!$('alldet').open)return;
   for(const p of rows.slice(0,800)){const tr=tb.insertRow();const a=tr.insertCell();a.className='p';a.textContent=p.path.replace(/^\/ES1\/Servers\//,'');const b=tr.insertCell();b.className='v';const n=num(p.value);b.textContent=(p.value==null||p.value===''?'–':/^-?[\d.]+$/.test(p.value)&&isFinite(n)?n.toLocaleString('nb-NO',{maximumFractionDigits:2}):p.value)+' '+(p.unit||'')}
 }
 async function load(extra){
-  try{const s=await api('data'+(extra||''));err(s.warn||'');render(s);$('prog').textContent=s.progress?'Leter etter punkter … '+s.progress.found+' funnet, '+s.progress.left+' mapper igjen':'';if(s.progress)setTimeout(()=>load(),3000);if(s.log&&!pts.length)err('Fant ingen verdier.\n'+s.log.join('\n'))}
+  if(busy&&!extra)return;busy=true;stamp();
+  // Innstillingene (trege å lese) hentes bare når «Alle verdier» er åpen.
+  try{const s=await api('data'+(extra||($('alldet').open?'':'&fast=1')));err('');note(s.warn||'');render(s);if(pts.some(p=>p.value!=null))lastAt=new Date(s.at).getTime();
+    $('prog').textContent=s.progress?'Leter etter punkter … '+s.progress.found+' funnet, '+s.progress.left+' mapper igjen':'';const empty=pts.length>0&&!pts.some(p=>p.value!=null);tries=empty?tries+1:0;if(s.progress||(empty&&tries<8))setTimeout(()=>load(),3000);if(s.log&&!pts.length)err('Fant ingen verdier.\n'+s.log.join('\n'))}
   catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}if(e.status===502){stop()}err(e.message+(e.raw?'\n\n'+e.raw:''))}
+  finally{busy=false;stamp()}
 }
 function stop(){clearInterval(timer)}
-function start(){stop();load();timer=setInterval(()=>{if(!document.hidden)load()},60000)}
+function start(){stop();load();timer=setInterval(()=>{if(!document.hidden)load();else stamp()},60000)}
+setInterval(stamp,15000);
 let isAdmin=false;
-function view(v){show('setup',v==='setup');show('login',v==='login');show('dash',v==='dash');show('sdsetup',v==='sd');show('refresh',v==='dash');show('logout',v==='dash'||v==='sd');if(v==='sd'){show('sdadmin',isAdmin);show('sdwait',!isAdmin)}show('sdchange',isAdmin)}
+function view(v){show('setup',v==='setup');show('login',v==='login');show('dash',v==='dash');show('sdsetup',v==='sd');show('sdnav',v==='dash'||v==='sd');show('refresh',v==='dash');show('logout',v==='dash'||v==='sd');if(v==='sd'){show('sdadmin',isAdmin);show('sdwait',!isAdmin)}show('conn',isAdmin)}
+// Etter innlogging: tilbake til siden man kom fra (bare våre egne sider).
+const back=()=>{const t=new URLSearchParams(location.search).get('til');return ['/covent-aggregat','/covent'].includes(t)?t:null};
 async function init(){
-  try{const s=await api('status');if(!s.configured){$('missing').textContent=s.missing.join(', ');view('setup')}else if(s.user){isAdmin=!!s.admin;if(s.sd){view('dash');start()}else view('sd')}else view('login')}
+  try{const s=await api('status');if(!s.configured){$('missing').textContent=s.missing.join(', ');view('setup')}else if(s.user){isAdmin=!!s.admin;if(s.sd){if(back()){location.replace(back());return}view('dash');start()}else view('sd')}else view('login')}
   catch(e){err('Får ikke kontakt med serveren: '+e.message)}
 }
 const post=(op,body)=>api(op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -117,16 +150,18 @@ $('loginform').onsubmit=async e=>{e.preventDefault();const email=$('em').value;
     for(const i of ['pw','np','code'])$(i).value='';show('first',false);$('pw').hidden=false;$('np').required=$('code').required=false;err('');init()}
   catch(x){err(x.message)}};
 $('forgot').onclick=()=>{show('first',true);$('pw').hidden=true;$('np').required=$('code').required=true;show('forgot',false);err('')};
-$('logout').onclick=async()=>{stop();await api('logout').catch(()=>{});view('login')};
+$('logout').onclick=async()=>{stop();lastAt=0;await api('logout').catch(()=>{});err('');note('');view('login')};
 $('refresh').onclick=()=>load();
 $('rediscover').onclick=()=>load('&rediscover=1');
 $('filter').oninput=list;
+$('alldet').ontoggle=()=>{list();if($('alldet').open)load()};
 function steps(o,list){o.replaceChildren();for(const s of list){const d=document.createElement('div');const hd=document.createElement('p');const m=document.createElement('span');m.className=s.ok?'ok':'bad';m.textContent=s.ok?'OK':'FEIL';hd.append(m,' · '+s.name+' ('+s.ms+' ms)'+(s.info?' · '+s.info:'')+(s.error?' · '+s.error:''));d.append(hd);const extra=[...(s.log||[]),...(s.sample||[]),s.raw||''].filter(Boolean).join('\n');if(extra){const p=document.createElement('pre');p.textContent=extra;d.append(p)}o.append(d)}return list.length&&list.every(s=>s.ok)}
 $('test').onclick=async()=>{const o=$('testout');o.textContent='Tester …';$('test').disabled=true;
   try{const r=await api('test');steps(o,r.steps);load()}catch(e){o.textContent=e.message}finally{$('test').disabled=false}};
-$('sdchange').onclick=()=>{stop();$('sdout').replaceChildren();view('sd')};
+$('sdchange').onclick=()=>{stop();$('sdout').replaceChildren();view('sd');show('sdback',true)};
+$('sdback').onclick=()=>{show('sdback',false);view('dash');start()};
 $('sdform').onsubmit=async e=>{e.preventDefault();const o=$('sdout');o.textContent='Lagrer og tester. Det kan ta et halvt minutt …';$('sdbtn').disabled=true;
-  try{const r=await post('sd-save',{user:$('sduser').value,pass:$('sdpass').value,domain:$('sddomain').value,fmt:$('sdfmt').value});$('sdpass').value='';const ok=steps(o,r.steps);if(ok){err('');view('dash');start();steps($('testout'),r.steps)}}
+  try{const r=await post('sd-save',{user:$('sduser').value,pass:$('sdpass').value,domain:$('sddomain').value,fmt:$('sdfmt').value});$('sdpass').value='';const ok=steps(o,r.steps);if(ok){err('');show('sdback',false);view('dash');start();steps($('testout'),r.steps)}}
   catch(x){o.textContent=x.message}finally{$('sdbtn').disabled=false}};
 init();
 </script>
