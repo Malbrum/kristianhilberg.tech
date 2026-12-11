@@ -20,7 +20,7 @@ const NS = 'http://www.schneider-electric.com/common/dataexchange/2011/05';
 const HINT = /r[øo]a|360\.?0?05/i;          // mapper vi går inn i
 const PASS_THROUGH = /^(servers|no|kunder|avd\.? ?oslo|es\d*)$/i; // mapper på veien dit
 const SKIP = /^(system|bacnet interface)$/i; // store systemmapper uten måleverdier
-const MAX_CALLS = 160, MAX_DEPTH = 9, BATCH = 60, MAX_MS = 40000;
+const MAX_CALLS = 400, MAX_DEPTH = 10, BATCH = 60, MAX_MS = 40000;
 const AUTH_PAUSE_MS = 15 * 60 * 1000;
 
 const state = globalThis.__sd || (globalThis.__sd = {
@@ -279,32 +279,39 @@ function done(r, op) {
 }
 
 // ---------- tolking av svar ----------
-const child = (xml, name) => {
-  const m = new RegExp(`<(?:\\w+:)?${name}\\b[^>]*?(?:/>|>([\\s\\S]*?)</(?:\\w+:)?${name}>)`).exec(xml);
-  return m ? unesc((m[1] || '').trim()) : '';
-};
-function items(xml, tag) {
-  const out = [];
-  const re = new RegExp(`<(?:\\w+:)?${tag}\\b[^>]*>([\\s\\S]*?)</(?:\\w+:)?${tag}>`, 'g');
-  let m;
-  while ((m = re.exec(xml))) out.push(m[1]);
-  return out;
-}
-function parseContainers(xml) {
-  // Svaret har ett ytre ContainerItem per forespurt id, med barn som ...Simple.
-  const outer = [];
-  const re = /<(?:\w+:)?ContainerItem\b[^>]*>([\s\S]*?)<\/(?:\w+:)?ContainerItem>/g;
+// Liten XML-leser. Svarene har ContainerItem inni ContainerItem, så de må leses som et tre.
+function parseXml(xml) {
+  const root = { name: '#root', kids: [], text: '' };
+  const stack = [root];
+  const re = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<\/([^\s>]+)\s*>|<([^\s>\/]+)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>|([^<]+)/g;
   let m;
   while ((m = re.exec(xml))) {
-    const b = m[1];
-    const head = b.split(/<(?:\w+:)?Items\b/)[0];
-    outer.push({
-      id: child(head, 'Id'), name: child(head, 'Name'), type: child(head, 'Type'),
-      containers: items(b, 'ContainerItemSimple').map((c) => ({ id: child(c, 'Id'), name: child(c, 'Name'), type: child(c, 'Type') })),
-      values: items(b, 'ValueItemSimple').map((v) => ({ id: child(v, 'Id'), name: child(v, 'Name'), type: child(v, 'Type'), value: child(v, 'Value'), unit: child(v, 'Unit'), desc: child(v, 'Description') })),
-    });
+    const top = stack[stack.length - 1];
+    if (m[1] !== undefined) top.text += m[1];
+    else if (m[2]) { if (stack.length > 1) stack.pop(); }
+    else if (m[3]) { const n = { name: m[3].replace(/^[^:]*:/, ''), kids: [], text: '' }; top.kids.push(n); if (!m[5]) stack.push(n); }
+    else if (m[6]) top.text += unesc(m[6]);
   }
-  return outer;
+  return root;
+}
+const kid = (n, name) => (n ? n.kids.find((k) => k.name === name) : undefined);
+const txt = (n, name) => { const k = kid(n, name); return k ? k.text.trim() : ''; };
+const findNode = (n, name) => { if (!n) return null; if (n.name === name) return n; for (const k of n.kids) { const f = findNode(k, name); if (f) return f; } return null; };
+const simple = (n) => ({ id: txt(n, 'Id'), name: txt(n, 'Name'), type: txt(n, 'Type'), desc: txt(n, 'Description') });
+function parseContainers(xml) {
+  const top = findNode(parseXml(xml), 'GetContainerItemsItems');
+  return (top ? top.kids : []).filter((k) => /^ContainerItem/.test(k.name)).map((c) => {
+    const inner = kid(c, 'Items'), cs = kid(inner, 'ContainerItems'), vs = kid(inner, 'ValueItems');
+    return {
+      ...simple(c),
+      containers: (cs ? cs.kids : []).filter((k) => /^ContainerItem/.test(k.name)).map(simple),
+      values: (vs ? vs.kids : []).filter((k) => /^ValueItem/.test(k.name)).map((v) => ({ ...simple(v), value: txt(v, 'Value'), unit: txt(v, 'Unit') })),
+    };
+  });
+}
+function parseValues(xml) {
+  const top = findNode(parseXml(xml), 'GetValuesItems');
+  return (top ? top.kids : []).map((v) => ({ id: txt(v, 'Id'), value: txt(v, 'Value'), state: txt(v, 'State') }));
 }
 const idList = (wrap, ids) => `<ns:${wrap}>${ids.map((i) => `<ns:Id>${esc(i)}</ns:Id>`).join('')}</ns:${wrap}>`;
 
@@ -342,7 +349,7 @@ async function discover(opt) {
     for (const c of node.containers) {
       const p = path + '/' + c.name;
       const hit = inside || HINT.test(c.name);
-      if (inside && SKIP.test(c.name)) continue;
+      if (!/^00\//.test(c.id) || (inside && SKIP.test(c.name))) continue;
       if ((hit || PASS_THROUGH.test(c.name) || depth === 0) && depth < MAX_DEPTH && c.id && !seen.has(c.id)) { seen.add(c.id); queue.push({ id: c.id, path: p, inside: hit, depth: depth + 1 }); }
     }
   };
@@ -365,7 +372,7 @@ async function readValues(points, opt) {
   for (let i = 0; i < points.length; i += BATCH) {
     const ids = points.slice(i, i + BATCH).map((p) => p.id);
     const xml = await ews('GetValues', `<ns:GetValuesRequest>${idList('GetValuesIds', ids)}</ns:GetValuesRequest>`, opt);
-    for (const v of items(xml, 'ValueItem')) out.set(child(v, 'Id'), { value: child(v, 'Value'), state: child(v, 'State') });
+    for (const v of parseValues(xml)) out.set(v.id, { value: v.value, state: v.state });
   }
   return out;
 }
