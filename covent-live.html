@@ -36,8 +36,8 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 <section class="card" id="login" hidden>
 <h2>Logg inn</h2>
 <form id="loginform" class="stack"><input type="email" id="em" placeholder="E-post" autocomplete="username" required aria-label="E-post"><input type="password" id="pw" placeholder="Passord" autocomplete="current-password" aria-label="Passord">
-<div id="first" hidden class="stack"><p style="margin:0"><b>Første innlogging.</b> Velg ditt eget passord (minst 10 tegn) og skriv oppstartskoden du har fått.</p><label>Nytt passord (du velger selv)<input type="password" id="np" autocomplete="new-password" minlength="10"></label><label>Oppstartskode (starter med roa-)<input type="text" id="code" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div>
-<button class="primary">Logg inn</button></form>
+<div id="first" hidden class="stack"><p style="margin:0"><b>Sett passord.</b> Velg ditt eget passord (minst 10 tegn) og skriv oppstartskoden du har fått.</p><label>Nytt passord (du velger selv)<input type="password" id="np" autocomplete="new-password" minlength="10"></label><label>Oppstartskode (starter med roa-)<input type="text" id="code" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div>
+<button class="primary">Logg inn</button><button type="button" id="forgot" style="border:0;background:none;text-decoration:underline;padding:4px 0;text-align:left">Glemt passord? Sett nytt med oppstartskoden</button></form>
 <p class="muted">Siden viser måleverdier fra ventilasjonsaggregatet i garasjen på Røa Bad. Den kan bare lese, ikke styre.</p>
 </section>
 
@@ -119,6 +119,7 @@ $('loginform').onsubmit=async e=>{e.preventDefault();const email=$('em').value;
     else r=await post('setup',{email,password:$('np').value,code:$('code').value});
     for(const i of ['pw','np','code'])$(i).value='';show('first',false);$('pw').hidden=false;$('np').required=$('code').required=false;err('');init()}
   catch(x){err(x.message)}};
+$('forgot').onclick=()=>{show('first',true);$('pw').hidden=true;$('np').required=$('code').required=true;show('forgot',false);err('')};
 $('logout').onclick=async()=>{stop();await api('logout').catch(()=>{});view('login')};
 $('refresh').onclick=()=>load();
 $('rediscover').onclick=()=>load('&rediscover=1');

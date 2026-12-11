@@ -113,9 +113,10 @@ function sameCode(given) {
   const b = crypto.createHash('sha256').update(String(process.env.SD_SETUP_CODE).trim().toLowerCase()).digest();
   return crypto.timingSafeEqual(a, b);
 }
+const cookieDomain = (res) => (/(^|\.)kristianhilberg\.tech$/i.test(String(res.req && res.req.headers.host || '')) ? '; Domain=kristianhilberg.tech' : '');
 function cookie(res, email) {
   const exp = Date.now() + 30 * 24 * 3600 * 1000;
-  res.setHeader('Set-Cookie', `sd=${sign(email, exp)}; Path=/; Max-Age=${30 * 24 * 3600}; HttpOnly; Secure; SameSite=Strict`);
+  res.setHeader('Set-Cookie', `sd=${sign(email, exp)}; Path=/; Max-Age=${30 * 24 * 3600}; HttpOnly; Secure; SameSite=Lax${cookieDomain(res)}`);
 }
 
 // ---------- EWS med digest ----------
@@ -405,7 +406,7 @@ module.exports = async (req, res) => {
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukjent';
     const rec = state.logins.get(ip) || { n: 0, at: 0 };
     if (Date.now() - rec.at > 10 * 60 * 1000) rec.n = 0;
-    if (rec.n >= 8) return send(429, { error: 'For mange forsøk. Vent ti minutter.' });
+    if (rec.n >= 20) return send(429, { error: 'For mange forsøk. Vent ti minutter.' });
     const fail = async (msg) => { rec.n++; rec.at = Date.now(); state.logins.set(ip, rec); await new Promise((r) => setTimeout(r, 800)); return send(401, { error: msg }); };
     const b = req.body && typeof req.body === 'object' ? req.body : {};
     const email = normEmail(b.email);
@@ -418,7 +419,6 @@ module.exports = async (req, res) => {
       const good = Buffer.from(u.hash, 'hex');
       if (k.length !== good.length || !crypto.timingSafeEqual(k, good)) return fail('Feil e-post eller passord');
     } else {
-      if (u) return fail('Passord er allerede satt for denne brukeren');
       if (!sameCode(b.code)) return fail('Feil oppstartskode');
       if (String(b.password || '').length < 10) return send(400, { error: 'Passordet må ha minst 10 tegn' });
       const salt = crypto.randomBytes(16);
@@ -430,7 +430,7 @@ module.exports = async (req, res) => {
     return send(200, { ok: true, user: email });
   }
   if (op === 'logout') {
-    res.setHeader('Set-Cookie', 'sd=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict');
+    res.setHeader('Set-Cookie', ['sd=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax', 'sd=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax; Domain=kristianhilberg.tech']);
     return send(200, { ok: true });
   }
   const me = authed(req);
