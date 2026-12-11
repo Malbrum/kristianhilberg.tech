@@ -102,7 +102,7 @@ function list(){
 }
 async function load(extra){
   try{const s=await api('data'+(extra||''));err('');render(s);if(s.note&&s.note.log&&s.note.log.length&&!pts.length)err('Fant ingen verdier.\n'+s.note.log.join('\n'))}
-  catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}err(e.message+(e.raw?'\n\n'+e.raw:''))}
+  catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}if(e.status===502){stop()}err(e.message+(e.raw?'\n\n'+e.raw:''))}
 }
 function stop(){clearInterval(timer)}
 function start(){stop();load();timer=setInterval(()=>{if(!document.hidden)load()},60000)}

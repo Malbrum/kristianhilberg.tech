@@ -209,6 +209,7 @@ async function ews(op, inner, { manual = false } = {}) {
     throw new AuthError('Innloggingen til SD-anlegget ble avvist. Nye forsøk er satt på vent i 15 minutter for ikke å låse brukeren.');
   }
   if (!state.creds) throw new Error('SD-innloggingen er ikke lagt inn ennå.');
+  if (!manual && state.creds.blocked) throw new AuthError('Innloggingen til SD-anlegget ble avvist sist. Siden prøver ikke igjen av seg selv. Bruk «Bytt SD-innlogging» for å prøve på nytt.');
   let r;
   for (const v of variants()) {
     if (!state.digest) {
@@ -221,7 +222,7 @@ async function ews(op, inner, { manual = false } = {}) {
       r = await post(op, inner, { Authorization: authHeader(v) });
       if (r.status !== 401) {
         state.authFailedAt = 0;
-        if (!state.creds.ok) { state.creds.ok = v; saveCreds(state.creds).catch(() => {}); }
+        if (!state.creds.ok || state.creds.blocked) { state.creds.ok = v; delete state.creds.blocked; saveCreds(state.creds).catch(() => {}); }
         return done(r, op);
       }
       const c = parseChallenge(r.www);
@@ -233,7 +234,8 @@ async function ews(op, inner, { manual = false } = {}) {
   }
   state.authFailedAt = Date.now();
   state.digest = null;
-  if (state.creds.ok) { delete state.creds.ok; saveCreds(state.creds).catch(() => {}); }
+  delete state.creds.ok; state.creds.blocked = Date.now();
+  await saveCreds(state.creds).catch(() => {});
   throw new AuthError('Innloggingen til SD-anlegget ble avvist (feil brukernavn/passord, eller brukeren har ikke EWS-tilgang).');
 }
 function done(r, op) {
@@ -450,7 +452,7 @@ module.exports = async (req, res) => {
     }
     await loadCreds();
     if (!state.creds) return send(409, { error: 'SD-innloggingen er ikke lagt inn ennå.', needSd: true });
-    if (op === 'test') return send(200, { steps: await diagnose() });
+    if (op === 'test') { if (state.creds.blocked) return send(409, { error: 'Innloggingen ble avvist sist. Bruk «Bytt SD-innlogging» for å prøve med annen skrivemåte.' }); return send(200, { steps: await diagnose() }); }
     if (op === 'data') return send(200, await snapshot({ rediscover: req.query.rediscover === '1' }));
     return send(404, { error: 'Ukjent operasjon' });
   } catch (e) {
