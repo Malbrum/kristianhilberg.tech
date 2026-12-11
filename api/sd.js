@@ -426,7 +426,6 @@ async function readValues(points, opt) {
 const MET_URL = process.env.MET_URL || 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.947&lon=10.644&altitude=148';
 const MET_UA = 'kristianhilberg.tech/covent-live kristian@kristianhilberg.tech';
 const YR_LINK = 'https://www.yr.no/nb/v%C3%A6rvarsel/daglig-tabell/1-2261695/Norge/Oslo/Oslo/R%C3%B8a';
-const WX_BLOB = 'sd/weather.json';
 let wxInflight = null;
 function wxSlim(j) {
   const pr = j.properties || {}, ts = pr.timeseries || [];
@@ -473,7 +472,6 @@ async function wxFetch(old) {
     if (r.status === 304 && old) state.wx = { ...old, expires };
     else if (r.ok) state.wx = { body: wxSlim(await r.json()), lastModified: r.headers.get('last-modified') || '', expires, fetched: Date.now() };
     else throw new Error('MET svarte ' + r.status);
-    await blobPut(WX_BLOB, state.wx).catch(() => {});
     return wxSummary(state.wx);
   } catch (e) {
     if (old && old.body) { state.wx = { ...old, expires: Date.now() + 5 * 60000 }; return { ...wxSummary(old), stale: true }; } // vis forrige varsel, prøv igjen om fem minutter
@@ -481,11 +479,40 @@ async function wxFetch(old) {
   } finally { clearTimeout(timer); }
 }
 async function weather() {
-  if (state.wx === undefined) state.wx = (await blobGet(WX_BLOB).catch(() => null)) || null;
   const w = state.wx;
   if (w && w.body && Date.now() < w.expires) return wxSummary(w);
   if (!wxInflight) wxInflight = wxFetch(w).finally(() => { wxInflight = null; });
   return wxInflight;
+}
+
+// ---------- historikk for trender ----------
+// En måling hvert femte minutt av de viktigste verdiene, 48 timer bakover. Ligger i minnet og lagres til Blob
+// høyst hver halvtime (Blob har et månedstak på skrivinger). Måler bare mens noen har en av sidene åpen.
+const HIST_BLOB = 'sd/history.json', HIST_EVERY = 5 * 60000, HIST_SAVE = 30 * 60000, HIST_KEEP = 48 * 3600e3;
+const HIST_KEYS = ['360.005-RT90', '360.005-RT40', '360.005-RT50', '360.005-RF50', '360.005-RT55', '360.005-CO250', '360.005-CO50',
+  '360.005-KA40_Pos', '360.005-KA42_Pos', '360.005-KA41AB_Pos', '360.005-KA50_Pos', '360.005-SB40_Pos', '360.005-JV40_Pos', '360.005-JV50_Pos',
+  ...[1, 2, 3, 4, 5].flatMap((n) => ['560.001-RM60' + n + '_Tmp', '560.001-RM60' + n + '_RH'])];
+async function loadHist() {
+  if (!state.hist) {
+    const h = await blobGet(HIST_BLOB).catch(() => null);
+    state.hist = h && Array.isArray(h.t) && JSON.stringify(h.keys) === JSON.stringify(HIST_KEYS) ? h : { keys: HIST_KEYS, t: [], v: [] };
+    state.histSaved = Date.now();
+  }
+  return state.hist;
+}
+async function histSample(P, at) {
+  const H = await loadHist();
+  if (at - (H.t[H.t.length - 1] || 0) < HIST_EVERY) return;
+  const row = HIST_KEYS.map((k) => { const pt = P.points.find((x) => x.path.endsWith('/' + k)), v = pt && state.vals.get(pt.id), n = v ? parseFloat(v.value) : NaN; return Number.isFinite(n) ? Math.round(n * 100) / 100 : null; });
+  if (row.every((x) => x === null)) return;
+  H.t.push(at); H.v.push(row);
+  while (H.t.length && at - H.t[0] > HIST_KEEP) { H.t.shift(); H.v.shift(); }
+  if (at - (state.histSaved || 0) >= HIST_SAVE) { state.histSaved = at; await blobPut(HIST_BLOB, H).catch(() => {}); }
+}
+// De siste timene til oversikten: tidspunkter og én rekke per verdi
+async function histRecent(hours = 3) {
+  const H = await loadHist(), from = Date.now() - hours * 3600e3, i0 = H.t.findIndex((t) => t >= from), a = i0 < 0 ? H.t.length : i0;
+  return { t: H.t.slice(a), s: Object.fromEntries(HIST_KEYS.map((k, i) => [k, H.v.slice(a).map((r) => r[i])])) };
 }
 
 const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA || 'lokal').slice(0, 7);
@@ -513,6 +540,7 @@ async function readSnapshot(opt = {}) {
     if (fast.length) {
       const r = await readValues(fast, opt);
       if (r.errs.length) { ok = false; warn.push('Noen verdier kunne ikke leses nå. Viser sist leste. (' + r.errs[0] + ')'); }
+      else await histSample(P, t1).catch(() => {});
     }
     // én bolk innstillinger per runde, på omgang
     if (slow.length && ok && !opt.fast && (P.done || !fast.length)) {
@@ -627,7 +655,10 @@ module.exports = async (req, res) => {
     if (!state.creds) return send(409, { error: 'SD-innloggingen er ikke lagt inn ennå.', needSd: true });
     if (op === 'test') { if (state.creds.blocked) return send(409, { error: 'Innloggingen ble avvist sist. Bruk «Bytt SD-innlogging» for å prøve med annen skrivemåte.' }); return send(200, { steps: await diagnose() }); }
     if (op === 'weather') { try { return send(200, await weather()); } catch (e) { return send(502, { error: e.message }); } }
-    if (op === 'data') return send(200, await snapshot({ rediscover: req.query.rediscover === '1', fast: req.query.fast === '1' }));
+    if (op === 'data') {
+      const snap = await snapshot({ rediscover: req.query.rediscover === '1', fast: req.query.fast === '1' });
+      return send(200, req.query.trend === '1' ? { ...snap, trend: await histRecent().catch(() => undefined) } : snap);
+    }
     return send(404, { error: 'Ukjent operasjon' });
   } catch (e) {
     return send(e instanceof AuthError ? 502 : 500, { error: e.message, raw: e.raw });

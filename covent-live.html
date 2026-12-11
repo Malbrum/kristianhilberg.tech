@@ -25,6 +25,12 @@ button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:
 .kpi{background:#fbfcfa;border:1px solid #dfe5e2;border-radius:6px;padding:8px 10px;min-width:0}
 .kpi b{display:block;font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{display:block;font-size:12.5px;color:#50676a}
 .wait{margin:0;grid-column:1/-1}
+.tr{display:block;font-size:12.5px;font-weight:600;margin-top:3px;color:#50676a;font-variant-numeric:tabular-nums}.tr.good{color:#0b6b3a}.tr.bad{color:#b3261e}.tr.flat,.tr.neutral,.tr.wait{font-weight:500}
+.room .tr{display:inline;margin:0 0 0 6px}
+.kpi.worse,.room.worse{border-color:#b3261e;background:#fdf1ef}
+.blink{animation:blink 1.1s steps(1,end) infinite}@keyframes blink{0%{opacity:1}50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.blink{animation:none;text-decoration:underline}}
+svg.spark{display:block;width:100%;height:22px;margin-top:5px;overflow:visible}
 #wx.warn{border-color:#d97a00;border-left:6px solid #d97a00}
 .wxnote{margin:0 0 8px;padding:9px 12px;border-radius:6px;background:#fff3e0;border:1px solid #e8a23d;color:#5a3600;font-weight:600}
 .wxnote.info{background:#eef5f3;border-color:#b5c2be;color:#20363a;font-weight:500}.wxnote.ok{background:none;border:0;padding:0;color:#50676a;font-weight:400}
@@ -80,7 +86,7 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 <div id="wxnotes"></div><div class="kpis" id="wxnow"></div><div class="wxstrip" id="wxhours"></div><p class="muted" id="wxcredit" style="margin-bottom:0"></p></section>
 <section class="card"><h2>Aggregat <a href="/covent-aggregat">Åpne aggregatet →</a></h2><div id="unit"><p class="muted wait">Leser verdier fra anlegget. Det tar vanligvis noen sekunder.</p></div><p class="muted" id="unitnote" style="margin-bottom:0"></p></section>
 <section class="card"><h2>Romfølere <a href="/covent">Åpne modellen →</a></h2><div class="rooms" id="rooms"><p class="muted wait">Leser romfølerne …</p></div>
-<p class="muted" style="margin-bottom:0">Duggpunkt og vanninnhold (g vann per kg luft) er regnet ut fra temperatur og RF. Luft kondenserer på alt som er kaldere enn duggpunktet. Fargen følger vanninnholdet, som i modellen. Trykk på en føler for å se hvor den står.</p></section>
+<p class="muted" style="margin-bottom:0">Duggpunkt og vanninnhold (g vann per kg luft) er regnet ut fra temperatur og RF. Luft kondenserer på alt som er kaldere enn duggpunktet. Fargen følger vanninnholdet, som i modellen. Pilene viser endringen den siste timen. Trykk på en føler for å se hvor den står.</p></section>
 <details class="card" id="alldet"><summary>Alle verdier <span class="muted" id="count"></span></summary><div class="bar"><input id="filter" placeholder="Søk, f.eks. RT90" aria-label="Søk i verdier"><span class="muted" id="prog"></span></div>
 <div class="scroll" style="margin-top:10px"><table id="all"><tbody></tbody></table></div></details>
 <details class="card" id="conn" hidden><summary>Tilkobling</summary><div class="bar"><button id="test">Test tilkobling</button><button id="rediscover">Let etter punkter på nytt</button><button id="sdchange">Bytt SD-innlogging</button></div><div id="testout" style="margin-top:10px"></div></details>
@@ -109,28 +115,62 @@ const UNIT=[['Luft',[['Inntak','RT90','360.005-RT90','°C',1],['Tilluft','RT40',
 // Spjeldretning slik Bracloud tegner bladene (bilde 11.12.2026 kl. 15.32): +1 åpner med økende signal, -1 stenger
 const DAMP={KA40:1,KA50:1,KA42:-1,KA41AB:-1};
 const ROOMS=[['RM601','Større bodareal'],['RM602','Mindre bodareal'],['RM603','Bod ved bassengteknisk'],['RM604','Garasje U2'],['RM605','Bassengteknisk rom']];
-let pts=[],timer,lastAt=0,busy=false,tries=0,build='',shown=false;
+let pts=[],timer,lastAt=0,busy=false,tries=0,build='',shown=false,trend=null;
+// Trender: [terskel, dårlig retning]. +1 = opp er dårlig (fukt, duggpunkt, CO₂, CO), -1 = ned er dårlig (inntak, retur), 0 = nøytral.
+const TR={'360.005-RT90':[1,-1],'360.005-RT40':[1,0],'360.005-RT50':[1,0],'360.005-RF50':[2,1],'*dew':[.5,1],'360.005-JV40_Pos':[2,0],'360.005-JV50_Pos':[2,0],
+'360.005-KA40_Pos':[5,0],'360.005-KA42_Pos':[5,0],'360.005-KA41AB_Pos':[5,0],'360.005-KA50_Pos':[5,0],'*face':[5,0],'360.005-SB40_Pos':[5,0],'360.005-RT55':[2,-1],'360.005-CO250':[50,1],'360.005-CO50':[1,1]};
+const dewSeries=(a,b)=>a&&b?a.map((t,i)=>t==null||b[i]==null?null:dew(t,b[i])):null;
+function series(name){if(!trend||!trend.s)return null;const s=trend.s;
+  if(name==='*dew')return dewSeries(s['360.005-RT50'],s['360.005-RF50']);
+  if(name==='*face')return s['360.005-KA41AB_Pos'];
+  if(name.startsWith('*dew:'))return dewSeries(s['560.001-'+name.slice(5)+'_Tmp'],s['560.001-'+name.slice(5)+'_RH']);
+  return s[name]||null}
+// Endring fra målingen for omtrent en time siden (eldste måling som er 10–75 minutter gammel) til nå.
+function trendInfo(name,nowVal,thr,bad,sign=1){const s=series(name);if(!s||!isFinite(nowVal))return null;const tn=Date.now();let bi=-1;
+  for(let i=0;i<trend.t.length;i++){if(s[i]==null)continue;const age=tn-trend.t[i];if(age>=10*60000&&age<=75*60000){bi=i;break}}
+  if(bi<0)return{wait:true,spark:s};
+  const d=(nowVal-s[bi])*sign,mins=Math.round((tn-trend.t[bi])/60000),dir=Math.abs(d)<thr?0:d>0?1:-1;
+  return{d,mins,dir,cls:dir===0?'flat':bad===0?'neutral':dir===bad?'bad':'good',spark:s}}
+function trendEl(info,unit,dec,short){const e=document.createElement('span');
+  if(info.wait){e.className='tr wait';e.textContent='trend kommer';return e}
+  e.className='tr '+info.cls+(info.cls==='bad'?' blink':'');
+  const span=info.mins>=55?'siste time':'siste '+info.mins+' min';
+  e.textContent=short?(info.dir>0?'▲ +':'▼ −')+fmt(Math.abs(info.d),dec):info.dir===0?'→ stabil · '+span:(info.dir>0?'▲ +':'▼ −')+fmt(Math.abs(info.d),dec)+(unit?' '+unit:'')+' · '+span;
+  e.title=(info.cls==='bad'?'Går mot dårligere verdi':info.cls==='good'?'Går mot bedre verdi':'Endring')+' · '+span;return e}
+function spark(vals,nowVal,minRange){const v=vals.filter(x=>x!=null);if(isFinite(nowVal))v.push(nowVal);if(v.length<3)return null;
+  let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<minRange){const m=(hi+lo)/2;lo=m-minRange/2;hi=m+minRange/2}
+  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),pl=document.createElementNS(NS,'polyline'),c=document.createElementNS(NS,'circle');
+  svg.setAttribute('class','spark');svg.setAttribute('viewBox','0 0 100 22');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+  const pt=(x,i)=>[(i/(v.length-1)*100).toFixed(1),(20-(x-lo)/(hi-lo)*18).toFixed(1)];
+  pl.setAttribute('points',v.map((x,i)=>pt(x,i).join(',')).join(' '));pl.setAttribute('fill','none');pl.setAttribute('stroke','#7d9390');pl.setAttribute('stroke-width','1.5');pl.setAttribute('vector-effect','non-scaling-stroke');
+  const last=pt(v[v.length-1],v.length-1);c.setAttribute('cx',last[0]);c.setAttribute('cy',last[1]);c.setAttribute('r','1.6');c.setAttribute('fill','#254e50');svg.append(pl,c);return svg}
+function addTrend(el,name,nowVal,unit,dec,sign){const cfg=TR[name];if(!cfg)return;const info=trendInfo(name,nowVal,cfg[0],cfg[1],sign);if(!info)return;
+  el.append(trendEl(info,unit,dec));if(info.cls==='bad')el.classList.add('worse');const g=spark(info.spark,nowVal,cfg[0]*4);if(g)el.append(g)}
 const byName=n=>pts.find(p=>p.path.endsWith('/'+n));
 const val=n=>{const p=byName(n);return p?num(p.value):NaN};
 function card(big,small,sub,title){const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=big;const s=document.createElement('span');s.textContent=small;d.append(b,s);if(sub){const t=document.createElement('span');t.textContent=sub;d.append(t)}if(title)d.title=title;return d}
 function stamp(){const s=$('stamp');s.replaceChildren();if(busy&&!lastAt){s.textContent='Leser …';return}if(!lastAt)return;const old=Date.now()-lastAt>150000;s.className=old?'old':'';const b=document.createElement('b');b.textContent=old?'● Forsinket':'● Live';s.append(b,' · lest kl. '+clock(lastAt)+(busy?' · leser …':''))}
 function render(snap){
-  pts=snap.points||[];
+  pts=snap.points||[];if(snap.trend)trend=snap.trend;
   if(!shown&&!pts.some(p=>p.value!=null)&&(snap.progress||pts.length))return; // første gang: la «Leser …» stå til verdiene er kommet
   shown=true;
   const u=$('unit');u.replaceChildren();let found=0;
   for(const [group,rows] of UNIT){const g=document.createElement('div');g.className='kpis';
     for(const [label,tag,name,unit,dec,spt] of rows){
-      if(name==='*dew'){const td=dew(val('360.005-RT50'),val('360.005-RF50'));if(isFinite(td))g.append(card(fmt(td)+' °C',label,tag));continue}
-      if(name==='*face'){const sig=val('360.005-KA41AB_Pos');if(isFinite(sig)){const op=Math.max(0,Math.min(100,sig));g.append(card(fmt(op,0)+' % åpent',label,tag))}continue}
+      if(name==='*dew'){const td=dew(val('360.005-RT50'),val('360.005-RF50'));if(isFinite(td)){const c=card(fmt(td)+' °C',label,tag);addTrend(c,name,td,'°C',1);g.append(c)}continue}
+      if(name==='*face'){const sig=val('360.005-KA41AB_Pos');if(isFinite(sig)){const op=Math.max(0,Math.min(100,sig)),c=card(fmt(op,0)+' % åpent',label,tag);addTrend(c,name,sig,'%',0);g.append(c)}continue}
       const p=byName(name);if(!p)continue;found++;const sp=spt?val(spt):NaN;
-      if(DAMP[tag]){const sig=num(p.value),op=Math.max(0,Math.min(100,DAMP[tag]>0?sig:100-sig));g.append(card(!isFinite(sig)?'–':fmt(op,0)+' % åpent',label,tag+' · signal '+fmt(sig,0)+' %',p.path));continue}
-      g.append(card(fmt(num(p.value),dec)+' '+unit,label,tag+(isFinite(sp)?' · settpunkt '+fmt(sp,1):''),p.path))}
+      if(DAMP[tag]){const sig=num(p.value),op=Math.max(0,Math.min(100,DAMP[tag]>0?sig:100-sig));const c=card(!isFinite(sig)?'–':fmt(op,0)+' % åpent',label,tag+' · signal '+fmt(sig,0)+' %',p.path);addTrend(c,name,sig,'%',0,DAMP[tag]);g.append(c);continue}
+      const c=card(fmt(num(p.value),dec)+' '+unit,label,tag+(isFinite(sp)?' · settpunkt '+fmt(sp,1):''),p.path);addTrend(c,name,num(p.value),unit.replace(' RF',''),Math.max(dec,unit==='ppm'?0:dec));g.append(c)}
     if(g.children.length){const h=document.createElement('h3');h.textContent=group;u.append(h,g)}}
-  $('unitnote').textContent=found?'Spjeldene vises som åpning, regnet fra styresignalet. Bypass: 0 % signal = full bypass, 100 % = stengt (står i Bracloud). Vekslerspjeldet sitter i samme plan og går motsatt vei. Omluft: 0 % = åpent (opplyst av Bravida). Inntak og avkast åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. Varmeventilen vises som styresignal.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» under.');
+  $('unitnote').textContent=found?'Spjeldene vises som åpning, regnet fra styresignalet. Bypass: 0 % signal = full bypass, 100 % = stengt (står i Bracloud). Vekslerspjeldet sitter i samme plan og går motsatt vei. Omluft: 0 % = åpent (opplyst av Bravida). Inntak og avkast åpner med økende signal, slik Bracloud tegner dem. Det er ikke kontrollert på selve spjeldene. Varmeventilen vises som styresignal. Trend er endringen den siste timen, med kurve for de siste tre timene. Rødt og blinkende betyr at verdien går feil vei: fukt, duggpunkt, CO₂ og CO opp, eller inntaks- og returtemperatur ned. Trenden måles bare mens noen har en av sidene åpen.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» under.');
   const rb=$('rooms');rb.replaceChildren();
   for(const [tag,place] of ROOMS){const tv=val('560.001-'+tag+'_Tmp'),rv=val('560.001-'+tag+'_RH'),d=document.createElement('a');d.className='room';d.href='/covent?rom='+tag;d.title='Vis '+tag+' i modellen';d.style.setProperty('--c',col(gkg(tv,rv)));
-    const n=document.createElement('span');n.className='name';n.textContent=tag+' · '+place;const b=document.createElement('b');b.textContent=fmt(tv)+' °C';const line=t=>{const e=document.createElement('span');e.textContent=t;return e};d.append(n,b,line(fmt(rv,0)+' % RF'),line('Duggpunkt '+fmt(dew(tv,rv))+' °C'),line(fmt(gkg(tv,rv))+' g/kg'));rb.append(d)}
+    const n=document.createElement('span');n.className='name';n.textContent=tag+' · '+place;const b=document.createElement('b');b.textContent=fmt(tv)+' °C';const line=(t,info,unit,dec)=>{const e=document.createElement('span');e.textContent=t;if(info&&!info.wait&&info.dir){e.append(trendEl(info,unit,dec,true));if(info.cls==='bad')d.classList.add('worse')}return e};
+    const ti=trendInfo('560.001-'+tag+'_Tmp',tv,1,0),ri=trendInfo('560.001-'+tag+'_RH',rv,2,1),di=trendInfo('*dew:'+tag,dew(tv,rv),.5,1);
+    d.append(n,b,line(fmt(rv,0)+' % RF',ri,'%',0),line('Duggpunkt '+fmt(dew(tv,rv))+' °C',di,'°C',1),line(fmt(gkg(tv,rv))+' g/kg'));
+    if(ti&&!ti.wait&&ti.dir){const t=trendEl(ti,'°C',1,true);t.style.fontSize='13px';b.append(t)}
+    if(ri){const g=spark(ri.spark,rv,8);if(g)d.append(g)}rb.append(d)}
   if(lastWx)renderWx(lastWx);
   list();
 }
@@ -144,7 +184,7 @@ function list(){
 async function load(extra){
   if(busy&&!extra)return;busy=true;stamp();
   // Innstillingene (trege å lese) hentes bare når «Alle verdier» er åpen.
-  try{const s=await api('data'+(extra||($('alldet').open?'':'&fast=1')));if(s.build){if(build&&build!==s.build){location.reload();return}build=s.build}err('');note(s.warn||'');render(s);if(pts.some(p=>p.value!=null))lastAt=new Date(s.at).getTime();
+  try{const s=await api('data'+(extra||($('alldet').open?'':'&fast=1'))+'&trend=1');if(s.build){if(build&&build!==s.build){location.reload();return}build=s.build}err('');note(s.warn||'');render(s);if(pts.some(p=>p.value!=null))lastAt=new Date(s.at).getTime();
     $('prog').textContent=s.progress?'Leter etter punkter … '+s.progress.found+' funnet, '+s.progress.left+' mapper igjen':'';const empty=pts.length>0&&!pts.some(p=>p.value!=null);tries=empty?tries+1:0;if(s.progress||(empty&&tries<8))setTimeout(()=>load(),3000);if(s.log&&!pts.length)err('Fant ingen verdier.\n'+s.log.join('\n'))}
   catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}if(e.status===502){stop()}err(e.message+(e.raw?'\n\n'+e.raw:''))}
   finally{busy=false;stamp()}
