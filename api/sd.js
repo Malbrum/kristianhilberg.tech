@@ -496,7 +496,7 @@ async function loadHist() {
   if (!state.hist) {
     const h = await blobGet(HIST_BLOB).catch(() => null);
     state.hist = h && Array.isArray(h.t) && JSON.stringify(h.keys) === JSON.stringify(HIST_KEYS) ? h : { keys: HIST_KEYS, t: [], v: [] };
-    state.histSaved = Date.now();
+    state.histSaved = Date.now() - HIST_SAVE + 10 * 60000; // første lagring ti minutter etter oppstart, deretter hver halvtime
   }
   return state.hist;
 }
