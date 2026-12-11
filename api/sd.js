@@ -109,8 +109,8 @@ function authed(req) {
   return allowed().includes(email) ? email : null;
 }
 function sameCode(given) {
-  const a = crypto.createHash('sha256').update(String(given || '')).digest();
-  const b = crypto.createHash('sha256').update(process.env.SD_SETUP_CODE).digest();
+  const a = crypto.createHash('sha256').update(String(given || '').trim().toLowerCase()).digest();
+  const b = crypto.createHash('sha256').update(String(process.env.SD_SETUP_CODE).trim().toLowerCase()).digest();
   return crypto.timingSafeEqual(a, b);
 }
 function cookie(res, email) {

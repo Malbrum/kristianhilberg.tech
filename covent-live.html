@@ -21,7 +21,7 @@ td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-
 #err{background:#fdf3ec;border:1px solid #bc4c0c;color:#7a2f06;border-radius:6px;padding:10px 12px;margin-bottom:16px;white-space:pre-wrap}
 pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:auto;max-height:260px;white-space:pre-wrap;word-break:break-word}
 .ok{color:#0b6b3a;font-weight:600}.bad{color:#a02f08;font-weight:600}
-.stack{display:grid;gap:8px;max-width:340px}
+.stack{display:grid;gap:8px;max-width:340px}label{display:grid;gap:3px;font-size:13px;color:#50676a}label input{font-size:15px}
 [hidden]{display:none!important}
 </style>
 <header><div><a class="back" href="/covent">← Modellen</a><h1>360.005 · Live</h1></div><div class="bar"><span class="muted" id="stamp"></span><button id="refresh" hidden>Oppdater</button><button id="logout" hidden>Logg ut</button></div></header>
@@ -36,7 +36,7 @@ pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:au
 <section class="card" id="login" hidden>
 <h2>Logg inn</h2>
 <form id="loginform" class="stack"><input type="email" id="em" placeholder="E-post" autocomplete="username" required aria-label="E-post"><input type="password" id="pw" placeholder="Passord" autocomplete="current-password" aria-label="Passord">
-<div id="first" hidden class="stack"><p style="margin:0"><b>Første innlogging.</b> Velg ditt eget passord (minst 10 tegn) og skriv oppstartskoden du har fått.</p><input type="password" id="np" placeholder="Nytt passord" autocomplete="new-password" minlength="10" aria-label="Nytt passord"><input type="password" id="code" placeholder="Oppstartskode" autocomplete="off" aria-label="Oppstartskode"></div>
+<div id="first" hidden class="stack"><p style="margin:0"><b>Første innlogging.</b> Velg ditt eget passord (minst 10 tegn) og skriv oppstartskoden du har fått.</p><label>Nytt passord (du velger selv)<input type="password" id="np" autocomplete="new-password" minlength="10"></label><label>Oppstartskode (starter med roa-)<input type="text" id="code" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div>
 <button class="primary">Logg inn</button></form>
 <p class="muted">Siden viser måleverdier fra ventilasjonsaggregatet i garasjen på Røa Bad. Den kan bare lese, ikke styre.</p>
 </section>
