@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>360.005 · Live</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 'Segoe UI',Arial,sans-serif;color:#20363a;background:#f6f7f4}
+header{padding:16px 4vw;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #ced7d4}
+h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.04em;margin:0}h2{font-size:17px;margin:0 0 10px}
+a.back{font:12px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#254e50}
+main{padding:20px 4vw 40px;max-width:1100px}
+button,input{font:inherit;padding:8px 12px;border:1px solid #b5c2be;background:#fff;border-radius:6px;color:#243d3e}
+button{cursor:pointer}button.primary{background:#254e50;color:#fff;border-color:#254e50}button:disabled{opacity:.55;cursor:default}
+.card{border:1px solid #ced7d4;border-radius:8px;padding:16px;background:#fff;margin-bottom:16px}
+.muted{color:#50676a;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kpi{background:#fbfcfa;border:1px solid #dfe5e2;border-radius:6px;padding:8px 10px;min-width:0}
+.kpi b{display:block;font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{font-size:12.5px;color:#50676a}
+.kpi.warn{border-color:#bc4c0c;background:#fdf3ec}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid #e3e8e5;vertical-align:top}
+td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}td.p{word-break:break-word;color:#3a5154}
+.scroll{overflow-x:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#err{background:#fdf3ec;border:1px solid #bc4c0c;color:#7a2f06;border-radius:6px;padding:10px 12px;margin-bottom:16px;white-space:pre-wrap}
+pre{background:#f1f4f2;border-radius:6px;padding:10px;font-size:12px;overflow:auto;max-height:260px;white-space:pre-wrap;word-break:break-word}
+.ok{color:#0b6b3a;font-weight:600}.bad{color:#a02f08;font-weight:600}
+[hidden]{display:none!important}
+</style>
+<header><div><a class="back" href="/covent">← Modellen</a><h1>360.005 · Live</h1></div><div class="bar"><span class="muted" id="stamp"></span><button id="refresh" hidden>Oppdater</button><button id="logout" hidden>Logg ut</button></div></header>
+<main>
+<div id="err" hidden></div>
+
+<section class="card" id="setup" hidden>
+<h2>Ikke satt opp ennå</h2>
+<p>Innloggingen til SD-anlegget er ikke lagt inn på serveren. Mangler: <b id="missing"></b></p>
+</section>
+
+<section class="card" id="login" hidden>
+<h2>Logg inn</h2>
+<form class="bar" id="loginform"><input type="password" id="pw" placeholder="Passord" autocomplete="current-password" required aria-label="Passord"><button class="primary">Logg inn</button></form>
+<p class="muted">Siden viser måleverdier fra ventilasjonsaggregatet i garasjen på Røa Bad. Den kan bare lese, ikke styre.</p>
+</section>
+
+<div id="dash" hidden>
+<section class="card"><h2>Aggregat</h2><div class="kpis" id="unit"></div><p class="muted" id="unitnote"></p></section>
+<section class="card"><h2>Rom</h2><div class="scroll"><table id="rooms"><thead><tr><th>Føler</th><th>Sted</th><th>Temp</th><th>RF</th><th>Duggpunkt</th><th>Vann i luften</th></tr></thead><tbody></tbody></table></div>
+<p class="muted">Duggpunkt og vann i luften er regnet ut fra temperatur og RF. Luft med høyt duggpunkt kondenserer på alt som er kaldere enn det.</p></section>
+<section class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">Alle verdier <span class="muted" id="count"></span></h2><input id="filter" placeholder="Søk, f.eks. RT90" aria-label="Søk i verdier"></div>
+<div class="scroll" style="margin-top:10px"><table id="all"><tbody></tbody></table></div></section>
+<section class="card"><div class="bar"><h2 style="margin:0">Tilkobling</h2><button id="test">Test tilkobling</button><button id="rediscover">Let etter punkter på nytt</button></div><div id="testout" style="margin-top:10px"></div></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const api=async(op,opt)=>{const r=await fetch('/api/sd?op='+op,opt);let j={};try{j=await r.json()}catch{}if(!r.ok){const e=new Error(j.error||('Feil '+r.status));e.status=r.status;e.raw=j.raw;throw e}return j};
+const show=(id,on)=>{$(id).hidden=!on};
+const err=m=>{$('err').textContent=m||'';show('err',!!m)};
+const num=v=>{if(v==null||v==='')return NaN;const n=parseFloat(String(v).replace(',','.'));return n};
+const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+// Magnus-formel
+const dew=(t,rh)=>{if(!isFinite(t)||!isFinite(rh)||rh<=0)return NaN;const g=Math.log(rh/100)+17.62*t/(243.12+t);return 243.12*g/(17.62-g)};
+const gkg=(t,rh)=>{if(!isFinite(t)||!isFinite(rh))return NaN;const e=rh/100*6.112*Math.exp(17.62*t/(243.12+t));return 622*e/(1013.25-e)};
+
+const UNIT=[['RT90','Inntak','°C'],['RT40','Tilluft','°C'],['RT50','Avtrekk','°C'],['RF50','Fukt avtrekk','% RF'],['JV40','Tilluftsvifte','Hz'],['JV50','Avtrekksvifte','Hz'],['CO250','CO₂','ppm'],['CO50','CO','ppm'],['RT55','Retur varmebatteri','°C'],['SB40','Varmeventil','%'],['KA40','Inntaksspjeld','%'],['KA41AB','Bypass','%'],['KA42','Omluft','%'],['KA50','Avkastspjeld','%']];
+const ROOMS=[['RM601','Større bodareal'],['RM602','Mindre bodareal'],['RM603','Bod utenfor bassengteknisk'],['RM604','Garasje U2'],['RM605','Bassengteknisk rom']];
+let pts=[],timer;
+
+// Finn beste punkt for en tagg: taggen som eget ord i stien, helst med tallverdi og kort sti.
+function pick(tag,kind){
+  const re=new RegExp('(^|[^A-Za-z0-9])'+tag+'([^A-Za-z0-9]|$)','i');
+  let c=pts.filter(p=>re.test(p.path)&&isFinite(num(p.value)));
+  if(kind==='t')c=c.filter(p=>/temp|°c|\bRT\b/i.test(p.path+' '+p.unit)||/c$/i.test(p.unit));
+  if(kind==='rh')c=c.filter(p=>/fukt|hum|rh|rf|%/i.test(p.path+' '+p.unit));
+  const score=p=>(/setpoint|settpunkt|spt|sp$|alarm|limit|lmt|min|max|maks/i.test(p.path)?100:0)+(/\/value$/i.test(p.path)?-5:0)+p.path.length/50;
+  return c.sort((a,b)=>score(a)-score(b))[0];
+}
+function render(snap){
+  pts=snap.points||[];
+  $('stamp').textContent='Lest '+new Date(snap.at).toLocaleTimeString('nb-NO');
+  const u=$('unit');u.replaceChildren();let found=0;
+  for(const [tag,label,unit] of UNIT){const p=pick(tag);if(!p)continue;found++;const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=fmt(num(p.value))+' '+(p.unit||unit);const s=document.createElement('span');s.textContent=label+' · '+tag;d.title=p.path;d.append(b,s);u.append(d)}
+  const t=pick('RT50'),r=pick('RF50');
+  if(t&&r){const td=dew(num(t.value),num(r.value));const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=fmt(td)+' °C';const s=document.createElement('span');s.textContent='Duggpunkt avtrekk';d.append(b,s);u.append(d)}
+  $('unitnote').textContent=found?'':'Fant ingen av de kjente taggene. Se «Alle verdier» og «Tilkobling» under.';
+  const tb=$('rooms').tBodies[0];tb.replaceChildren();
+  for(const [tag,place] of ROOMS){const tp=pick(tag,'t'),rp=pick(tag,'rh');const tv=tp?num(tp.value):NaN,rv=rp&&rp!==tp?num(rp.value):NaN;const tr=tb.insertRow();[tag,place,fmt(tv)+' °C',fmt(rv)+' %',fmt(dew(tv,rv))+' °C',fmt(gkg(tv,rv))+' g/kg'].forEach(x=>{tr.insertCell().textContent=x})}
+  list();
+}
+function list(){
+  const q=$('filter').value.trim().toLowerCase();const tb=$('all').tBodies[0];tb.replaceChildren();
+  const rows=pts.filter(p=>!q||p.path.toLowerCase().includes(q));
+  $('count').textContent='('+rows.length+' av '+pts.length+')';
+  for(const p of rows.slice(0,600)){const tr=tb.insertRow();const a=tr.insertCell();a.className='p';a.textContent=p.path;const b=tr.insertCell();b.className='v';b.textContent=(p.value??'–')+' '+(p.unit||'')}
+}
+async function load(extra){
+  try{const s=await api('data'+(extra||''));err('');render(s);if(s.note&&s.note.log&&s.note.log.length&&!pts.length)err('Fant ingen verdier.\n'+s.note.log.join('\n'))}
+  catch(e){if(e.status===401){stop();view('login');return}err(e.message+(e.raw?'\n\n'+e.raw:''))}
+}
+function stop(){clearInterval(timer)}
+function start(){stop();load();timer=setInterval(()=>{if(!document.hidden)load()},60000)}
+function view(v){show('setup',v==='setup');show('login',v==='login');show('dash',v==='dash');show('refresh',v==='dash');show('logout',v==='dash')}
+async function init(){
+  try{const s=await api('status');if(!s.configured){$('missing').textContent=s.missing.join(', ');view('setup')}else if(s.loggedIn){view('dash');start()}else view('login')}
+  catch(e){err('Får ikke kontakt med serveren: '+e.message)}
+}
+$('loginform').onsubmit=async e=>{e.preventDefault();try{await api('login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});$('pw').value='';err('');view('dash');start()}catch(x){err(x.message)}};
+$('logout').onclick=async()=>{stop();await api('logout').catch(()=>{});view('login')};
+$('refresh').onclick=()=>load();
+$('rediscover').onclick=()=>load('&rediscover=1');
+$('filter').oninput=list;
+$('test').onclick=async()=>{const o=$('testout');o.textContent='Tester …';$('test').disabled=true;
+  try{const r=await api('test');o.replaceChildren();for(const s of r.steps){const d=document.createElement('div');const h=document.createElement('p');const m=document.createElement('span');m.className=s.ok?'ok':'bad';m.textContent=s.ok?'OK':'FEIL';h.append(m,' · '+s.name+' ('+s.ms+' ms)'+(s.info?' · '+s.info:'')+(s.error?' · '+s.error:''));d.append(h);const extra=[...(s.log||[]),...(s.sample||[]),s.raw||''].filter(Boolean).join('\n');if(extra){const p=document.createElement('pre');p.textContent=extra;d.append(p)}o.append(d)}load()}
+  catch(e){o.textContent=e.message}finally{$('test').disabled=false}};
+init();
+</script>
+</html>
