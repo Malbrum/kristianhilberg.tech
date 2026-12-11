@@ -98,7 +98,7 @@ function list(){
   for(const p of rows.slice(0,800)){const tr=tb.insertRow();const a=tr.insertCell();a.className='p';a.textContent=p.path.replace(/^\/ES1\/Servers\//,'');const b=tr.insertCell();b.className='v';const n=num(p.value);b.textContent=(p.value==null||p.value===''?'–':/^-?[\d.]+$/.test(p.value)&&isFinite(n)?n.toLocaleString('nb-NO',{maximumFractionDigits:2}):p.value)+' '+(p.unit||'')}
 }
 async function load(extra){
-  try{const s=await api('data'+(extra||''));err('');render(s);$('prog').textContent=s.progress?'Leter etter punkter … '+s.progress.found+' funnet, '+s.progress.left+' mapper igjen':'';if(s.progress)setTimeout(()=>load(),1500);if(s.log&&!pts.length)err('Fant ingen verdier.\n'+s.log.join('\n'))}
+  try{const s=await api('data'+(extra||''));err(s.warn||'');render(s);$('prog').textContent=s.progress?'Leter etter punkter … '+s.progress.found+' funnet, '+s.progress.left+' mapper igjen':'';if(s.progress)setTimeout(()=>load(),3000);if(s.log&&!pts.length)err('Fant ingen verdier.\n'+s.log.join('\n'))}
   catch(e){if(e.status===401){stop();view('login');return}if(e.status===409){stop();view('sd');return}if(e.status===502){stop()}err(e.message+(e.raw?'\n\n'+e.raw:''))}
 }
 function stop(){clearInterval(timer)}

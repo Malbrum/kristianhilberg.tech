@@ -18,11 +18,13 @@ const BASE = (process.env.EBO_URL || 'https://bracloud1.bravida.no').replace(/\/
 const PATH = '/EcoStruxure/DataExchange';
 const NS = 'http://www.schneider-electric.com/common/dataexchange/2011/05';
 const SKIP = /^(system|bacnet interface)$/i; // store systemmapper uten måleverdier
-const MAX_CALLS = 500, MAX_DEPTH = 10, BATCH = 60;
+const MAX_CALLS = 500, MAX_DEPTH = 10, BATCH = 40;
+// Leses hver gang: måleverdier og det styringen regner ut. Resten er innstillinger og leses sjeldnere.
+const FAST = /\/IO Bus\/|\/Variabler eksterne\/|\/(RT40_SptCalc|RT50_SptCalc|RT55_SptCalc|RF50_CrvOut|CO50_CrvOut|CO250_CrvOut|RT901_CrvOut|HuvudReg|Avfrost|ManCmd|JV40_SptCalc|JV50_SptCalc|SB40_StrtBst|Korsvis|JP40_Stop|RT55_Stop)$/;
 const AUTH_PAUSE_MS = 15 * 60 * 1000;
 
 const state = globalThis.__sd || (globalThis.__sd = {
-  cas: null, creds: undefined, credsAt: 0, pts: null, last: null, lastAt: 0,
+  cas: null, creds: undefined, credsAt: 0, pts: null, vals: null, fastAt: 0,
   authFailedAt: 0, logins: new Map(),
 });
 
@@ -219,7 +221,7 @@ async function post(op, inner, headers, agent) {
 class AuthError extends Error {}
 // Bracloud godtar hver nonce bare én gang. Derfor: ett spørsmål uten innlogging for å få en nonce,
 // så selve forespørselen. Hvert spor har sin egen forbindelse og kjører ett kall om gangen.
-const SLOTS = 4;
+const SLOTS = 2; // få samtidige kall: undersentralen ligger bak mobilnett og tåler lite
 function withSlot(fn) {
   if (!state.slots) state.slots = Array.from({ length: SLOTS }, () => ({ q: Promise.resolve(), n: 0, agent: null }));
   const s = state.slots.reduce((x, y) => (y.n < x.n ? y : x));
@@ -361,6 +363,7 @@ function take(P, node, path) {
   for (const v of node.values) {
     if (!v.id || have.has(v.id)) continue;
     if (node.name && v.name.startsWith(node.name + '-')) continue; // egenskaper ved selve mappen/modulen, ikke måleverdier
+    if (!/360\.?0?05/.test(path.split('/')[3] || '') && !/RM6\d\d_/.test(v.name)) continue; // fra hovedserveren trengs bare romfølerne
     P.points.push({ id: v.id, path: path + '/' + v.name, unit: v.unit === 'none' ? '' : v.unit, type: v.type });
   }
   for (const c of node.containers) {
@@ -391,7 +394,7 @@ async function discoverStep(budget, opt) {
       const auth = res.find((x) => x.e instanceof AuthError);
       if (auth) { P.queue.unshift(...wave); throw auth.e; }
       for (const { q, r, e } of res) {
-        if (e) { P.log.push('Feil i ' + q.path + ': ' + e.message); continue; }
+        if (e) { q.tries = (q.tries || 0) + 1; if (q.tries < 3) P.queue.push(q); else P.log.push('Ga opp ' + q.path + ': ' + e.message); continue; }
         for (const n of r.list) take(P, n, q.path);
       }
     }
@@ -402,37 +405,56 @@ async function discoverStep(budget, opt) {
   return P;
 }
 
+// Leser verdier i bolker. En bolk som feiler stopper ikke resten; da vises sist leste verdi.
 async function readValues(points, opt) {
-  const out = new Map();
+  if (!state.vals) state.vals = new Map();
   const batches = [];
   for (let i = 0; i < points.length; i += BATCH) batches.push(points.slice(i, i + BATCH).map((p) => p.id));
-  let raw = '';
+  const errs = []; let raw = '', read = 0;
   await Promise.all(batches.map(async (ids) => {
-    const xml = await ews('GetValues', `<ns:GetValuesRequest>${idList('GetValuesIds', ids)}</ns:GetValuesRequest>`, opt);
-    if (!raw) raw = xml.slice(0, 1500);
-    for (const v of parseValues(xml)) out.set(v.id, { value: v.value, state: v.state });
+    try {
+      const xml = await ews('GetValues', `<ns:GetValuesRequest>${idList('GetValuesIds', ids)}</ns:GetValuesRequest>`, opt);
+      if (!raw) raw = xml.slice(0, 1500);
+      for (const v of parseValues(xml)) { state.vals.set(v.id, { value: v.value, state: v.state, at: Date.now() }); read++; }
+    } catch (e) { if (e instanceof AuthError) throw e; errs.push(e.message); }
   }));
-  out.raw = raw;
-  return out;
+  return { errs, raw, read };
 }
 
 async function snapshot(opt = {}) {
-  const now = Date.now();
-  if (!opt.rediscover && state.last && !state.last.progress && now - state.lastAt < 30000) return state.last;
-  if (opt.rediscover) { state.pts = { points: [], queue: null, seen: [], log: [], done: false }; state.last = null; }
+  if (opt.rediscover) { state.pts = { points: [], queue: null, seen: [], log: [], done: false }; state.fastAt = 0; }
+  if (!state.vals) state.vals = new Map();
+  const warn = [];
   let P = await loadPts();
-  if (!P.done) P = await discoverStep(20000, opt);
+  if (!P.done) {
+    try { P = await discoverStep(15000, opt); }
+    catch (e) { if (e instanceof AuthError) throw e; warn.push('Leting stoppet: ' + e.message); }
+  }
   const t1 = Date.now();
-  const vals = P.points.length ? await readValues(P.points, opt) : new Map();
-  const snap = {
-    at: new Date().toISOString(),
-    points: P.points.map((p) => ({ path: p.path, unit: p.unit, type: p.type, value: (vals.get(p.id) || {}).value ?? null, state: (vals.get(p.id) || {}).state || '' })),
+  const fast = P.points.filter((p) => FAST.test(p.path)), slow = P.points.filter((p) => !FAST.test(p.path));
+  if (t1 - (state.fastAt || 0) > 25000) {
+    state.fastAt = t1;
+    let ok = true;
+    if (fast.length) {
+      const r = await readValues(fast, opt);
+      if (r.errs.length) { ok = false; warn.push('Noen verdier kunne ikke leses nå. Viser sist leste. (' + r.errs[0] + ')'); }
+    }
+    // én bolk innstillinger per runde, på omgang
+    if (slow.length && ok && (P.done || !fast.length)) {
+      const n = Math.ceil(slow.length / BATCH); state.slowIx = ((state.slowIx || 0) + 1) % n;
+      const r = await readValues(slow.slice(state.slowIx * BATCH, state.slowIx * BATCH + BATCH), opt);
+      if (r.errs.length && !fast.length) warn.push('Noen verdier kunne ikke leses nå. (' + r.errs[0] + ')');
+    }
+  }
+  const now = Date.now();
+  return {
+    at: new Date(state.fastAt || now).toISOString(),
+    points: P.points.map((p) => { const v = state.vals.get(p.id); return { path: p.path, unit: p.unit, type: p.type, value: v ? v.value : null, state: v ? v.state : '', age: v ? Math.round((now - v.at) / 1000) : null }; }),
     progress: P.done ? null : { found: P.points.length, left: P.queue ? P.queue.length : 0 },
-    ms: Date.now() - t1,
+    warn: warn.length ? warn.join('\n') : undefined,
+    ms: now - t1,
     log: P.log && P.log.length ? P.log.slice(-8) : undefined,
   };
-  state.last = snap; state.lastAt = now;
-  return snap;
 }
 
 async function diagnose() {
@@ -454,12 +476,12 @@ async function diagnose() {
     return { info: `${P.points.length} verdier funnet` + (P.done ? '' : `, leter fortsatt (${P.queue.length} mapper igjen)`), log: P.log.slice(-5) };
   });
   if (P && P.points.length) await step('Les verdier', async () => {
-    const some = P.points.slice(0, 8);
-    const m = await readValues(some, opt);
-    const got = some.map((p) => p.path.split('/').pop() + ' = ' + ((m.get(p.id) || {}).value ?? '?'));
-    return { info: `${m.size} av ${some.length} lest`, sample: got, raw: m.size ? undefined : m.raw };
+    const some = P.points.filter((p) => FAST.test(p.path)).slice(0, 8);
+    const r = await readValues(some, opt);
+    const got = some.map((p) => p.path.split('/').pop() + ' = ' + ((state.vals.get(p.id) || {}).value ?? '?'));
+    if (r.errs.length) throw Object.assign(new Error(r.errs[0]), { raw: r.raw });
+    return { info: `${r.read} av ${some.length} lest`, sample: got, raw: r.read ? undefined : r.raw };
   });
-  state.last = null;
   return steps;
 }
 
@@ -522,7 +544,7 @@ module.exports = async (req, res) => {
       const c = { user: String(b.user || '').trim() || (old && old.user) || '', pass: String(b.pass || '') || (old && old.pass) || '', domain: String(b.domain || '').trim(), fmt: ['slash', 'user', 'backslash', 'all'].includes(b.fmt) ? b.fmt : 'slash' };
       if (!c.user || !c.pass) return send(400, { error: 'Brukernavn og passord må fylles ut' });
       await saveCreds(c);
-      state.authFailedAt = 0; state.last = null;
+      state.authFailedAt = 0; state.fastAt = 0;
       return send(200, { steps: await diagnose() });
     }
     await loadCreds();
