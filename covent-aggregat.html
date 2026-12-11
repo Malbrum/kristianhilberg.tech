@@ -4,6 +4,7 @@
 #sdnav a{padding:9px 16px;border-radius:8px;color:#e6f1ee;text-decoration:none;font-weight:600}#sdnav a:hover{background:#ffffff22}#sdnav a[aria-current]{background:#fff;color:#17383a}
 @media(max-width:600px){#sdnav{padding:6px 8px;gap:4px}#sdnav a{flex:1 1 0;text-align:center;padding:10px 4px;font-size:14px;white-space:nowrap}}
 #mode.live{color:#94e4cd}#mode.old{color:#f3bd6e}
+.flow{animation:flow linear infinite}@keyframes flow{to{stroke-dashoffset:-19}}@media(prefers-reduced-motion:reduce){.flow,.rotor{animation:none}}
 #gate{border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;background:#1b2e31}#gate a{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:6px;background:#cfefe5;color:#15332c;text-decoration:none;font-weight:600}
 #wxnote{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid #f3bd6e;background:#3a2c12;color:#ffdca3;font-weight:600}
 [hidden]{display:none!important}
@@ -41,11 +42,11 @@ const groups={
  exhaust:{name:'Avkast',color:'#ddb465',rows:[['Avkastspjeld','KA50',0,'%']]},
  heat:{name:'Vannkrets',color:'#d8b8fc',rows:[['Returtemperatur','RT55',1,'°C'],['Ventilpådrag','SB40',0,'%'],['Pumpens startsignal','JP40_Cmd',0,''],['Driftsindikering · ikke i bruk','JP40_Ri'],['Feilsignal · ikke i bruk','JP40_SumAlm'],['Varmebatteri','LV40']]},
  bypass:{name:'Bypass',color:'#67c6eb',rows:[['Bypass-spjeld','KA41AB',0,'%'],['Vekslerspjeld','KA41AB_FACE'],['Differansetrykkvakt LX01','QD51',0,'']]},
- recirc:{name:'Omluft',color:'#8edbb3',rows:[['Omluftspjeld','KA42',0,'%']]}
+ recirc:{name:'Omluft',color:'#8edbb3',rows:[['Omluftspjeld','KA42',0,'%'],['Andel omluft · etter spjeldåpning','SHARE_REC'],['Andel friskluft · etter spjeldåpning','SHARE_FRESH']]}
 };
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function reading(row){return row.length<3?'':shown(row[1],row[2],row[3]).trim();}
-function rowHTML(row){if(row[1]==='KA41AB_FACE'){const o=opening('KA41AB'),f=o==null?null:100-o;return '<div class="metric"><span>'+row[0]+'<small>KA41AB · samme signal, motsatt vei</small></span><b>'+pct(f)+'</b></div>'}const d=dampers.has(row[1]);return '<div class="metric"><span>'+row[0]+'<small>'+(d?row[1]+' · signal '+shown(row[1],0,'%'):(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt'))+'</small></span><b>'+safe(d?openText(row[1]):reading(row))+'</b></div>';}
+function rowHTML(row){if(row[1]==='SHARE_REC'||row[1]==='SHARE_FRESH'){const a=opening('KA40'),b=opening('KA42'),f=a==null||b==null||a+b<=0?null:a/(a+b);return '<div class="metric"><span>'+row[0].split(' · ')[0]+'<small>'+row[0].split(' · ')[1]+'</small></span><b>'+(f==null?'—':Math.round((row[1]==='SHARE_REC'?1-f:f)*100)+' %')+'</b></div>'}if(row[1]==='KA41AB_FACE'){const o=opening('KA41AB'),f=o==null?null:100-o;return '<div class="metric"><span>'+row[0]+'<small>KA41AB · samme signal, motsatt vei</small></span><b>'+pct(f)+'</b></div>'}const d=dampers.has(row[1]);return '<div class="metric"><span>'+row[0]+'<small>'+(d?row[1]+' · signal '+shown(row[1],0,'%'):(outputTags[row[1]]||row[1]).replace('_SP',' · settpunkt'))+'</small></span><b>'+safe(d?openText(row[1]):reading(row))+'</b></div>';}
 function refresh(){draw();details();}
 function draw(){
  scene.replaceChildren();
@@ -63,7 +64,7 @@ function draw(){
  }
  function line(a,b,color,width=1.7){
    const [x1,y1]=project(a),[x2,y2]=project(b);
-   el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width});
+   return el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width});
  }
  function ring(x,h){return [[x,0,0],[x,h,0],[x,h,2180],[x,0,2180]]}
  function frame(x,h,end){
@@ -100,10 +101,13 @@ function draw(){
  const ports=[
  [0,1550,-1,'A2 · Avkast','#ddb465'],[0,600,1,'T1 · Inntak','#67c6eb'],
  [5924,1550,1,'T2 · Tilluft','#ff9c89'],[5924,600,-1,'A1 · Avtrekk','#f3bd6e']];
+ // Andel friskluft og omluft etter spjeldåpning (KA40 mot KA42). Brukes til bredden på luftstrømmene.
+ const oi=opening('KA40'),oc=opening('KA42'),fresh=oi==null||oc==null||oi+oc<=0?null:oi/(oi+oc);
+ const airflow=(L,hz,share)=>{if(share!=null)L.setAttribute('stroke-width',(1.5+8*share).toFixed(1));if(!(hz>0)||share===0)return L;L.setAttribute('class','flow');L.setAttribute('stroke-dasharray','12 7');L.style.animationDuration=(45/hz).toFixed(2)+'s';return L};
  for(const [x,y,dir,name,col] of ports){
    const outer=x+(x?560:-560),into=(x===0&&dir===1)||(x!==0&&dir===-1);
    const a=[into?outer:x,y,850],b=[into?x:outer,y,850];
-   line(a,b,col,5);const [ax,ay]=project(a),[bx,by]=project(b);
+   airflow(line(a,b,col,5),/^T/.test(name)?readings.JV40:readings.JV50,/Avkast|Inntak/.test(name)?fresh:null);const [ax,ay]=project(a),[bx,by]=project(b);
    const angle=Math.atan2(by-ay,bx-ax)*180/Math.PI;
    el('path',{d:'M 0 0 L -13 -7 L -13 7 Z',fill:col,transform:'translate('+bx+' '+by+') rotate('+angle+')'});
 
@@ -137,8 +141,7 @@ function draw(){
  function route(points,color,w){
    for(let i=1;i<points.length;i++)line(points[i-1],points[i],color,w);
  }
- route([[900,530,280],[1080,200,280],[2490,200,280],[2820,420,280],[3110,1630,280]],'#2581a0',4);
- route([[3480,570,1090],[3480,1740,1090]],'#8edbb3',4);
+ airflow(line([3480,570,1090],[3480,1740,1090],'#8edbb3',4),readings.JV50,fresh==null?null:1-fresh);
  function panel(points,fill,edge,w=1.5){
    el('polygon',{points:points.map(p=>project(p).slice(0,2).join(',')).join(' '),fill,stroke:edge,'stroke-width':w});
  }
@@ -186,7 +189,7 @@ function draw(){
  const spots=[
  ['exhaust',[40,1770,520],-44,-22,'A2 · Avkast'],['intake',[360,540,650],-58,42,'T1 · '+shown('RT90',1,'°C')],
  ['supply',[6200,1560,850],0,-28,'T2 · '+shown('RT40',1,'°C')],['extract',[6200,550,850],0,38,'A1 · '+shown('RT50',1,'°C')],
- ['heat',[5300,20,-200],0,38,'SB40 · '+shown('SB40',0,'%')],['bypass',[FT[0]+fe[0]*FL/2+fn[0]*70,FT[1]+fe[1]*FL/2+fn[1]*70,390],-95,32,'Bypass · '+openText('KA41AB')],['recirc',[3480,1130,140],6,50,'Omluft · '+openText('KA42')]];
+ ['heat',[5300,20,-200],0,38,'SB40 · '+shown('SB40',0,'%')],['bypass',[FT[0]+fe[0]*FL/2+fn[0]*70,FT[1]+fe[1]*FL/2+fn[1]*70,390],-95,32,'Bypass · '+openText('KA41AB')],['recirc',[3480,1130,140],6,50,'Omluft · '+(fresh==null?openText('KA42'):Math.round((1-fresh)*100)+' % av luften')]];
  for(const [key,pos,dx,dy,title] of spots){
    const [ax,ay]=project(pos),x=ax+dx,y=ay+dy,w=title.length*7.7+20,c=groups[key].color;
    el('line',{x1:ax,y1:ay,x2:x,y2:y,stroke:c});el('circle',{cx:ax,cy:ay,r:3,fill:c});
