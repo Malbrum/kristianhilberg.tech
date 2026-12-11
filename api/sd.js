@@ -383,7 +383,9 @@ async function discoverStep(budget, opt) {
       for (const n of root.list) take(P, n, n.name ? '/' + n.name : '');
     }
     while (P.queue.length && Date.now() - t0 < budget) {
-      P.queue.sort((x, y) => y.prio - x.prio || x.seq - y.seq); // ventilasjonsserveren først
+      // IO-bussene først (måleverdier og romfølere), så resten av ventilasjonsserveren
+      const prio = (q) => (/\/IO Bus(\/|$)/i.test(q.path) ? 3 : /360\.?0?05/.test(q.path) ? 2 : 1);
+      P.queue.sort((x, y) => prio(y) - prio(x) || x.seq - y.seq);
       const wave = P.queue.splice(0, SLOTS);
       const res = await Promise.all(wave.map((q) => getContainers([q.id], opt).then((r) => ({ q, r }), (e) => ({ q, e }))));
       const auth = res.find((x) => x.e instanceof AuthError);

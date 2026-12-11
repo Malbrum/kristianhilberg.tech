@@ -69,36 +69,33 @@ const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString('nb-NO',{minimumFractionDigits:d
 const dew=(t,rh)=>{if(!isFinite(t)||!isFinite(rh)||rh<=0)return NaN;const g=Math.log(rh/100)+17.62*t/(243.12+t);return 243.12*g/(17.62-g)};
 const gkg=(t,rh)=>{if(!isFinite(t)||!isFinite(rh))return NaN;const e=rh/100*6.112*Math.exp(17.62*t/(243.12+t));return 622*e/(1013.25-e)};
 
-const UNIT=[['RT90','Inntak','°C'],['RT40','Tilluft','°C'],['RT50','Avtrekk','°C'],['RF50','Fukt avtrekk','% RF'],['JV40','Tilluftsvifte','Hz'],['JV50','Avtrekksvifte','Hz'],['CO250','CO₂','ppm'],['CO50','CO','ppm'],['RT55','Retur varmebatteri','°C'],['SB40','Varmeventil','%'],['KA40','Inntaksspjeld','%'],['KA41AB','Bypass','%'],['KA42','Omluft','%'],['KA50','Avkastspjeld','%']];
+// Kort i «Aggregat»: [tekst, tagg, punktnavn i SD-anlegget, enhet, desimaler, settpunkt-navn]
+const UNIT=[['Inntak','RT90','360.005-RT90','°C',1],['Tilluft','RT40','360.005-RT40','°C',1,'RT40_SptCalc'],['Avtrekk','RT50','360.005-RT50','°C',1,'RT50_SptCalc'],['Fukt avtrekk','RF50','360.005-RF50','% RF',0],
+['Tilluftsvifte','JV40','360.005-JV40_Pos','Hz',0],['Avtrekksvifte','JV50','360.005-JV50_Pos','Hz',0],
+['Inntaksspjeld','KA40','360.005-KA40_Pos','%',0],['Omluftspjeld','KA42','360.005-KA42_Pos','%',0],['Bypass-spjeld','KA41AB','360.005-KA41AB_Pos','%',0],['Avkastspjeld','KA50','360.005-KA50_Pos','%',0],
+['Varmeventil','SB40','360.005-SB40_Pos','%',0],['Retur varmebatteri','RT55','360.005-RT55','°C',1],['CO₂','CO250','360.005-CO250','ppm',0],['CO','CO50','360.005-CO50','ppm',1]];
 const ROOMS=[['RM601','Større bodareal'],['RM602','Mindre bodareal'],['RM603','Bod utenfor bassengteknisk'],['RM604','Garasje U2'],['RM605','Bassengteknisk rom']];
 let pts=[],timer;
-
-// Finn beste punkt for en tagg: taggen som eget ord i stien, helst med tallverdi og kort sti.
-function pick(tag,kind){
-  const re=new RegExp('(^|[^A-Za-z0-9])'+tag+'([^A-Za-z0-9]|$)','i');
-  let c=pts.filter(p=>re.test(p.path)&&isFinite(num(p.value)));
-  if(kind==='t')c=c.filter(p=>/temp|°c|\bRT\b/i.test(p.path+' '+p.unit)||/c$/i.test(p.unit));
-  if(kind==='rh')c=c.filter(p=>/fukt|hum|rh|rf|%/i.test(p.path+' '+p.unit));
-  const score=p=>(/setpoint|settpunkt|spt|sp$|alarm|limit|lmt|min|max|maks/i.test(p.path)?100:0)+(/\/value$/i.test(p.path)?-5:0)+p.path.length/50;
-  return c.sort((a,b)=>score(a)-score(b))[0];
-}
+const byName=n=>pts.find(p=>p.path.endsWith('/'+n));
+const val=n=>{const p=byName(n);return p?num(p.value):NaN};
+function card(big,small,title){const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=big;const s=document.createElement('span');s.textContent=small;if(title)d.title=title;d.append(b,s);return d}
 function render(snap){
   pts=snap.points||[];
   $('stamp').textContent='Lest '+new Date(snap.at).toLocaleTimeString('nb-NO')+(snap.ms?' ('+(snap.ms/1000).toFixed(1)+' s)':'');
   const u=$('unit');u.replaceChildren();let found=0;
-  for(const [tag,label,unit] of UNIT){const p=pick(tag);if(!p)continue;found++;const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=fmt(num(p.value))+' '+(p.unit||unit);const s=document.createElement('span');s.textContent=label+' · '+tag;d.title=p.path;d.append(b,s);u.append(d)}
-  const t=pick('RT50'),r=pick('RF50');
-  if(t&&r){const td=dew(num(t.value),num(r.value));const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.textContent=fmt(td)+' °C';const s=document.createElement('span');s.textContent='Duggpunkt avtrekk';d.append(b,s);u.append(d)}
-  $('unitnote').textContent=found?'':'Fant ingen av de kjente taggene. Se «Alle verdier» og «Tilkobling» under.';
+  for(const [label,tag,name,unit,dec,spt] of UNIT){const p=byName(name);if(!p)continue;found++;const sp=spt?val(spt):NaN;u.append(card(fmt(num(p.value),dec)+' '+unit,label+' · '+tag+(isFinite(sp)?' · settpunkt '+fmt(sp,1):''),p.path))}
+  const td=dew(val('360.005-RT50'),val('360.005-RF50'));
+  if(isFinite(td))u.insertBefore(card(fmt(td)+' °C','Duggpunkt avtrekk'),u.children[4]||null);
+  $('unitnote').textContent=found?'Spjeld og ventil vises som styresignal i prosent. Bravida har opplyst at for omluftspjeldet KA42 betyr 0 % åpent og 100 % stengt.':(snap.progress?'Leter etter punktene …':'Fant ingen av de kjente punktene. Se «Alle verdier» og «Tilkobling» under.');
   const tb=$('rooms').tBodies[0];tb.replaceChildren();
-  for(const [tag,place] of ROOMS){const tp=pick(tag,'t'),rp=pick(tag,'rh');const tv=tp?num(tp.value):NaN,rv=rp&&rp!==tp?num(rp.value):NaN;const tr=tb.insertRow();[tag,place,fmt(tv)+' °C',fmt(rv)+' %',fmt(dew(tv,rv))+' °C',fmt(gkg(tv,rv))+' g/kg'].forEach(x=>{tr.insertCell().textContent=x})}
+  for(const [tag,place] of ROOMS){const tv=val('560.001-'+tag+'_Tmp'),rv=val('560.001-'+tag+'_RH');const tr=tb.insertRow();[tag,place,fmt(tv)+' °C',fmt(rv,0)+' %',fmt(dew(tv,rv))+' °C',fmt(gkg(tv,rv))+' g/kg'].forEach(x=>{tr.insertCell().textContent=x})}
   list();
 }
 function list(){
   const q=$('filter').value.trim().toLowerCase();const tb=$('all').tBodies[0];tb.replaceChildren();
   const rows=pts.filter(p=>!q||p.path.toLowerCase().includes(q));
   $('count').textContent='('+rows.length+' av '+pts.length+')';
-  for(const p of rows.slice(0,600)){const tr=tb.insertRow();const a=tr.insertCell();a.className='p';a.textContent=p.path;const b=tr.insertCell();b.className='v';b.textContent=(p.value??'–')+' '+(p.unit||'')}
+  for(const p of rows.slice(0,800)){const tr=tb.insertRow();const a=tr.insertCell();a.className='p';a.textContent=p.path.replace(/^\/ES1\/Servers\//,'');const b=tr.insertCell();b.className='v';const n=num(p.value);b.textContent=(p.value==null||p.value===''?'–':/^-?[\d.]+$/.test(p.value)&&isFinite(n)?n.toLocaleString('nb-NO',{maximumFractionDigits:2}):p.value)+' '+(p.unit||'')}
 }
 async function load(extra){
   try{const s=await api('data'+(extra||''));err('');render(s);$('prog').textContent=s.progress?'Leter etter punkter … '+s.progress.found+' funnet, '+s.progress.left+' mapper igjen':'';if(s.progress)setTimeout(()=>load(),1500);if(s.log&&!pts.length)err('Fant ingen verdier.\n'+s.log.join('\n'))}
